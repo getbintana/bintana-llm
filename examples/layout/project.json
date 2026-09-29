@@ -1,0 +1,7 @@
+{
+  "name": "layout",
+  "id": "io.github.getbintana.LayoutLlm",
+  "startup": "MainForm",
+  "sources": ["MainForm.js"],
+  "version": "1.0"
+}

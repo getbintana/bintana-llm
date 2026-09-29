@@ -1,0 +1,68 @@
+# 11. What bites, and why
+
+Each of these cost somebody an afternoon. None of them throws unless it says so.
+
+**A `Width`/`Height` is a minimum.** A control whose natural size is larger
+draws larger than the `.form` says. On an axis whose alignment is `Fill` the
+size follows the container and `MinWidth`/`MinHeight` is the floor. A label with
+`Ellipsize` or `Wrap` and no declared width has nothing to wrap into and comes
+out as `...`.
+
+**`MinWidth`/`MinHeight` mean nothing in a box.** There the floor is
+`Width`/`Height`; `Expand` is what takes the extra room. A panel that claims
+none has none to give, so everything inside asking to expand counts for nothing.
+
+**A `.form` is applied alphabetically, and a property that configures what
+another creates applies first.** `Sortable` before `Columns` builds no sorter.
+Apply such a property where the thing is made, or set it from code after.
+
+**A property setter must not raise an event, and the runtime's do not.** So
+`DatePicker.Value = d` is silent, `Report.Page = n` is silent, and a `.form`
+declaring one raises nothing: read the value back. An event that fires while a
+form is being loaded arrives **before the host's other controls exist**, so a
+handler reached from a load must guard (`if (this.Cmb) …`).
+
+**Nothing blocks.** There is no `Promise`, no `await`, no modal call that
+returns an answer. A question is a form and the answer is a callback; a
+sequence is written as callbacks. `async` is refused at the word, on purpose.
+
+**`Timer.After(fn, ms)` takes the function first**, and `Timer.Every` the same.
+`Timer.After(300, fn)` runs nothing ever and says nothing.
+
+**A control that cannot say nothing answers something.** A `ComboBox` with
+`Items` always has one selected and `Index = -1` moves nothing -- a field that
+may be empty gives the combo a placeholder row and selects that. A `DatePicker`
+always holds a day, so an optional date cannot round-trip through one.
+
+**Deleting a control leaves its handlers in the `.js`**, and the name is not
+free: the next control called `Button1` is wired to `Button1_Click` without a
+word. Rename or delete the method too.
+
+**`MouseWheel(dx, dy)` carries the amounts and not the position.** A zoom about
+the pointer has to remember the last `MouseMove`.
+
+**`Locale.Text` takes a literal.** A template literal, or a constant holding
+one, extracts nothing and matches no catalogue ever.
+
+**`Object` is not there.** `Object.keys`, `Object.assign` and the rest were
+taken away: `Dictionary.Keys`, `Dictionary.Values`, `Dictionary.Entries`. A
+`sort()` with no comparator is UTF-16 code units, and `localeCompare` is a
+`TypeError` naming `Locale.Compare`, which is the one to use for text a person
+reads.
+
+**`Form_Close` returning `true` keeps the window open**, and anything else lets
+it go. `Close()` asks the same question, so Cancel, Escape and the frame's
+button are one road -- do not call `Close()` from inside the handler that is
+answering the question.
+
+**A name has to be ASCII.** `A-Z`, `a-z`, `_`, `$`, then digits; a control, a
+`type`, a `startup` or a class a record names is looked up by that spelling. A
+control may not be called `Actions`, `Menus`, `Controls`, `DefaultButton` or
+`CancelButton`, which are the form's own.
+
+**A caption longer than the box drawn for it opens the window wider.** A form's
+contents make it grow; `Resizable: false` takes the grip away and not the
+growth. A translated label that comes out longer is the ordinary case.
+
+The full trap list, including the ones about changing the runtime itself, is
+[`AGENTS.md`](https://github.com/getbintana/bintana/blob/main/AGENTS.md).

@@ -1,0 +1,7 @@
+{
+  "name": "libraries",
+  "main": "Main",
+  "uses": ["dialog"],
+  "sources": ["Main.js"],
+  "version": "1.0"
+}

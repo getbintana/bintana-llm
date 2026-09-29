@@ -1,0 +1,7 @@
+{
+  "name": "apigen",
+  "main": "Main",
+  "version": "1.0",
+  "description": "Writes api.md from api.json, and fails on a symbol the guide cites that the manifest does not know",
+  "sources": ["Main.js"]
+}

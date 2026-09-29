@@ -1,0 +1,51 @@
+# 02. The `.form` file
+
+A window is a JSON file. The class that answers it is the `class` key; the
+controls are `children`, each with a `type`, a `name` and its `properties`:
+
+```json
+{
+  "format": "bintana-form/1",
+  "class": "MainForm",
+  "properties": { "Text": "Hello", "Width": 420, "Height": 220 },
+  "children": [
+    { "type": "Label",  "name": "Label1", "properties": {
+        "Text": "Your name:", "X": 20, "Y": 20, "Width": 100, "Height": 24 } },
+    { "type": "TextBox", "name": "TextBox1", "properties": {
+        "X": 20, "Y": 48, "Width": 380, "Height": 34, "HAlign": "Fill" } },
+    { "type": "Button", "name": "Button1", "properties": {
+        "Text": "Greet", "X": 20, "Y": 96, "Width": 120, "Height": 36 } }
+  ]
+}
+```
+
+**The layout is declared, not built.** Position, size, caption, alignment and
+style belong here. Build from code only what is not known until it runs -- the
+rows of a table, the entries of a list -- and then usually by assigning
+`Items`, not by making controls.
+
+Two rules the loader keeps, and they are the whole of the format's character:
+
+- **Every property is an ordinary assignment.** The loader calls the same
+  setter a program would, so a value the runtime refuses throws while the form
+  is loading, naming the control and the property.
+- **What was declared is what is saved.** The serialiser writes a property
+  only when it differs from a fresh control's, and prose that was translated
+  keeps its declared spelling: a form opened in Spanish and saved comes back
+  with the msgids.
+
+Every control has `Name`, `X`, `Y`, `Width`, `Height`, `MinWidth`, `MinHeight`,
+`Visible`, `Enabled`, `Margins`, `Padding`, `Font`, `Foreground`,
+`Background`, `Style`, `Tooltip`, `Anchored`, `HAlign`, `VAlign`, `Expand`,
+`Focusable`, `TabIndex`, `Cursor`, `DragData`, `AcceptDrop`, `Menu` and
+`Shortcut`. What each one means is a row in `docs/llm/controls.md` in
+[bintana-docs](https://github.com/getbintana/bintana-docs), and `Widget`
+inherits them all.
+
+A control named `TextBox1` is `this.TextBox1` in the class beside the file,
+and `TextBox1_Change` is its change handler -- see [03-events.md](03-events.md).
+Naming a control `Actions`, `Menus`, `Controls`, `DefaultButton` or
+`CancelButton` is refused, with a sentence: those are the form's own.
+
+The `format` key is checked, and an unknown control `type` is refused by name;
+a type of the project or of a library it declares is found the same way.

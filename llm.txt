@@ -1,0 +1,33 @@
+# Bintana for an application author
+
+> A Bintana application is a directory: a `project.json`, a `.form` per window
+> and a `.js` per class. Nothing is compiled, nothing is imported. This index
+> is everything needed to write one with no IDE.
+
+## The guide, in order
+
+- [01. The shape of a project](guide/01-project.md): the directory, `project.json`, `startup` versus `main`
+- [02. The `.form` file](guide/02-form.md): the widget tree in JSON, properties, names
+- [03. Events](guide/03-events.md): `<Control>_<Event>`, `Emit`, and what a handler may return
+- [04. Layout](guide/04-layout.md): coordinates and boxes, alignment, expand, containers
+- [05. The language](guide/05-language.md): what is in it, what is not, and the idiom instead
+- [06. Data](guide/06-data.md): `Record`, `Field`, `Decimal`, `Table` and `Database.Sqlite`
+- [07. Text a person reads](guide/07-i18n.md): `po/`, `Locale.Text`, declared prose
+- [08. Libraries](guide/08-libraries.md): `uses`, the six that ship, and native plugins
+- [09. Packaging](guide/09-packaging.md): the id, the icon, the menu entry, Flatpak
+- [10. Proving it works](guide/10-validation.md): running it with no screen, and what to report
+- [11. What bites](guide/11-traps.md): the traps that cost an afternoon each
+
+## The API
+
+- [api.md](api.md): every class, global and library component with its members -- generated from `api.json`, which is held to the runtime by `bintana`'s own check
+
+## Optional
+
+- [llms-full.txt](llms-full.txt): the guide and the API, concatenated -- one fetch
+- [examples/](examples/): the guide's projects, each of which starts and exits green
+
+## More, when needed
+
+- [bintana-docs](https://github.com/getbintana/bintana-docs): the long reference, one page per control and per global, and the `.form` format
+- [bintana](https://github.com/getbintana/bintana): the runtime itself

@@ -1,0 +1,27 @@
+{
+  "format": "bintana-form/1",
+  "class": "MainForm",
+  "properties": { "Text": "Regions", "Width": 640, "Height": 320 },
+  "children": [
+    { "type": "Panel", "name": "Row", "properties": {
+        "X": 0, "Y": 0, "Width": 640, "Height": 320,
+        "HAlign": "Fill", "VAlign": "Fill",
+        "Arrangement": "Horizontal", "Spacing": 12, "Padding": "12",
+        "children": [
+          { "type": "Label", "name": "Sidebar", "properties": {
+              "Text": "Sidebar", "Width": 160, "VAlign": "Fill" } },
+          { "type": "Scroller", "name": "View", "properties": {
+              "HAlign": "Fill", "VAlign": "Fill", "Expand": true,
+              "children": [
+                { "type": "Panel", "name": "Board", "properties": {
+                    "Arrangement": "Vertical", "Spacing": 8, "Padding": "12",
+                    "HAlign": "Fill",
+                    "children": [
+                      { "type": "Label", "name": "L1", "properties": { "Text": "one" } },
+                      { "type": "Label", "name": "L2", "properties": { "Text": "two" } },
+                      { "type": "Label", "name": "L3", "properties": { "Text": "three" } }
+                    ] } }
+              ] } }
+        ] } }
+  ]
+}

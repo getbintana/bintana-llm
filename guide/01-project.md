@@ -1,0 +1,52 @@
+# 01. The shape of a project
+
+A Bintana application is a directory. Nothing is compiled, nothing is
+generated, there is no package manager and no imports.
+
+```
+myapp/
+  project.json      what to run, and in which order to load the code
+  MainForm.form     the window: a widget tree, in JSON
+  MainForm.js       its behaviour: one class, methods named <Control>_<Event>
+  app.css           optional: the application's own look
+  icons/            optional: the application's own icons
+  po/               optional: es.po, pt_BR.po -- the translations
+```
+
+`project.json` is the only required file:
+
+```json
+{
+  "name": "myapp",
+  "id": "io.github.you.Myapp",
+  "startup": "MainForm",
+  "sources": ["MainForm.js"],
+  "version": "1.0"
+}
+```
+
+| key | meaning |
+|---|---|
+| `name` | what a dialog says it is, and the folder of its settings |
+| `id` | the window's class, a reverse-DNS application id (`StartupWMClass`, Wayland's app id). Required when the project has a window and a desktop is going to start it; refused at load when it is not one |
+| `startup` | the class to open: the program draws |
+| `main` | **instead of `startup`**: a function to call, and the program never initialises GTK -- no window, and it ends when nothing is owed an answer. For a build step or a tool |
+| `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
+| `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
+| `version` | what the application calls itself, read back as `Application.Version` |
+
+```sh
+bintana myapp              # run it
+bintana myapp --strict     # refuse a property the class does not have, at the line
+```
+
+A project with `main` is a console program: it may use `File`, `Exec`,
+`Locale`, `Record`, `Database` and the rest, and it cannot make a control --
+that is the display's, and there is none. `Application.Quit(code)` is how it
+ends with a status.
+
+The window's class, a form and its `.js`, and any class either names, must be
+in the same project or in a library it declares; a missing entry in `sources`
+is a class that silently never loads. The full grammar of `project.json` is in
+`docs/formats.md` in
+[bintana-docs](https://github.com/getbintana/bintana-docs).

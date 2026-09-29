@@ -234,11 +234,11 @@ waitFor(cond, tries) {
 ```
 
 A generator with a `yield` per frame is how the runtime's own suite spells this;
-see [`docs/testing.md`](../testing.md) if you are writing a long one.
+see [`docs/testing.md`](https://github.com/getbintana/bintana/blob/main/docs/testing.md) if you are writing a long one.
 
 ## 3. Ask the runtime instead of trusting this documentation
 
-[controls.md](controls.md) is the complete surface and `tests/api.sh` fails if it
+[controls.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/controls.md) is the complete surface and `tests/api.sh` fails if it
 stops being — so you should not need this. It is here for the two things a
 document cannot tell you: what a value is *right now*, and what a machine other
 than this one offers.

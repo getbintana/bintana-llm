@@ -1,0 +1,14 @@
+{
+  "format": "bintana-form/1",
+  "class": "MainForm",
+  "properties": { "Text": "Hello", "Width": 420, "Height": 200 },
+  "children": [
+    { "type": "Label", "name": "Label1", "properties": {
+        "Text": "Your name:", "X": 20, "Y": 20, "Width": 100, "Height": 24 } },
+    { "type": "TextBox", "name": "TextBox1", "properties": {
+        "X": 20, "Y": 48, "Width": 380, "Height": 34, "HAlign": "Fill" } },
+    { "type": "Button", "name": "Button1", "properties": {
+        "Text": "Greet", "X": 20, "Y": 96, "Width": 120, "Height": 36,
+        "Style": "suggested-action" } }
+  ]
+}

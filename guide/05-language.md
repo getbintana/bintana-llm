@@ -27,7 +27,7 @@ class MainForm extends Form {
 
 Order matters in exactly one case: when a class extends another class of the
 same project, the parent must be evaluated first. `sources` in `project.json`
-fixes the order. See [forms.md](forms.md#projectjson).
+fixes the order. See [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#projectjson).
 
 A folder of classes can share a namespace, which is what lets two folders each
 have a `Stepper`:
@@ -59,7 +59,7 @@ with 0. `Application.CheckSource` reports the refusal like any other syntax
 error, so an editor underlines it as it is typed.
 
 Two of those have a word here instead: bytes are
-[`Bytes`](library.md#bytes) — one class, immutable, with `Slice`, `Concat` and
+[`Bytes`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#bytes) — one class, immutable, with `Slice`, `Concat` and
 `Equals` — and base64 is `Bytes.FromBase64` / `ToBase64`, which is `atob`/`btoa`
 without the string that is secretly bytes.
 
@@ -87,7 +87,7 @@ syntax and still produces one, `.test` and `.exec` and `String.replace` all
 still work, and a literal is a perfectly good way to write a pattern that is
 fixed. What goes is `new RegExp(p, flags)` — the engine reached from a *string* —
 so a pattern built at run time has one spelling and it is
-[`Regex`](library.md#regex), which captured the constructor before the name
+[`Regex`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#regex), which captured the constructor before the name
 went. It is also where the two flags only the constructor could give you are:
 `{ Unicode: true }` is `u`, and `{ IgnorePatternWhitespace: true }` is free
 spacing, which `RegExp` never had at all.
@@ -112,7 +112,7 @@ that *ask* about an object rather than rewrite it: `hasOwnProperty`,
 what to use. It was installed and was a trap: with no `Intl` it compares code
 units, puts `Álvarez` after `Zapata`, and answers exactly what sorting with no
 comparator at all answers — so it read like the fix and changed nothing. Use
-[`Locale.Compare`](library.md#locale). In a worker there is no `Locale` either,
+[`Locale.Compare`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#locale). In a worker there is no `Locale` either,
 and the refusal says so: order the list on the main thread.
 
 This is curation, not a sandbox: the application still holds every capability
@@ -139,15 +139,15 @@ get wrong.
 | `[...s.matchAll(re)]` | `re.Matches(s)` |
 | `new Function(src)` | `Application.CheckSource(src)` |
 | `Date.now()` deltas | `new Stopwatch()` |
-| a date with no time | `Day` and `"YYYY-MM-DD"` — see [library.md](library.md#day) |
-| a time with no date | `Time` and `"HH:MM"` — see [library.md](library.md#time) |
-| `new Uint8Array(...)` | `Bytes`, and `File.LoadBytes` — see [library.md](library.md#bytes) |
+| a date with no time | `Day` and `"YYYY-MM-DD"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#day) |
+| a time with no date | `Time` and `"HH:MM"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#time) |
+| `new Uint8Array(...)` | `Bytes`, and `File.LoadBytes` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#bytes) |
 | `atob` / `btoa` | `Bytes.FromBase64(t)` / `bytes.ToBase64()` |
 | `a.localeCompare(b)` | `Locale.Compare(a, b)` — the first is refused |
 | `names.sort()`, or `a < b`, over text a person reads | `names.sort(Locale.Compare)` |
-| money in a `Number` | `new Decimal("19.99")` — see [library.md](library.md#decimal) |
-| a bag of unchecked keys | a `Record` — see [library.md](library.md#record-and-field) |
-| `element.style.color = …` | `Style`, and `app.css` — see [forms.md](forms.md#styles) |
+| money in a `Number` | `new Decimal("19.99")` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#decimal) |
+| a bag of unchecked keys | a `Record` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#record-and-field) |
+| `element.style.color = …` | `Style`, and `app.css` — see [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#styles) |
 
 **And the names that were taken are a table the runtime holds, not a list on this
 page.** `Application.Replacements()` answers with the same sentences, built out of
@@ -247,12 +247,12 @@ BtnBuild_Click() {
 }
 ```
 
-Two exceptions worth knowing, both in [library.md](library.md):
+Two exceptions worth knowing, both in [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md):
 
 - `Exec.Wait(argv)` runs a child to the end and returns a record. **It freezes
   the window.** Use it only for a tool you know ends quickly.
 - A question that needs an answer is a form you write, with a static `ask`
-  method taking a callback. See [forms.md](forms.md#a-dialog-that-asks-something).
+  method taking a callback. See [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#a-dialog-that-asks-something).
 
 ## Uncaught errors are shown
 
@@ -267,7 +267,7 @@ stopped working.
 
 The one place to catch on purpose is a `Form_Open` in a **test** project: an
 uncaught throw there aborts before `Application.Quit` is reached and the run
-hangs instead of failing. See [validation.md](validation.md).
+hangs instead of failing. See [validation.md](10-validation.md).
 
 ## Strict mode
 

@@ -1,0 +1,11 @@
+{
+  "format": "bintana-form/1",
+  "class": "MainForm",
+  "properties": { "Text": "Hello", "Width": 320, "Height": 120 },
+  "children": [
+    { "type": "Label", "name": "Label1", "properties": {
+        "Text": "Hello", "X": 20, "Y": 20, "Width": 280, "Height": 24 } },
+    { "type": "Label", "name": "Label2", "properties": {
+        "Text": "A second line", "X": 20, "Y": 52, "Width": 280, "Height": 24 } }
+  ]
+}

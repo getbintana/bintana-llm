@@ -1,0 +1,7 @@
+{
+  "name": "i18n",
+  "id": "io.github.getbintana.I18nLlm",
+  "startup": "MainForm",
+  "sources": ["MainForm.js"],
+  "version": "1.0"
+}

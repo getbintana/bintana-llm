@@ -1,0 +1,73 @@
+# Does this repository still say what the runtime says?
+#
+# Three halves. The generated files (`api.md`, `llms-full.txt`) and the cited
+# symbols are checked against `api.json`, at the ref in `bintana-ref.txt`; the
+# examples are *run* against a build of that same ref, because a guide whose
+# code does not start is worse than none; and the pinned manifest is compared
+# with one regenerated from the build, so the two halves cannot drift.
+name: llm
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config \
+            libgtk-4-dev libgtksourceview-5-dev libvte-2.91-gtk4-dev \
+            libsqlite3-dev libsoup-3.0-dev libxml2-dev \
+            libgstreamer1.0-dev gstreamer1.0-plugins-base \
+            xvfb
+
+      - name: The runtime this guide is written against
+        run: |
+          set -euo pipefail
+          ref=$(tr -d '[:space:]' < bintana-ref.txt)
+          mkdir bintana-src
+          git -C bintana-src init -q
+          git -C bintana-src remote add origin https://github.com/getbintana/bintana
+          git -C bintana-src fetch --depth 1 -q origin "$ref"
+          git -C bintana-src checkout -q FETCH_HEAD
+          cmake -S bintana-src -B bintana-src/build
+          cmake --build bintana-src/build -j
+
+      - name: The manifest is what that runtime says
+        run: |
+          set -euo pipefail
+          tools/fetch-api.sh
+          BINTANA=$PWD/bintana-src/build/bintana \
+            bintana-src/tools/apijson.sh --out "$PWD/api.json.generated"
+          diff -u api.json api.json.generated
+
+      - name: The generated files and the citations
+        env:
+          BINTANA: ${{ github.workspace }}/bintana-src/build/bintana
+          BINTANA_API: ${{ github.workspace }}/api.json.generated
+        run: ./check.sh
+
+      - name: The examples run
+        run: |
+          set -euo pipefail
+          B=$PWD/bintana-src/build/bintana
+          for p in examples/hello examples/layout; do
+            xvfb-run -a "$B" "$p" --selftest
+          done
+          "$B" examples/data
+          "$B" examples/libraries
+
+          out=$(LANGUAGE=es xvfb-run -a "$B" examples/i18n --selftest)
+          echo "$out"
+          grep -q "label1: Hola" <<<"$out"
+          grep -q "label2: ¡Hola world!" <<<"$out"
