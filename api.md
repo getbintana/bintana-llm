@@ -2188,6 +2188,7 @@ Inherits `Control`. Own members:
 
 ### Zip
 
+| `Create(path)` → ZipWriter | starts an archive that will be at `path` **when `Finish()` says so** and not before: it is written to a temporary beside it, so a failure, an abort or a dropped writer leaves nothing and an existing file untouched |
 | `Open(path)` → ZipArchive | reads the archive's directory and answers a handle on it |
 
 ## Types no global holds
@@ -2351,6 +2352,15 @@ Inherits `Control`. Own members:
 | `Extract(name, path, [{ MaxSize }])` | one entry written to `path`, atomically, as `File.Save` writes |
 | `ExtractAll(folder, [{ MaxSize }])` → number | every entry under `folder`, made as needed, answering how many files it wrote |
 | `Read(name, [{ MaxSize }])` → Bytes | one entry's bytes |
+
+## ZipWriter
+
+| Member | |
+|---|---|
+| `Abort()` | throws the archive away: nothing is left at the path and nothing beside it |
+| `Add(name, [data], [{ Store, Modified }])` → ZipWriter | puts an entry in the archive and answers the writer, so calls chain |
+| `AddFile(name, path, [{ Store, Modified }])` → ZipWriter | the same for a file, **streamed 64 KB at a time** rather than loaded; its size is written after its data, as a data descriptor, since it is not known before the last block |
+| `Finish()` → number | writes the directory and **only now puts the archive at its path**, replacing what was there, and answers how many entries it holds |
 
 ## charts
 
