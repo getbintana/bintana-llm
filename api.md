@@ -2186,6 +2186,10 @@ Inherits `Control`. Own members:
 | `ParseBytes(bytes)` → XmlDocument | the same, and the declaration's encoding is honoured — what `File.LoadXml` uses |
 | `Stringify(node)` → string | the canonical text: declaration, indented by two, one trailing newline |
 
+### Zip
+
+| `Open(path)` → ZipArchive | reads the archive's directory and answers a handle on it |
+
 ## Types no global holds
 
 ## Action
@@ -2337,6 +2341,16 @@ Inherits `Control`. Own members:
 | `SetAttrNS(uri, name, value)` | writes one |
 | `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach |
 | `Text` → string | all the character data under an element; assigning replaces the children |
+
+## ZipArchive
+
+| Member | |
+|---|---|
+| `Close()` | lets go of the archive |
+| `Entries` → { Name, Size, Compressed, Modified, IsDir }[] | what the archive holds, in the order its directory lists it |
+| `Extract(name, path, [{ MaxSize }])` | one entry written to `path`, atomically, as `File.Save` writes |
+| `ExtractAll(folder, [{ MaxSize }])` → number | every entry under `folder`, made as needed, answering how many files it wrote |
+| `Read(name, [{ MaxSize }])` → Bytes | one entry's bytes |
 
 ## charts
 
