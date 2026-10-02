@@ -3610,6 +3610,7 @@ Inherits `Control`. Own members:
 | `AttributeNames()` → string[] | the local names, sorted as the file had them |
 | `Children` → XmlNode[] | its element children, in order |
 | `Copy()` → XmlNode | a detached subtree of its own |
+| `DeclareNamespace(uri, prefix)` | binds `prefix` to `uri` on this element, for its attributes and what is under it, **without putting the element in that namespace** -- what `SetAttrNS` then finds, as OOXML's `xmlns:r` on a workbook and `r:id` on each sheet |
 | `Find(name)` → XmlNode | the first direct child element with that local name, or `null` |
 | `FindAll(name)` → XmlNode[] | every direct child element with it |
 | `Insert(index, child)` → XmlNode | before the element child at `index`, or at the end |
@@ -3622,7 +3623,7 @@ Inherits `Control`. Own members:
 | `RemoveAttrNS(uri, name)` | takes away the attribute in that namespace; one that is not there -- or only a DTD's default -- is not an error |
 | `SetAttr(name, value)` | both as text; creates or replaces |
 | `SetAttrNS(uri, name, value)` | writes one |
-| `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach |
+| `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again |
 | `Text` → string | all the character data under an element; assigning replaces the children |
 
 ## ZipArchive
