@@ -2648,7 +2648,9 @@ Inherits `Control`. Own members:
 | `ExpandAll()` | opens every node |
 | `ExpandNode(key)` | opens or closes it |
 | `Expanded(key)` | whether it is open |
+| `HeaderHeight` | how tall the row of column headings is |
 | `HeaderMenu` | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes |
+| `HeaderMinHeight` | a floor for the row of column headings, in pixels |
 | `Index` | the selected row, `-1` for none |
 | `Key` | the selected node's key; assigning selects, opening the way to it |
 | `MultiSelect` | more than one row at a time |
@@ -2656,7 +2658,10 @@ Inherits `Control`. Own members:
 | `RemoveRow(index)` | takes that row out |
 | `Reveal(index)` | brings that visible row into view with the least scrolling it takes, and answers whether there was one |
 | `Row(index)` | that row's values, as the array it was given — including any it was given beyond the columns declared |
+| `RowHeight` | how tall one row is, as GTK measured it |
 | `RowLines` | rules between the rows |
+| `ScrollMaxY` | the largest `ScrollY` that still shows a row: the rows' height less one view |
+| `ScrollY` | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment |
 | `Select(index)` | move the selection from code |
 | `SelectAll()` | with `MultiSelect` |
 | `Selection` | every selected row, as an array of indices in order |
@@ -2671,6 +2676,7 @@ Inherits `Control`. Own members:
 | **event** `Sort(column, ascending)` | a sortable header was clicked |
 | **event** `CellEdit(row, column, text)` | an editable cell's edit ended — Enter, or the focus moving away |
 | **event** `HeaderClick(column, button, ctrl, shift)` | a column heading was pressed — the one pointer event a heading raises, because GTK claims its press before the bubble phase |
+| **event** `Scroll(x, y)` | the position moved — the wheel, a scrollbar, the keyboard or an assignment |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
@@ -2938,7 +2944,7 @@ Inherits `Control`. Own members:
 | `Action` | the **command** this control points at, or `""` |
 | `Apply(properties)` | the widget: the inverse of `Serialize` |
 | `Available(type)` | whether **this machine** can run one |
-| `Background` | any CSS colour |
+| `Background` | any CSS colour — a value, not a reference |
 | `Border` | width, style and colour in one string |
 | `Bounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: what GTK really allocated, in window coordinates or in the coordinates of the container you pass |
 | `ColumnSpan` | how many columns of a `Grid` it runs under |
@@ -3221,12 +3227,21 @@ Inherits `Control`. Own members:
 | `Watch(path, cb)` → { Stop } | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` |
 | `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
 
+### Gzip
+
+| `Compress(data, [{ Level }])` → Bytes | `data` (text as its UTF-8, or a [`Bytes`](docs/llm/library.md#bytes)) as one gzip member |
+| `CompressFile(source, destination, [{ Level }])` → number | gzips a file into another **without loading it**, 64 KB at a time, and answers the bytes written |
+| `Decompress(bytes, [{ MaxSize }])` → Bytes | what `bytes` holds, **all of it**: members glued together are read to the end, a stream that stops inside one **throws** (naming how far it got) rather than answering what it had, and so does anything that is not gzip |
+| `DecompressFile(source, destination, [{ MaxSize }])` → number | the reverse, streamed, with the same ceiling and the same promise about the destination |
+
 ### Hash
 
+| `Hmac(key, message, [algorithm])` → string | the keyed digest (RFC 2104) as lower-case hex, `"Sha256"` unless told |
 | `Md5(v)` → string | the MD5 digest |
 | `Sha1(v)` → string | likewise, and likewise |
 | `Sha256(v)` → string | **the one to reach for** unless something else decided |
 | `Sha512(v)` → string | when what you are comparing against used it |
+| `Verify(key, message, signature, [algorithm])` → boolean | whether `signature` is the keyed digest of `message`, compared in constant time |
 
 ### Http
 
@@ -3291,6 +3306,11 @@ Inherits `Control`. Own members:
 | `Length` | how many parts |
 | `Part(index)` → { Name, Filename, Type, Data } | one part read back |
 
+### Notification
+
+| `Send(title, [body], [options])` → string | shows a desktop notification and answers its id |
+| `Withdraw(id)` | takes a notification back, by the id `Send` answered or was given |
+
 ### Painter
 
 | `Antialias` | smooth edges |
@@ -3332,6 +3352,12 @@ Inherits `Control`. Own members:
 | `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in **points** |
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
+
+### Random
+
+| `Bytes(count)` → Bytes | `count` bytes from the operating system's source, 0 to 1,048,576 |
+| `Int(min, max)` → number | a whole number from `min` to `max`, **both ends included**, every value exactly as likely |
+| `Uuid()` → string | a version 4 UUID in its lower-case 8-4-4-4-12 spelling, from the same source as `Bytes` |
 
 ### Record
 
