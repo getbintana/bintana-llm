@@ -1778,6 +1778,27 @@ Inherits `Control`. Own members:
 | `Symbols(text)` → { Name, Kind, Line, Parent, Super, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 | `Version` | what the **project** calls its release |
 
+### AudioPlayer
+
+| `Buffering` | how full the buffer is, `0`…`100` |
+| `Duration` | seconds long, `-1` while unknown — which is always, on a live stream |
+| `Latency` | ms the RTSP jitterbuffer may hold |
+| `Loop` | reseek instead of ending |
+| `Muted` | silence without touching `Volume`, so unmuting comes back to where it was |
+| `OnEnded` | assign `() => …`, called when it plays to the end |
+| `OnError` | assign `(message, kind) => …`; the same rule |
+| `Password` | the secret beside it |
+| `Pause()` | holds the position |
+| `Play()` | plays, and replays from the top after it ended |
+| `Playing` | whether it is going — what `Play` asked for, until `Pause`, `Stop`, the end or an error |
+| `Position` | seconds in, `0` when unknown — which includes playing live |
+| `Seek(seconds)` | jumps there |
+| `Seekable` | whether `Seek` has anything to work on |
+| `Stop()` | parks it: back to no state, the position forgotten |
+| `Uri` | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one |
+| `User` | RTSP digest identity, applied to the source the playbin builds |
+| `Volume` | `0`…`1` |
+
 ### Bytes
 
 | `At(index)` → number | one byte as a number, `0`–`255` |
@@ -1816,10 +1837,6 @@ Inherits `Control`. Own members:
 
 | `Sqlite(path)` → Connection | opens a sqlite file -- created when it is not there -- or `":memory:"`, and answers the connection |
 
-### Date
-
-| `UTC(...)` |  |
-
 ### Day
 
 | `Add(date, days)` → string | the date `days` later |
@@ -1847,12 +1864,13 @@ Inherits `Control`. Own members:
 
 ### Desktop.Entries
 
-| `Exec(...)` |  |
-| `Install(...)` |  |
-| `Installed(...)` |  |
-| `Read(...)` |  |
-| `Uninstall(...)` |  |
-| `Write(...)` |  |
+| `Directory` | `DataDirectory/applications`, created on first use |
+| `Exec(argv)` → string | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way |
+| `Install(id, entry)` → string | writes `Directory/<id>.desktop` and answers the path |
+| `Installed()` → string[] | the ids in `Directory`, sorted, `.desktop` removed |
+| `Read(id)` | one entry as data, exactly what `Install` takes, or `null` when there is no such file |
+| `Uninstall(id)` → boolean | removes it, answering whether there was one |
+| `Write(path, entry)` | the same entry and the same checks at a path the caller names, **making the directory** when it is not there |
 
 ### Dialog
 
@@ -2207,36 +2225,36 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Click(...)` |  |
-| `Enabled` |  |
-| `EventNames(...)` |  |
-| `Icon` |  |
-| `Name` |  |
-| `PropertyNames(...)` |  |
-| `Text` |  |
+| `Click()` | invoked from code, the way a menu item can be |
+| `Enabled` | the whole reason this exists: one assignment, and every button, menu item and accelerator naming the command follows |
+| `EventNames()` → string[] | the events it raises, `Click` |
+| `Icon` | the icon the `.form` declared, lent to a control that names none |
+| `Name` | what the `.form` called the command |
+| `PropertyNames()` → string[] | what this class has, asked of it the way a control is asked |
+| `Text` | the label the `.form` declared |
 
 ## AudioPlayer
 
 | Member | |
 |---|---|
-| `Buffering` |  |
-| `Duration` |  |
-| `Latency` |  |
-| `Loop` |  |
-| `Muted` |  |
-| `OnEnded` |  |
-| `OnError` |  |
-| `Password` |  |
-| `Pause(...)` |  |
-| `Play(...)` |  |
-| `Playing` |  |
-| `Position` |  |
-| `Seek(...)` |  |
-| `Seekable` |  |
-| `Stop(...)` |  |
-| `Uri` |  |
-| `User` |  |
-| `Volume` |  |
+| `Buffering` | how full the buffer is, `0`…`100` |
+| `Duration` | seconds long, `-1` while unknown — which is always, on a live stream |
+| `Latency` | ms the RTSP jitterbuffer may hold |
+| `Loop` | reseek instead of ending |
+| `Muted` | silence without touching `Volume`, so unmuting comes back to where it was |
+| `OnEnded` | assign `() => …`, called when it plays to the end |
+| `OnError` | assign `(message, kind) => …`; the same rule |
+| `Password` | the secret beside it |
+| `Pause()` | holds the position |
+| `Play()` | plays, and replays from the top after it ended |
+| `Playing` | whether it is going — what `Play` asked for, until `Pause`, `Stop`, the end or an error |
+| `Position` | seconds in, `0` when unknown — which includes playing live |
+| `Seek(seconds)` | jumps there |
+| `Seekable` | whether `Seek` has anything to work on |
+| `Stop()` | parks it: back to no state, the position forgotten |
+| `Uri` | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one |
+| `User` | RTSP digest identity, applied to the source the playbin builds |
+| `Volume` | `0`…`1` |
 
 ## Connection
 
@@ -2315,13 +2333,13 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Click(...)` |  |
-| `Enabled` |  |
-| `EventNames(...)` |  |
-| `Items` |  |
-| `Name` |  |
-| `PropertyNames(...)` |  |
-| `Value` |  |
+| `Click([value])` | chosen from code, the way the pointer or the accelerator would |
+| `Enabled` | whether it can be chosen |
+| `EventNames()` → string[] | the events it raises, `Click` |
+| `Items` | on a `dynamic` item, the entries the application assigns -- reassign whenever they change |
+| `Name` | what the `.form` called it |
+| `PropertyNames()` → string[] | what a menu item has, asked of it the way a control is asked: it is not a widget, so nothing else can make one to ask |
+| `Value` | the tick of a `check` item, or the chosen index of a `radio` one |
 
 ## XmlDocument
 
