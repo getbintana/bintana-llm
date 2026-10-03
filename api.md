@@ -1879,6 +1879,12 @@ Inherits `Control`. Own members:
 | `List(path, [pattern])` → string[] | the **names**, sorted, with no `.` or `..` — what a tree of one folder shows |
 | `Make(path)` | creates it **and any missing parent**, so there is no loop to write |
 
+### Drawing
+
+| `Save(path, width, height, draw)` | `draw(painter, width, height)` against an image of that size, written as a PNG — `DrawingArea.Save` with the handler passed in place of the control, so it needs **no widget and no display** |
+| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments |
+| `ToPng(width, height, draw)` → Bytes | the same picture as `Save`, answered as `Bytes` instead of written |
+
 ### Environment
 
 | `CurrentDirectory` → string | where the process is |
@@ -2070,6 +2076,10 @@ Inherits `Control`. Own members:
 | `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in **points** |
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
+
+### Probe
+
+| `Image(path)` → { Width, Height } | the picture's pixels, from its header |
 
 ### Random
 
@@ -2275,6 +2285,7 @@ Inherits `Control`. Own members:
 | `RequestWait(method, url, [body], [opts])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 | `Timeout` | ms before a request is given up on |
+| `Tls` | `{ Ca, Cert }`, or nothing |
 | `UserAgent` | sent as-is |
 
 ## HttpRequest
@@ -2375,6 +2386,7 @@ Inherits `Component`. Own members:
 | `Count` | how many are on screen |
 | `Curved` | rounded lines for `Line` and `Area`, **monotone**: between two samples the curve stays between their values and flattens at a peak instead of inventing a taller one |
 | `Decimals` | how the numbers are written, `0` to `6`; goes through `Locale.Number`, so the separators are the user's |
+| `Document` | the chart itself — a `ChartDocument`, which is what draws |
 | `From` | the first value on screen |
 | `Grid` | the horizontal rules behind the data |
 | `Labels` | the category axis, as strings |
@@ -2394,6 +2406,31 @@ Inherits `Component`. Own members:
 | **event** `Select(series, at, value)` | a click on a bar, a point or a slice |
 | **event** `Hover(series, at, value)` | the pointer passing over one, **which is not a selection**: a chart that reported a click as a hover could not have a tooltip |
 | **event** `Range(from, count)` | the window changed — the wheel, a drag, or the double click that resets it |
+
+## ChartDocument
+
+| Member | |
+|---|---|
+| `Antialias` | smooth edges |
+| `Count` | how many are on screen |
+| `Curved` | rounded lines for `Line` and `Area`, **monotone**: between two samples the curve stays between their values and flattens at a peak instead of inventing a taller one |
+| `Decimals` | how the numbers are written, `0` to `6`; goes through `Locale.Number`, so the separators are the user's |
+| `From` | the first value on screen |
+| `Grid` | the horizontal rules behind the data |
+| `Labels` | the category axis, as strings |
+| `Legend` | `None` `Top` `Bottom` |
+| `Marks` | `[{ At, Text }]`, `At` being an index into the values — a **real** time axis, where the caller says where each label goes |
+| `Paint(p, width, height)` | draws the chart with `p` into `width`×`height` — for a painter something else opened: a `Drawing`, a report's page, a `DrawPage` of your own |
+| `Reduced` | more points than pixel columns are decimated to a min and a max per column, which keeps the envelope — a one-sample spike survives it |
+| `Save(path, width, height)` | the drawing to a PNG of any size |
+| `Series` | the data |
+| `ShowValues` | the number on the bar or the percentage in the slice, drawn only where it measures as fitting |
+| `Stacked` | series piled instead of side by side |
+| `Title` | above the plot |
+| `ToPng(width, height)` | the same drawing as `Save`, answered as `Bytes` — a chart to attach or put in a reply, with nothing on disk |
+| `Type` | `Bar` `Line` `Area` `Pie` `Doughnut` |
+| `YMax` | likewise the top |
+| `YMin` | pins the bottom of the y axis |
 
 ## dialog
 
@@ -2514,6 +2551,7 @@ Inherits `Component`. Own members:
 | Member | |
 |---|---|
 | `Data` | the rows: an array of plain objects |
+| `Document` | the report itself — a `ReportDocument`, which is what draws |
 | `Margins` | the gutter around the content, in points: one number for all four edges, or `{ Top, Right, Bottom, Left }` |
 | `Orientation` | `Portrait` `Landscape` |
 | `Page` | the current page, **one-based** |
@@ -2526,3 +2564,18 @@ Inherits `Component`. Own members:
 | `Send(setup, cb)` | **every page, to paper**, through [`Printer`](docs/llm/library.md#printer): this fills in how many pages there are and the paper and orientation the report was laid out for, and `{ Copies, From, To }` say the job |
 | **event** `Page(page)` | the data moved the current page |
 | **event** `Prepared(count)` | the pages were computed |
+
+## ReportDocument
+
+| Member | |
+|---|---|
+| `Data` | the rows: an array of plain objects |
+| `Margins` | the gutter around the content, in points: one number for all four edges, or `{ Top, Right, Bottom, Left }` |
+| `Orientation` | `Portrait` `Landscape` |
+| `PageCount` | how many pages the data and the sections make |
+| `Paint(p, page, width, height)` | draws page `page` (one-based, clamped) with `p`, scaled to fit `width`×`height` and centred — for a painter something else opened: a `DrawPage` of your own, or a `Drawing` that puts this page beside other things |
+| `Paper` | `A4` `Letter` `A5`, the sheet in points (72 to the inch) |
+| `Refresh()` | measures again now and answers the new `PageCount` |
+| `Save(path, page, scale)` | one page to a PNG |
+| `SavePdf(path)` | **every page, one file** |
+| `Sections` | the band definitions — the whole of what a report is besides the numbers |

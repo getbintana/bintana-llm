@@ -16,8 +16,8 @@ may use its classes as if they were local:
 
 | library | what it is |
 |---|---|
-| `charts` | `Chart`: line, area, bar, pie and doughnut, and `Select`/`Hover`/`Range` |
-| `report` | `Report`: a banded document — headers, groups, totals, pages — to the screen, a PNG or paper |
+| `charts` | `Chart`: line, area, bar, pie and doughnut, and `Select`/`Hover`/`Range`. `ChartDocument` is the same chart with no control, for a `main` project or a page |
+| `report` | `Report`: a banded document — headers, groups, totals, pages — to the screen, a PNG or paper. `ReportDocument` is the same report with no control: a `main` project writes its PDF with no display |
 | `markdown` | `Markdown`: a document viewer, links and selection, and `SavePdf` |
 | `qr` | `QrCode` (the encoder) and `QrView` (the component that shows one) |
 | `package` | `Package`, `Metainfo` and `Nsis`: the artefacts an installed application needs |
