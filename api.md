@@ -1833,6 +1833,13 @@ Inherits `Control`. Own members:
 | `Tables` → string[] | the tables and views, ordered |
 | `Transaction(fn)` | everything in `fn` or nothing |
 
+### Csv
+
+| `Format(rows, options)` | rows (arrays of values) as CSV text |
+| `Load(path, options)` | the rows of a CSV file, as `Parse` reads them |
+| `Parse(text, options)` | the rows of a CSV text, each an array of strings |
+| `Save(path, rows, options)` | writes rows as a CSV file, as `Format` writes them |
+
 ### Database
 
 | `Sqlite(path)` → Connection | opens a sqlite file -- created when it is not there -- or `":memory:"`, and answers the connection |
@@ -2004,6 +2011,13 @@ Inherits `Control`. Own members:
 | `RequestWait(method, url, [body], [opts])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
 | `Server([opts])` → HttpServer | a listener of its own, for a static file server, a local API, a callback endpoint |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
+
+### Keyring
+
+| `Available` | whether this build has libsecret |
+| `Delete(service, key, cb)` | forgets it, and calls `cb(ok)` |
+| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the vault cannot be asked |
+| `Store(service, key, value, cb)` | puts `value` in the system's keyring under `service` and `key`, and calls `cb(ok)` when the vault answers -- `false` when it could not store it, which is what a machine with no secret service says |
 
 ### Locale
 
@@ -2401,6 +2415,7 @@ Inherits `Component`. Own members:
 | Member | |
 |---|---|
 | `Antialias` | smooth edges |
+| `Bands` | a `Gauge`'s coloured ranges, `[{ To, Color, Name }]` in rising order: each runs from the end of the one before (the first from `YMin`) to `To`, and the value's arc takes the colour of the range it falls in |
 | `Count` | how many are on screen |
 | `Curved` | rounded lines for `Line` and `Area`, **monotone**: between two samples the curve stays between their values and flattens at a peak instead of inventing a taller one |
 | `Decimals` | how the numbers are written, `0` to `6`; goes through `Locale.Number`, so the separators are the user's |
@@ -2409,6 +2424,7 @@ Inherits `Component`. Own members:
 | `Grid` | the horizontal rules behind the data |
 | `Labels` | the category axis, as strings |
 | `Legend` | `None` `Top` `Bottom` |
+| `Lines` | horizontal reference lines, `[{ Value, Color, Text, Width }]`, drawn across the plot at `yOf(Value)` with the text at the right edge |
 | `Marks` | `[{ At, Text }]`, `At` being an index into the values — a **real** time axis, where the caller says where each label goes |
 | `Reduced` | more points than pixel columns are decimated to a min and a max per column, which keeps the envelope — a one-sample spike survives it |
 | `Refresh()` | redraws now |
@@ -2417,7 +2433,7 @@ Inherits `Component`. Own members:
 | `ShowValues` | the number on the bar or the percentage in the slice, drawn only where it measures as fitting |
 | `Stacked` | series piled instead of side by side |
 | `Title` | above the plot |
-| `Type` | `Bar` `Line` `Area` `Pie` `Doughnut` |
+| `Type` | `Bar` `Line` `Area` `Pie` `Doughnut` `Scatter` `Heatmap` `Gauge` |
 | `YMax` | likewise the top |
 | `YMin` | pins the bottom of the y axis |
 | `Zoomable` | lets the wheel zoom and a drag pan — see [what the pointer does](docs/reference/libraries/Chart.md#what-the-pointer-does) |
@@ -2430,25 +2446,37 @@ Inherits `Component`. Own members:
 | Member | |
 |---|---|
 | `Antialias` | smooth edges |
+| `Bands` | a `Gauge`'s coloured ranges, `[{ To, Color, Name }]` in rising order: each runs from the end of the one before (the first from `YMin`) to `To`, and the value's arc takes the colour of the range it falls in |
 | `Count` | how many are on screen |
 | `Curved` | rounded lines for `Line` and `Area`, **monotone**: between two samples the curve stays between their values and flattens at a peak instead of inventing a taller one |
 | `Decimals` | how the numbers are written, `0` to `6`; goes through `Locale.Number`, so the separators are the user's |
 | `From` | the first value on screen |
 | `Grid` | the horizontal rules behind the data |
+| `HitTest(x, y)` | what the last `Paint` drew at a point, in the coordinates it drew in |
 | `Labels` | the category axis, as strings |
 | `Legend` | `None` `Top` `Bottom` |
+| `LegendHit(x, y)` | the legend entry at a point, in the same coordinates |
+| `Lines` | horizontal reference lines, `[{ Value, Color, Text, Width }]`, drawn across the plot at `yOf(Value)` with the text at the right edge |
 | `Marks` | `[{ At, Text }]`, `At` being an index into the values — a **real** time axis, where the caller says where each label goes |
+| `Move(x, y)` | the pointer at (x, y) after a `Press`: pans when it has dragged more than three pixels, and otherwise marks `hover` |
 | `Paint(p, width, height)` | draws the chart with `p` into `width`×`height` — for a painter something else opened: a `Drawing`, a report's page, a `DrawPage` of your own |
+| `PanBy(dx)` | pans the window by `dx` pixels: positive moves the values left, the way a drag does |
+| `Press(x, y)` | the pointer down at (x, y): remembers where a drag would start and answers whether this document can pan at all — `Zoomable`, a window drawn, and something off it |
 | `Reduced` | more points than pixel columns are decimated to a min and a max per column, which keeps the envelope — a one-sample spike survives it |
+| `Refresh()` | redraws now and forgets what the last frame measured, for when the numbers changed **in place** |
+| `Release()` | the pointer up: forgets the press and answers `true` when the gesture never dragged — which is a click, and what raises `Select` |
 | `Save(path, width, height)` | the drawing to a PNG of any size |
 | `Series` | the data |
 | `ShowValues` | the number on the bar or the percentage in the slice, drawn only where it measures as fitting |
 | `Stacked` | series piled instead of side by side |
 | `Title` | above the plot |
 | `ToPng(width, height)` | the same drawing as `Save`, answered as `Bytes` — a chart to attach or put in a reply, with nothing on disk |
-| `Type` | `Bar` `Line` `Area` `Pie` `Doughnut` |
+| `Tooltip(x, y)` | what a tooltip would say at a point, in the coordinates of the last `Paint` |
+| `Type` | `Bar` `Line` `Area` `Pie` `Doughnut` `Scatter` `Heatmap` `Gauge` |
 | `YMax` | likewise the top |
 | `YMin` | pins the bottom of the y axis |
+| `ZoomAt(x, y, dy)` | zooms the window about `x` — the datum under it stays under it, which is what makes zooming feel like a lens — turning the wheel by `dy` |
+| `Zoomable` | lets the wheel zoom and a drag pan — the arithmetic of it is `ZoomAt`/`PanBy`/`Press`/`Move`/`Release`, so a drawing that forwards a pointer gets the same window a `Chart` does |
 
 ## dialog
 
