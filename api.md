@@ -2625,3 +2625,12 @@ Inherits `Component`. Own members:
 | `Save(path, page, scale)` | one page to a PNG |
 | `SavePdf(path)` | **every page, one file** |
 | `Sections` | the band definitions — the whole of what a report is besides the numbers |
+
+## xlsx
+
+## Xlsx
+
+| Member | |
+|---|---|
+| `Available(...)` | whether this build can write a workbook: libxml2 is optional, and it is what the parts are written with |
+| `Write(path, sheets)` | writes `sheets` as an `.xlsx` at `path`; answers the number of sheets |
