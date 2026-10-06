@@ -2117,6 +2117,7 @@ Inherits `Control`. Own members:
 
 | `Active` → boolean | whether the marks are going anywhere: true while this run is under Sysprof or was started with `--profile` |
 | `Begin(name)` | opens a span on the timeline |
+| `Counter(name, value)` | one number on a track of its own — rows loaded, items in a cache, a queue's depth — defined the first time the name is seen and updated after, so a capture shows it as a graph beside the marks |
 | `End(name)` | closes the innermost `Begin`, which has to be the same name |
 | `Mark(name)` | one instant on the timeline with no duration — a point in the program rather than a stretch |
 
