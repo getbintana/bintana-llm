@@ -3395,6 +3395,13 @@ Inherits `Control`. Own members:
 
 | `Image(path)` → { Width, Height } | the picture's pixels, from its header |
 
+### Profile
+
+| `Active` → boolean | whether the marks are going anywhere: true while this run is under Sysprof or was started with `--profile` |
+| `Begin(name)` | opens a span on the timeline |
+| `End(name)` | closes the innermost `Begin`, which has to be the same name |
+| `Mark(name)` | one instant on the timeline with no duration — a point in the program rather than a stretch |
+
 ### Random
 
 | `Bytes(count)` → Bytes | `count` bytes from the operating system's source, 0 to 1,048,576 |
@@ -3508,6 +3515,7 @@ Inherits `Control`. Own members:
 | `Element(name)` → XmlNode | a detached element; its own tree, not in any document |
 | `Parse(text)` → XmlDocument | the document, or a `SyntaxError` naming línea and columna |
 | `ParseBytes(bytes)` → XmlDocument | the same, and the declaration's encoding is honoured — what `File.LoadXml` uses |
+| `Schema(source)` → XmlSchema | compiles an XSD **once** -- from its text, a document or an element in one -- so a file can be checked as often as it arrives |
 | `Stringify(node)` → string | the canonical text: declaration, indented by two, one trailing newline |
 
 ### Zip
@@ -3652,11 +3660,13 @@ Inherits `Control`. Own members:
 | `AttrNS(uri, name)` → string | the same for an attribute in a namespace — `xml:lang` is `AttrNS("http://www.w3.org/XML/1998/namespace", "lang")`, since an unprefixed name means no namespace at all |
 | `AttributeNames()` → string[] | the local names, sorted as the file had them |
 | `Children` → XmlNode[] | its element children, in order |
+| `Comments` → string[] | the text of the comments directly under this element, in order -- what `Text` cannot carry, so a change to one can be reported |
 | `Copy()` → XmlNode | a detached subtree of its own |
 | `DeclareNamespace(uri, prefix)` | binds `prefix` to `uri` on this element, for its attributes and what is under it, **without putting the element in that namespace** -- what `SetAttrNS` then finds, as OOXML's `xmlns:r` on a workbook and `r:id` on each sheet |
 | `Find(name)` → XmlNode | the first direct child element with that local name, or `null` |
 | `FindAll(name)` → XmlNode[] | every direct child element with it |
 | `Insert(index, child)` → XmlNode | before the element child at `index`, or at the end |
+| `IsEmpty` → boolean | whether the element has nothing inside at all: no element, no text, no comment, no processing instruction |
 | `Name` → string | the local name, the prefix, the URI — `""` when there is none |
 | `Namespace` → string | the URI, `""` when there is none |
 | `Parent` → XmlNode | the parent element, or `null` for a root or a detached node |
@@ -3668,6 +3678,12 @@ Inherits `Control`. Own members:
 | `SetAttrNS(uri, name, value)` | writes one |
 | `SetNamespace(uri, [prefix])` | puts the element in that namespace, reusing a declaration already in reach -- in a detached tree too, where it used to declare it again |
 | `Text` → string | all the character data under an element; assigning replaces the children |
+
+## XmlSchema
+
+| Member | |
+|---|---|
+| `Validate(source)` → { Message, Line, Column }[] | checks a document, or an element in one, against this schema |
 
 ## ZipArchive
 
