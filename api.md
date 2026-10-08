@@ -407,7 +407,7 @@ Inherits `Control`. Own members:
 | `CanUndo` | whether there is anything to go back to — what an *Undo* item's `Enabled` is read from |
 | `Clear()` | empties it |
 | `Column` | the cursor's column |
-| `CursorBounds()` → { X, Y, Width, Height } | where the insertion cursor is drawn, in the control's own coordinates — what `Popover.Popup(editor, rect)` points at for a hint beside the cursor |
+| `CursorBounds()` → { X, Y, Width, Height } | where the insertion cursor is drawn, in the control's own coordinates — what `Popover.Show(content, editor, { Rect })` points at for a hint beside the cursor |
 | `GotoLine(line)` | puts the cursor there and scrolls to it |
 | `Insert(text)` | at the cursor |
 | `Line` | the line the cursor is on, **counting from 1** |
@@ -917,41 +917,6 @@ Inherits `Control`. Own members:
 | `SourceHeight` | the file's own height |
 | `SourceWidth` | what is really in the file, which is the number a zoom is computed from and the one a title bar shows |
 | `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel |
-| **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
-| **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
-| **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
-| **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
-| **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
-| **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
-| **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
-| **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
-| **event** `GotFocus()` | answers for the **control**, so it fires for the focus arriving anywhere within it |
-| **event** `LostFocus()` | where *the user is done with this box* is said — validation, formatting, saving a field |
-| **event** `Drop(data, x, y)` | something with `DragData` was dropped on a widget with `AcceptDrop` |
-| **event** `FileDrop(paths, x, y)` | files were dropped from the file manager or the desktop on a widget with `AcceptFiles` |
-| **event** `DragEnter(data, x, y)` | the drag came over a widget with `AcceptDrop`, carrying the same point `Drop` will |
-| **event** `DragOver(data, x, y)` | the drag moved over it, point after point |
-| **event** `DragLeave()` | the drag left without dropping |
-| **event** `DragBegin()` | on the widget being dragged: the drag started |
-| **event** `DragEnd()` | on the widget being dragged: the drag finished — dropped or refused |
-| **event** `Allocated(box)` | the first time GTK has given it a real rectangle — the moment `Form_Open` is reliably too early for |
-
-## Popover
-
-Inherits `Container`. Own members:
-
-| Member | |
-|---|---|
-| `Arrow` | draw the tail pointing back at the control |
-| `Autohide` | `true` by default: a click outside or Escape closes it, and `Close` is raised |
-| `Close()` | closes it, and does nothing when it is already closed |
-| `Popup(anchor, [rect])` | opens it over that control — or, with `rect` (`{ X, Y, Width, Height }` in the anchor's own coordinates), pointed at that rectangle inside it, which is how a hint sits beside an editor's cursor (`Editor.CursorBounds()`) |
-| `Position` | `Top`, `Bottom`, `Left` or `Right`: the side of the anchor it **prefers**, and GTK moves it when there is no room there |
-| `Show()` | refuses and names `Popup(anchor)`; the inherited one would build a popup surface before the window exists |
-| `Visible` | the answer to *is it open* — and **read-only**, because it is a state and not a declaration |
-| **event** `Open()` | it came up — `Popup()`, or anything else that showed it |
-| **event** `Close()` | it went down |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
@@ -2100,6 +2065,12 @@ Inherits `Control`. Own members:
 | `TextHeight(text, [options])` | how tall it would be |
 | `TextWidth(text, [options])` | how wide it would be, which is how a label is right-aligned |
 | `Translate(x, y)` | move the origin |
+
+### Popover
+
+| `Close(content)` | closes it |
+| `IsOpen(content)` → boolean | whether `Show` opened it and it has not closed since |
+| `Show(content, anchor, [{ Rect, Position, Arrow, Autohide, Closed }])` | opens `content` — any control, usually a component with a `.form` of its own — floating over `anchor` |
 
 ### Printer
 

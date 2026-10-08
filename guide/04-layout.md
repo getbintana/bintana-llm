@@ -41,8 +41,11 @@ minimum instead.
 
 A `Split` divides two children with a divider the user can drag (`Position`,
 `Grows`). `Overlay` stacks (`Add(child, { Layer })`, and the first child fills),
-`Notebook` and `Switcher` are pages (`Append(child, label)`), and a `Popover`
-is a surface that contributes no size until `Popup(anchor)` opens it.
+`Notebook` and `Switcher` are pages (`Append(child, label)`). What floats over a
+control -- a list of suggestions, the options a button drops -- is not in the
+layout at all: `Popover.Show(content, anchor)` opens any control, usually a
+component with a `.form` of its own, over another, and `Popover.Close(content)`
+puts it away.
 
 **Tab order follows the child order** on a coordinates surface, and `TabIndex`
 overrides it per child. Moving a control with `Raise`/`Lower` changes the
