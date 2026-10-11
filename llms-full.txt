@@ -321,8 +321,7 @@ JavaScript knowledge transfers unchanged.
 ## There are no imports
 
 Every class and function declared at the top level of any `.js` in the project
-is visible from every other one. No `import`, no `export`, no `require`, no
-module system, no bundler.
+is visible from every other one. No `import`, no `require`, no bundler.
 
 ```js
 /* Util.js */
@@ -333,6 +332,42 @@ class MainForm extends Form {
     Form_Open() { this.Lbl.Text = money(19.9); }
 }
 ```
+
+### A file can keep its own names: `export`
+
+A file that says `export` keeps everything it does not export to itself, and
+what it exports still reaches every other file **with no `import`**:
+
+```js
+/* Prices.js */
+const IVA = 0.21;                       // this file's own
+export function withIva(n) {            // every file's
+    return n * (1 + IVA);
+}
+
+/* Invoice.js — no import */
+withIva(100);                           // 121
+typeof IVA;                             // "undefined"
+```
+
+Use it for helpers and constants that are nobody else's business: a file
+without `export` puts every top-level name in the one scope the whole program
+shares, so a `slug` or a `GAP` of yours can collide with one of a library's.
+A file that never says `export` works exactly as before.
+
+What the loader refuses, so a collision is never silent:
+
+- Two files exporting one name both load, and the name then answers neither:
+  using it throws `'Parser' is exported by Csv.js and Ini.js`.
+- Exporting a name the runtime already has (`Timer`, `File` …), or one a
+  script declares at its top level, stops the program at load, naming the file.
+- `export default` is refused: the other files reach an export by its name.
+- An export is assigned only by its own file: `export let n` is live
+  everywhere and read-only outside it.
+
+`export` is standard JavaScript; reaching other files without an `import` is
+this runtime's rule. `import` itself is not available yet, and neither is
+`import()` or a top-level `await` (there is no `Promise` here).
 
 Order matters in exactly one case: when a class extends another class of the
 same project, the parent must be evaluated first. `sources` in `project.json`
