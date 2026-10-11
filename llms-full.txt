@@ -365,7 +365,9 @@ classes only alongside `Promise`, so the object the parser built for one could
 never be collected and a program that merely *declared* an async function
 aborted on the way out, after its own work was done and it had asked to quit
 with 0. `Application.CheckSource` reports the refusal like any other syntax
-error, so an editor underlines it as it is typed.
+error, so an editor underlines it as it is typed. **`import()` is refused the
+same way**, because what it answers is a promise: it compiled, and a program
+that called it aborted on its way out for the same reason.
 
 Two of those have a word here instead: bytes are
 [`Bytes`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#bytes) — one class, immutable, with `Slice`, `Concat` and
