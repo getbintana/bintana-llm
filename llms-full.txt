@@ -757,7 +757,11 @@ which puts `Ñ` last -- so text a person sorts is sorted by the program with
 
 JSON files without a shape are `File.LoadJson(path)` and
 `File.SaveJson(path, value)`; the error from `LoadJson` names the file, which
-is the whole reason to use it over `JSON.parse(File.Load(…))`. The full
+is the whole reason to use it over `JSON.parse(File.Load(…))`. `SaveJson`
+refuses what JSON cannot hold — `NaN`, the infinities, `undefined` in a list —
+naming where it is, where `JSON.stringify` would write `null` and say nothing;
+`File.Save(path, JSON.stringify(value, null, 2))` is the way to write those
+nulls on purpose. The full
 reference for both halves is `docs/llm/library.md` in
 [bintana-docs](https://github.com/getbintana/bintana-docs), and
 `docs/plans/data-plan.md` in
@@ -1309,6 +1313,12 @@ Apply such a property where the thing is made, or set it from code after.
 declaring one raises nothing: read the value back. An event that fires while a
 form is being loaded arrives **before the host's other controls exist**, so a
 handler reached from a load must guard (`if (this.Cmb) …`).
+
+**JSON has no `NaN`, and `JSON.stringify` writes `null` for it without a
+word** — and for `Infinity`, and for an `undefined` inside a list. A `0 / 0` in a
+setting comes back from the file as a null nobody stored. `File.SaveJson`
+refuses all of them, naming the path (`'window.ratio' is NaN`); a program that
+wants the nulls writes `File.Save(p, JSON.stringify(v, null, 2))`.
 
 **Nothing blocks.** There is no `Promise`, no `await`, no modal call that
 returns an answer. A question is a form and the answer is a callback; a

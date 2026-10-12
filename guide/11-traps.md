@@ -22,6 +22,12 @@ declaring one raises nothing: read the value back. An event that fires while a
 form is being loaded arrives **before the host's other controls exist**, so a
 handler reached from a load must guard (`if (this.Cmb) …`).
 
+**JSON has no `NaN`, and `JSON.stringify` writes `null` for it without a
+word** — and for `Infinity`, and for an `undefined` inside a list. A `0 / 0` in a
+setting comes back from the file as a null nobody stored. `File.SaveJson`
+refuses all of them, naming the path (`'window.ratio' is NaN`); a program that
+wants the nulls writes `File.Save(p, JSON.stringify(v, null, 2))`.
+
 **Nothing blocks.** There is no `Promise`, no `await`, no modal call that
 returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.

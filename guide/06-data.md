@@ -77,7 +77,11 @@ which puts `Ñ` last -- so text a person sorts is sorted by the program with
 
 JSON files without a shape are `File.LoadJson(path)` and
 `File.SaveJson(path, value)`; the error from `LoadJson` names the file, which
-is the whole reason to use it over `JSON.parse(File.Load(…))`. The full
+is the whole reason to use it over `JSON.parse(File.Load(…))`. `SaveJson`
+refuses what JSON cannot hold — `NaN`, the infinities, `undefined` in a list —
+naming where it is, where `JSON.stringify` would write `null` and say nothing;
+`File.Save(path, JSON.stringify(value, null, 2))` is the way to write those
+nulls on purpose. The full
 reference for both halves is `docs/llm/library.md` in
 [bintana-docs](https://github.com/getbintana/bintana-docs), and
 `docs/plans/data-plan.md` in
