@@ -714,7 +714,10 @@ File.SaveJson("client.json", c.Serialize());
 `Problems` is the report of one `Load` — what was thrown away and replaced with
 a default — and `Validate()` is the state now. A Save button checks
 `rec.Problems.concat(rec.Validate())`: the first says a value was lost, the
-second that one is wrong now.
+second that one is wrong now. A
+`Field.Decimal` rounds to its places, so a file's `19.999` in a two-place field
+loads as `20.00` and `Problems` says so (`rounded to 20.00`); an assignment
+rounds in silence.
 
 **`Decimal` is exact.** `0.1 + 0.2` is `0.3`, `(10 / 3) * 3` is `10`, and
 `JSON.stringify` writes it as text. A double cannot do that, so a price is a
