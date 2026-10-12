@@ -27,7 +27,7 @@ File.SaveJson("client.json", c.Serialize());
 | `Field.Int`, `Field.Number` | whole numbers, doubles |
 | `Field.Bool` | a tick |
 | `Field.Date`, `Field.Time`, `Field.DateTime` | a day, a moment, both — as text |
-| `Field.Decimal({ min, max, scale })` | exact money |
+| `Field.Decimal({ min, max, decimals })` | exact money |
 | `Field.Enum(["A", "B"])` | one of a fixed list |
 | `Field.List(kind)`, `Field.Record(Class)` | a list, a nested shape |
 
@@ -53,17 +53,17 @@ standard types and invents no format; what sqlite cannot do it says as a
 limitation, and the program filters and orders.
 
 ```js
-class Clients extends Table {
+class Client extends Record {
     static Naming = "snake";
     static Fields = { Id: Field.Int({ key: true }), Name: Field.Text() };
 }
 
 const db = Database.Sqlite("clients.db");
-const rows = new Clients(db);
-rows.Load();                       // every row, or rows.Where("balance > 0")
-rows.Insert(client);
-rows.Update(client);
-rows.Delete(client);
+const clients = db.Table("clients", Client);
+clients.All();                     // every row, or clients.Where("balance > ?", 0)
+clients.Insert(client);
+clients.Update(client);
+clients.Delete(client);
 db.Close();
 ```
 
