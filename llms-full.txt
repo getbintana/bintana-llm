@@ -1583,6 +1583,7 @@ Inherits `Widget`. Own members:
 | `Children` | its real children, one level deep, in the order they are in |
 | `Clear()` | removes **and destroys** every child, and the container can be refilled afterwards |
 | `ContainerAt(x, y, [ignore])` | the innermost container that could take a drop there |
+| `Designing` | a drawing of a form rather than a form: the controls inside it, at any depth, run no `<name>_<event>` on the form they belong to, while a handler installed with `On` still answers |
 | `FocusNext()` | whether the focus moved: what Tab does, kept **inside this container** |
 | `FocusPrevious()` | the same, backwards |
 | `Homogeneous` | every child the same size along the axis — what a row of buttons that must all match wants |
@@ -2170,6 +2171,7 @@ Inherits `Container`. Own members:
 | `Count` | how many pages there are |
 | `Current` | which page is showing, `-1` when there are none |
 | `GetAction(where)` | the widget in that end of the strip, or `null` |
+| `PageAt(x, y)` → number | the index of the page whose tab is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip, on a widget in the strip (`SetAction`), or with `Strip |
 | `RemovePage(index)` | takes that page out, and the control in it goes with it |
 | `Serialize(parentIsFixed)` | this notebook as a `.form` node, its pages' captions included |
 | `SetAction(control, [where])` | puts a widget **in the tab strip** instead of making it a page |
@@ -2629,6 +2631,7 @@ Inherits `Container`. Own members:
 | `Append(child, [name])` | one more page |
 | `Count` | how many there are |
 | `Current` | which page is showing |
+| `PageAt(x, y)` → number | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip |
 | `RemovePage(index)` | takes it out, with the control in it |
 | `Strip` | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches |
 | `Tabs` | the labels, as strings |
@@ -2668,7 +2671,7 @@ Inherits `Control`. Own members:
 | `CollapseAll()` | closes every node |
 | `CollapseNode(key)` | closes it |
 | `ColumnLines` | rules between the columns |
-| `Columns` | an array of `{ Text, Width, Alignment, Editable }` |
+| `Columns` | an array of `{ Text, Width, Alignment, Editable, Link }` |
 | `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
@@ -2695,6 +2698,7 @@ Inherits `Control`. Own members:
 | `Selection` | every selected row, as an array of indices in order |
 | `SetCell(row, column, value)` | one cell, in place |
 | `SetIcon(row, column, name)` | an icon from the theme beside a cell's text |
+| `SetUri(row, column, uri)` | where a `Link` cell goes when that is not its text |
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |
 | `Sortable` | makes the headers clickable |
@@ -2703,6 +2707,7 @@ Inherits `Control`. Own members:
 | **event** `Data(row, column)` | the table needs a cell |
 | **event** `Sort(column, ascending)` | a sortable header was clicked |
 | **event** `CellEdit(row, column, text)` | an editable cell's edit ended — Enter, or the focus moving away |
+| **event** `CellLink(row, column, uri)` | a `Link` cell was activated — a click, or Enter on it |
 | **event** `HeaderClick(column, button, ctrl, shift)` | a column heading was pressed — the one pointer event a heading raises, because GTK claims its press before the bubble phase |
 | **event** `Scroll(x, y)` | the position moved — the wheel, a scrollbar, the keyboard or an assignment |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
@@ -2891,6 +2896,7 @@ Inherits `Control`. Own members:
 | `Reveal(index)` | brings that visible row into view with the least scrolling it takes, and answers whether there was one |
 | `SetIcon(key, name)` | its icon, or `""` for none |
 | `SetText(key, text)` | renames a node, keeping it where it is — and keeping the selection on it |
+| `SetTooltip(key, text)` | what resting the pointer on that row says, or `""` for nothing |
 | `Text` | the words of the selected node, `""` when nothing is selected |
 | **event** `Select()` | the selection moved — by the user, by an assignment, or because what was selected is no longer visible |
 | **event** `Activate()` | a double click on a node, or Enter on it: the gesture for *open this one* |
@@ -3085,7 +3091,7 @@ Inherits `Control`. Own members:
 | `Name` | from `project.json` |
 | `Quit(code)` | quit with that exit status |
 | `Replacements()` | every name this language takes away, and what to write instead |
-| `Symbols(text)` → { Name, Kind, Line, Parent, Super, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
+| `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 | `Version` | what the **project** calls its release |
 
 ### AudioPlayer
@@ -3564,9 +3570,9 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Click()` | invoked from code, the way a menu item can be |
 | `Enabled` | the whole reason this exists: one assignment, and every button, menu item and accelerator naming the command follows |
-| `EventNames()` → string[] | the events it raises, `Click` |
+| `EventNames()` → string[] | the events it raises, `Execute` |
+| `Execute()` | runs the command from code, as a button or an accelerator would -- raising `Execute` |
 | `Icon` | the icon the `.form` declared, lent to a control that names none |
 | `Name` | what the `.form` called the command |
 | `PropertyNames()` → string[] | what this class has, asked of it the way a control is asked |
