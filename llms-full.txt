@@ -65,7 +65,7 @@ verified without a screen.
 # 01. The shape of a project
 
 A Bintana application is a directory. Nothing is compiled, nothing is
-generated, there is no package manager and no imports.
+generated, there is no package manager, and no file has to import another.
 
 ```
 myapp/
@@ -318,10 +318,10 @@ everywhere.
 What follows is the whole of the difference. Read it once; the rest of your
 JavaScript knowledge transfers unchanged.
 
-## There are no imports
+## Every file sees every other
 
 Every class and function declared at the top level of any `.js` in the project
-is visible from every other one. No `import`, no `require`, no bundler.
+is visible from every other one. No `import` needed, no `require`, no bundler.
 
 ```js
 /* Util.js */
@@ -361,13 +361,35 @@ What the loader refuses, so a collision is never silent:
   using it throws `'Parser' is exported by Csv.js and Ini.js`.
 - Exporting a name the runtime already has (`Timer`, `File` …), or one a
   script declares at its top level, stops the program at load, naming the file.
-- `export default` is refused: the other files reach an export by its name.
 - An export is assigned only by its own file: `export let n` is live
   everywhere and read-only outside it.
+- `export default` reaches nobody by name; it is there for an `import`.
 
 `export` is standard JavaScript; reaching other files without an `import` is
-this runtime's rule. `import` itself is not available yet, and neither is
-`import()` or a top-level `await` (there is no `Promise` here).
+this runtime's rule.
+
+### Choosing with `import`
+
+When two files export one name, the file that needs one of them says which,
+with a standard `import` -- and only that file is affected:
+
+```js
+/* Importer.js */
+import { Parser } from "./Csv.js";               // here, Parser is Csv's
+import { Parser as IniParser } from "./Ini.js";  // and this one, renamed
+```
+
+- A path starting with `./` or `../` is a file of the project. A bare name is a
+  library the project names in `uses`, and brings what its files export:
+  `import { Markdown } from "markdown"`.
+- An imported file does not have to be in `sources`, is evaluated before the
+  file that imports it, and only once.
+- A file with no `export` cannot be imported -- its names reach every file
+  already.
+- A `Task` runs in a worker that loads the task's own file and **what it
+  imports**, so a task keeps its helpers in another file and imports them.
+
+`import()` and a top-level `await` are refused (there is no `Promise` here).
 
 Order matters in exactly one case: when a class extends another class of the
 same project, the parent must be evaluated first. `sources` in `project.json`
@@ -546,9 +568,9 @@ What it does **not** survive is your own side putting something enumerable on
 `for...in` recites it over every bag in the program. Nothing can stop that:
 `freeze`, `seal`, `preventExtensions` and `isExtensible` are all gone with the
 rest of `Object`'s statics, so a program can neither lock the prototype nor ask
-whether somebody already wrote to it. There are no imports here, so the only
-code that can do it is the project's own and the libraries it named in `uses`
-— which makes it a thing to *not write* rather than a thing to defend against.
+whether somebody already wrote to it. An import reaches only the project and
+its libraries, so the only code that can do it is the project's own and the
+libraries it named in `uses` — which makes it a thing to *not write* rather than a thing to defend against.
 
 **`Dictionary` is immune either way**, and that is the better reason to reach
 for it: `Dictionary.Keys({ a: 1 })` answers `["a"]` whatever is on the

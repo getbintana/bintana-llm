@@ -1,7 +1,7 @@
 # Bintana for an application author
 
 > A Bintana application is a directory: a `project.json`, a `.form` per window
-> and a `.js` per class. Nothing is compiled, nothing is imported. This index
+> and a `.js` per class. Nothing is compiled, nothing has to be imported. This index
 > is everything needed to write one with no IDE.
 
 ## The guide, in order

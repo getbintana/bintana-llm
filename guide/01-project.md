@@ -1,7 +1,7 @@
 # 01. The shape of a project
 
 A Bintana application is a directory. Nothing is compiled, nothing is
-generated, there is no package manager and no imports.
+generated, there is no package manager, and no file has to import another.
 
 ```
 myapp/
