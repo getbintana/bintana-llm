@@ -1327,8 +1327,9 @@ wants the nulls writes `File.Save(p, JSON.stringify(v, null, 2))`.
 returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.
 
-**`Timer.After(fn, ms)` takes the function first**, and `Timer.Every` the same.
-`Timer.After(300, fn)` runs nothing ever and says nothing.
+**`Timer.After(ms, fn)` takes the delay first**, and `Timer.Every` the same —
+the other way round from `setTimeout(fn, ms)`, which is the habit it meets.
+`Timer.After(fn, 300)` is refused: *needs a function as its second argument*.
 
 **A control that cannot say nothing answers something.** A `ComboBox` with
 `Items` always has one selected and `Index = -1` moves nothing -- a field that
