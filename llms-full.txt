@@ -355,13 +355,27 @@ without `export` puts every top-level name in the one scope the whole program
 shares, so a `slug` or a `GAP` of yours can collide with one of a library's.
 A file that never says `export` works exactly as before.
 
+Two things to know when a file becomes a module:
+
+- **Whatever another file uses has to be exported**, and that includes the
+  names the runtime looks up for you: the class `startup` names, a form's class,
+  the function `main` names, a `Task` class. `export class MainForm extends
+  Form`, `export function Main()`.
+- `export {}` makes a module that exports nothing: every name stays in its file.
+
 What the loader refuses, so a collision is never silent:
 
 - Two files exporting one name both load, and the name then answers neither:
   a file that uses it with no `import` stops the program at load, naming the
   file and the line -- `Use.js:12: 'Parser' is exported by Csv.js and Ini.js`.
+- A name a module keeps to itself, used by another file, stops the program
+  at load, listing every such use -- `Main.js:6: 'C' is declared in
+  Sched.js, which keeps it to itself: export it there`. So a forgotten
+  `export` is found by running the program once, not on the day the line runs.
+  (`typeof C` is not a use: it asks whether the name exists.)
 - Exporting a name the runtime already has (`Timer`, `File` …), or one a
-  script declares at its top level, stops the program at load, naming the file.
+  script declares at its top level, stops the program at load, naming the
+  files -- in either order.
 - An export is assigned only by its own file: `export let n` is live
   everywhere and read-only outside it.
 - `export default` reaches nobody by name; it is there for an `import`.
