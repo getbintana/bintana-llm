@@ -383,6 +383,8 @@ import { Parser as IniParser } from "./Ini.js";  // and this one, renamed
 - A path starting with `./` or `../` is a file of the project. A bare name is a
   library the project names in `uses`, and brings what its files export:
   `import { Markdown } from "markdown"`.
+  Inside a library, one file imports another by its path, never by the
+  library's own name -- and two libraries cannot import each other.
 - An imported file does not have to be in `sources`, is evaluated before the
   file that imports it, and only once.
 - A file with no `export` cannot be imported -- its names reach every file
