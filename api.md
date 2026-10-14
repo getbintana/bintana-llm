@@ -1320,16 +1320,20 @@ Inherits `Control`. Own members:
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument |
 | `ActivateOnSingleClick` | raise `Activate` on one click instead of two |
 | `Add(values, [options])` | one row, as an array of strings |
+| `AddRows(rows)` | many rows in one call, each the array `Add` takes |
 | `AutoExpand` | opens a node as it arrives, and again when it gains a child after being closed by hand |
 | `Cell(row, column)` | one value |
 | `Clear()` | empties it — **and forgets which of the three shapes this table was** |
 | `CollapseAll()` | closes every node |
 | `CollapseNode(key)` | closes it |
 | `ColumnLines` | rules between the columns |
-| `Columns` | an array of `{ Text, Width, Alignment, Editable, Link }` |
+| `Columns` | an array of `{ Text, Width, Alignment, Editor, Link }` |
 | `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws |
+| `CurrentCell` | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
+| `EditCell(row, column)` | the click, from code: opens that cell's editor, turns a `Check`, or raises a `Custom` cell's `CellEditor` |
+| `EndEdit([commit])` | ends the open edit: committed as Enter would, or with `false` given up as Escape would |
 | `Exists(key)` | whether that node is there |
 | `ExpandAll()` | opens every node |
 | `ExpandNode(key)` | opens or closes it |
@@ -1352,6 +1356,7 @@ Inherits `Control`. Own members:
 | `SelectAll()` | with `MultiSelect` |
 | `Selection` | every selected row, as an array of indices in order |
 | `SetCell(row, column, value)` | one cell, in place |
+| `SetEditable(row, column, editable)` | whether this row's cell edits, in a column with an `Editor` |
 | `SetIcon(row, column, name)` | an icon from the theme beside a cell's text |
 | `SetUri(row, column, uri)` | where a `Link` cell goes when that is not its text |
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date |
@@ -1361,7 +1366,9 @@ Inherits `Control`. Own members:
 | **event** `Activate()` | a double click on a row, or Enter on it |
 | **event** `Data(row, column)` | the table needs a cell |
 | **event** `Sort(column, ascending)` | a sortable header was clicked |
-| **event** `CellEdit(row, column, text)` | an editable cell's edit ended — Enter, or the focus moving away |
+| **event** `CellEditor(row, column)` | an edit is about to begin -- a click, F2 or `EditCell` |
+| **event** `CellEdit(row, column, text, how)` | an edit ended |
+| **event** `CellChange(row, column)` | the current cell moved — a press, `EditCell`, F2, or an assignment to `CurrentCell` |
 | **event** `CellLink(row, column, uri)` | a `Link` cell was activated — a click, or Enter on it |
 | **event** `HeaderClick(column, button, ctrl, shift)` | a column heading was pressed — the one pointer event a heading raises, because GTK claims its press before the bubble phase |
 | **event** `Scroll(x, y)` | the position moved — the wheel, a scrollbar, the keyboard or an assignment |
@@ -1825,6 +1832,7 @@ Inherits `Control`. Own members:
 ### Decimal
 
 | `Abs()` → Decimal | its magnitude |
+| `Equals(other)` → boolean | whether the two are the same number |
 | `IsExact` | whether the value is exactly what its digits say, which a division may make false |
 | `Number()` → number | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money |
 | `Round(decimals, [how])` → Decimal | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` |
@@ -1910,9 +1918,11 @@ Inherits `Control`. Own members:
 | `Decimal(opts)` | a [`Decimal`](docs/reference/globals/Decimal.md) at a fixed scale |
 | `Enum(values, def, opts)` | one of `values`, starting at `def` |
 | `Int(opts)` | a whole number |
+| `Kinds()` | every kind a field can be, by name |
 | `List(item, opts)` | an array, each entry through `item` — a `Field` or a `Record` class |
 | `Number(opts)` | a number |
 | `Record(of, opts)` | another record: the class, or `() => the class` for a shape that contains itself |
+| `Spec(spec)` | a field from the object a `.record` file holds for one, refusing what a class body refuses |
 | `Text(opts)` | a string |
 | `Time(opts)` | `"HH:MM"` or `"HH:MM:SS"` |
 
@@ -2109,6 +2119,7 @@ Inherits `Control`. Own members:
 | `Apply(values)` | assigns each property of a plain object to the field of the same name, through the fields' own checks |
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
 | `Dump()` | prints what it holds |
+| `File(type)` | the `.record` file that declares this type's fields, or `""` when the shape is built in code |
 | `Load(json)` | a record from a file's object, read **leniently**: what fits is taken and what does not is reported in `Problems` |
 | `LoadXml(source)` | the same as `Load`, from an XML document or element, by the shape's `static Xml` |
 | `Problems` | **the report of one `Load`**: what the file said that could not be taken |
@@ -2117,6 +2128,7 @@ Inherits `Control`. Own members:
 | `PropertyOptions(name)` | the values a field accepts, as a widget answers them — an `Enum`'s list |
 | `SaveXml(source)` | writes into that element, touching **only** what the shape models |
 | `Serialize(all)` | a plain object — **what differs from the start**, or everything with `true` |
+| `Shape(type)` | the type's shape as the document a `.record` file holds, ready for `JSON.stringify` |
 | `ToXml(all)` | a new element: what differs from the start, or every field |
 | `Validate()` | what is wrong with what the record holds **now** — a different question, and the one a form asks before saving |
 
@@ -2320,6 +2332,7 @@ Inherits `Control`. Own members:
 | `Allow` | a list of **exact** IPs, or nothing (open) |
 | `Auth` | `{ Realm, Users }` |
 | `Host` | `"local"` is loopback only and the default |
+| `MaxBody` | bytes of request body accepted |
 | `Port` | `8080` unless told |
 | `Request` | assign `(req) => …` |
 | `Running` | `Port` is declared until `Start`, actual after |
