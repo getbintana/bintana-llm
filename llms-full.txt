@@ -2527,7 +2527,7 @@ Inherits `Editor`. Own members:
 | `FindPrevious()` | and backwards |
 | `Fold(line, [endLine])` | hides the lines after `line`, down to `endLine` -- or to the end of the range `FoldRanges` has for it, which is what a missing `endLine` asks for |
 | `FoldAll()` | folds every range `FoldRanges` has |
-| `FoldRanges` | the blocks that can be folded, as `[{ Start, End }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End` |
+| `FoldRanges` | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole** |
 | `Folded(line)` | whether a fold starts on that line |
 | `Folds()` | what is folded now, in line order, as `[{ Start, End }]` -- `End` the last line hidden |
 | `InsertSnippet(template)` | text with places to move through, put at the cursor **in place of the selection** |
