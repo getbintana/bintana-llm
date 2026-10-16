@@ -432,6 +432,7 @@ Inherits `Control`. Own members:
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `Cursor()` | the cursor moved |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment |
+| **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
@@ -1123,6 +1124,12 @@ Inherits `Editor`. Own members:
 | `CompletionTitle` | the heading of the popup your own provider fills |
 | `FindNext()` | moves to the next match, wrapping around |
 | `FindPrevious()` | and backwards |
+| `Fold(line, [endLine])` | hides the lines after `line`, down to `endLine` -- or to the end of the range `FoldRanges` has for it, which is what a missing `endLine` asks for |
+| `FoldAll()` | folds every range `FoldRanges` has |
+| `FoldRanges` | the blocks that can be folded, as `[{ Start, End }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End` |
+| `Folded(line)` | whether a fold starts on that line |
+| `Folds()` | what is folded now, in line order, as `[{ Start, End }]` -- `End` the last line hidden |
+| `InsertSnippet(template)` | text with places to move through, put at the cursor **in place of the selection** |
 | `Language` | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none |
 | `Mark(line, kind, [text])` | a gutter mark |
 | `Marks([kind])` | **a record per mark**, in line order |
@@ -1133,13 +1140,18 @@ Inherits `Editor`. Own members:
 | `Search(text, [{CaseSensitive, WholeWord, Regex}])` | how many there are, highlighting every one |
 | `ShowCompletion()` | opens the completion popup from code |
 | `ShowLineNumbers` | the gutter's numbers |
+| `ShowMap` | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll |
 | `ShowMarks` | the gutter's marks — see `Mark` |
 | `Theme` | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango` |
+| `Unfold(line)` | opens the fold that starts on that line |
+| `UnfoldAll()` | opens every fold |
 | `Unmark(line, [kind])` | takes marks off that line |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `Cursor()` | the cursor moved |
 | **event** `Complete(word, line, column, text)` | a completion was asked for |
+| **event** `FoldChange(line, folded)` | the user clicked a fold marker in the margin |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment |
+| **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
@@ -1488,6 +1500,7 @@ Inherits `Editor`. Own members:
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `Cursor()` | the cursor moved |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment |
+| **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |

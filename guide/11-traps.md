@@ -61,6 +61,11 @@ refused and is wrong in silence**: it ignores the desktop's language
 (`1234567.891`, and the US date), so use `Locale.Number`, `Locale.Currency` and
 `Locale.Date`.
 
+**`KeyPress` never hears an editor's Tab, Enter or letters.** It bubbles, and the
+editor has taken them by then. A key an editor would take is `KeyPreview(key, ctrl,
+shift, alt)` -- the same key before the editor acts, `true` takes it -- and a Tab
+that becomes a snippet is `InsertSnippet(template)` called from there.
+
 **`Form_Close` returning `true` keeps the window open**, and anything else lets
 it go. `Close()` asks the same question, so Cancel, Escape and the frame's
 button are one road -- do not call `Close()` from inside the handler that is
