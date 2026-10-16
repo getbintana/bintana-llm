@@ -686,6 +686,7 @@ Inherits `Control`. Own members:
 | `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
 | `Ellipsize` | keep one line and end it with `…` when it does not fit |
+| `For` | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name |
 | `Lines` | at most this many lines while wrapping |
 | `Markup` | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |
 | `Selectable` | the user may select the text with the pointer and copy it |
@@ -1654,6 +1655,9 @@ Inherits `Control`. Own members:
 |---|---|
 | `AcceptDrop` | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
 | `AcceptFiles` | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)` |
+| `AccessibleDescription` | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name |
+| `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK** |
+| `AccessibleName` | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it |
 | `Action` | the **command** this control points at, or `""` |
 | `Apply(properties)` | the widget: the inverse of `Serialize` |
 | `Available(type)` | whether **this machine** can run one |

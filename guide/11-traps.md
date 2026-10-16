@@ -66,6 +66,8 @@ editor has taken them by then. A key an editor would take is `KeyPreview(key, ct
 shift, alt)` -- the same key before the editor acts, `true` takes it -- and a Tab
 that becomes a snippet is `InsertSnippet(template)` called from there.
 
+**An icon-only button, a field beside a caption and a picture have no name for a screen reader.** GTK names a button by its words and nothing else. Give an icon-only button a `Tooltip` of 60 characters or fewer (it is named by it) or an `AccessibleName`; give every text field its caption with `Label.For = "TxtName"`; give a picture an `AccessibleName`. `AccessibleInfo()` reads back what GTK holds, so a test can assert it.
+
 **`Form_Close` returning `true` keeps the window open**, and anything else lets
 it go. `Close()` asks the same question, so Cancel, Escape and the frame's
 button are one road -- do not call `Close()` from inside the handler that is
