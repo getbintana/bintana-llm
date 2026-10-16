@@ -530,6 +530,8 @@ get wrong.
 | `atob` / `btoa` | `Bytes.FromBase64(t)` / `bytes.ToBase64()` |
 | `a.localeCompare(b)` | `Locale.Compare(a, b)` — the first is refused |
 | `names.sort()`, or `a < b`, over text a person reads | `names.sort(Locale.Compare)` |
+| `numbers.sort()` | `numbers.sort((a, b) => a - b)` â the bare one compares text, `10` before `9` |
+| `n.toLocaleString()`, `d.toLocaleDateString()` | `Locale.Number(n)`, `Locale.Currency(n)`, `Locale.Date(d)` â the first ignore the desktop's language and are not refused |
 | money in a `Number` | `new Decimal("19.99")` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#decimal) |
 | a bag of unchecked keys | a `Record` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#record-and-field) |
 | `element.style.color = …` | `Style`, and `app.css` — see [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#styles) |
@@ -570,6 +572,20 @@ give — `["Zapata", "Álvarez", "acosta"].sort()` answers *Zapata, acosta,
 class names; the moment the list is text a person reads, it wants
 `sort(Locale.Compare)`. `localeCompare` refuses and says so, and a plain `<` and
 a bare `sort()` are the two that stay silent.
+
+**A bare `sort()` over numbers is the same trap, and the commonest one.** The
+comparator it has is *text*: `[10, 9, 1, 100].sort()` answers `1, 10, 100, 9`. Numbers
+want `sort((a, b) => a - b)`. And `Locale.Compare` is a collator, not a *natural*
+order: `["a10", "a9", "a1"]` comes out `a1, a10, a9`, so a list of names with
+numbers in them needs a comparator of your own.
+
+**`toLocaleString()` is the other silent one, and it is not refused.** There is no
+`Intl`, so it ignores the desktop's language: `(1234567.891).toLocaleString()`
+answers `1234567.891` where [`Locale.Number`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#locale)
+answers `1.234.567,891` on a Spanish desktop, and `new Date(0).toLocaleString()` is
+always the US spelling (`12/31/1969, 09:00:00 PM`) where `Locale.Date` follows the
+desktop. The same goes for `toLocaleDateString` and `toLocaleTimeString`. Use
+`Locale.Number`, `Locale.Currency` and `Locale.Date`; money is a `Decimal`.
 
 `for...in` forgives an absent bag: reciting `undefined` is zero turns.
 
@@ -1332,8 +1348,9 @@ the other way round from `setTimeout(fn, ms)`, which is the habit it meets.
 `Timer.After(fn, 300)` is refused: *needs a function as its second argument*.
 
 **A control that cannot say nothing answers something.** A `ComboBox` with
-`Items` always has one selected and `Index = -1` moves nothing -- a field that
-may be empty gives the combo a placeholder row and selects that. A `DatePicker`
+`Items` always has one selected and `Index = -1` moves nothing -- unless the
+field is optional and says `AllowEmpty = true`, which is what lets it show
+nothing chosen. A `DatePicker`
 always holds a day, so an optional date cannot round-trip through one.
 
 **Deleting a control leaves its handlers in the `.js`**, and the name is not
@@ -1348,9 +1365,12 @@ one, extracts nothing and matches no catalogue ever.
 
 **`Object` is not there.** `Object.keys`, `Object.assign` and the rest were
 taken away: `Dictionary.Keys`, `Dictionary.Values`, `Dictionary.Entries`. A
-`sort()` with no comparator is UTF-16 code units, and `localeCompare` is a
-`TypeError` naming `Locale.Compare`, which is the one to use for text a person
-reads.
+`sort()` with no comparator is UTF-16 code units -- text, so `[10, 9, 1].sort()`
+is `1, 10, 9` -- and `localeCompare` is a `TypeError` naming `Locale.Compare`,
+which is the one to use for text a person reads. **`toLocaleString()` is not
+refused and is wrong in silence**: it ignores the desktop's language
+(`1234567.891`, and the US date), so use `Locale.Number`, `Locale.Currency` and
+`Locale.Date`.
 
 **`Form_Close` returning `true` keeps the window open**, and anything else lets
 it go. `Close()` asks the same question, so Cancel, Escape and the frame's
@@ -1543,6 +1563,7 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Add(text, [key])` | one more, at the end |
+| `AllowEmpty` | `true` lets the drop-down show **nothing chosen**, for a field that is optional |
 | `Clear()` | empties it, and nothing is chosen afterwards |
 | `Count` | how many rows there are |
 | `Index` | which is chosen |
@@ -1551,7 +1572,7 @@ Inherits `Control`. Own members:
 | `KeyAt(index)` | that row's key, without selecting it |
 | `RemoveRow(index)` | takes that row out |
 | `SetText(index, text)` | renames one in place, leaving the selection where it is |
-| `Text` | the chosen row's words |
+| `Text` | the chosen row's words, `""` when nothing is |
 | **event** `Select()` | the selection moved |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -2425,7 +2446,9 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
+| `Height` | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
 | `Orientation` | `Horizontal` `Vertical` |
+| `Width` | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
@@ -2733,6 +2756,7 @@ Inherits `Control`. Own members:
 | `SetCell(row, column, value)` | one cell, in place |
 | `SetEditable(row, column, editable)` | whether this row's cell edits, in a column with an `Editor` |
 | `SetIcon(row, column, name)` | an icon from the theme beside a cell's text |
+| `SetStyle(row, column, style)` | the theme class a cell wears -- a name like `"heading"`, the way `Style` takes one on a control, not a colour |
 | `SetUri(row, column, uri)` | where a `Link` cell goes when that is not its text |
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |

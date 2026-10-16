@@ -221,6 +221,8 @@ get wrong.
 | `atob` / `btoa` | `Bytes.FromBase64(t)` / `bytes.ToBase64()` |
 | `a.localeCompare(b)` | `Locale.Compare(a, b)` — the first is refused |
 | `names.sort()`, or `a < b`, over text a person reads | `names.sort(Locale.Compare)` |
+| `numbers.sort()` | `numbers.sort((a, b) => a - b)` â the bare one compares text, `10` before `9` |
+| `n.toLocaleString()`, `d.toLocaleDateString()` | `Locale.Number(n)`, `Locale.Currency(n)`, `Locale.Date(d)` â the first ignore the desktop's language and are not refused |
 | money in a `Number` | `new Decimal("19.99")` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#decimal) |
 | a bag of unchecked keys | a `Record` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#record-and-field) |
 | `element.style.color = …` | `Style`, and `app.css` — see [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#styles) |
@@ -261,6 +263,20 @@ give — `["Zapata", "Álvarez", "acosta"].sort()` answers *Zapata, acosta,
 class names; the moment the list is text a person reads, it wants
 `sort(Locale.Compare)`. `localeCompare` refuses and says so, and a plain `<` and
 a bare `sort()` are the two that stay silent.
+
+**A bare `sort()` over numbers is the same trap, and the commonest one.** The
+comparator it has is *text*: `[10, 9, 1, 100].sort()` answers `1, 10, 100, 9`. Numbers
+want `sort((a, b) => a - b)`. And `Locale.Compare` is a collator, not a *natural*
+order: `["a10", "a9", "a1"]` comes out `a1, a10, a9`, so a list of names with
+numbers in them needs a comparator of your own.
+
+**`toLocaleString()` is the other silent one, and it is not refused.** There is no
+`Intl`, so it ignores the desktop's language: `(1234567.891).toLocaleString()`
+answers `1234567.891` where [`Locale.Number`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#locale)
+answers `1.234.567,891` on a Spanish desktop, and `new Date(0).toLocaleString()` is
+always the US spelling (`12/31/1969, 09:00:00 PM`) where `Locale.Date` follows the
+desktop. The same goes for `toLocaleDateString` and `toLocaleTimeString`. Use
+`Locale.Number`, `Locale.Currency` and `Locale.Date`; money is a `Decimal`.
 
 `for...in` forgives an absent bag: reciting `undefined` is zero turns.
 

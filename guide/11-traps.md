@@ -37,8 +37,9 @@ the other way round from `setTimeout(fn, ms)`, which is the habit it meets.
 `Timer.After(fn, 300)` is refused: *needs a function as its second argument*.
 
 **A control that cannot say nothing answers something.** A `ComboBox` with
-`Items` always has one selected and `Index = -1` moves nothing -- a field that
-may be empty gives the combo a placeholder row and selects that. A `DatePicker`
+`Items` always has one selected and `Index = -1` moves nothing -- unless the
+field is optional and says `AllowEmpty = true`, which is what lets it show
+nothing chosen. A `DatePicker`
 always holds a day, so an optional date cannot round-trip through one.
 
 **Deleting a control leaves its handlers in the `.js`**, and the name is not
@@ -53,9 +54,12 @@ one, extracts nothing and matches no catalogue ever.
 
 **`Object` is not there.** `Object.keys`, `Object.assign` and the rest were
 taken away: `Dictionary.Keys`, `Dictionary.Values`, `Dictionary.Entries`. A
-`sort()` with no comparator is UTF-16 code units, and `localeCompare` is a
-`TypeError` naming `Locale.Compare`, which is the one to use for text a person
-reads.
+`sort()` with no comparator is UTF-16 code units -- text, so `[10, 9, 1].sort()`
+is `1, 10, 9` -- and `localeCompare` is a `TypeError` naming `Locale.Compare`,
+which is the one to use for text a person reads. **`toLocaleString()` is not
+refused and is wrong in silence**: it ignores the desktop's language
+(`1234567.891`, and the US date), so use `Locale.Number`, `Locale.Currency` and
+`Locale.Date`.
 
 **`Form_Close` returning `true` keeps the window open**, and anything else lets
 it go. `Close()` asks the same question, so Cancel, Escape and the frame's

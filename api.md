@@ -168,6 +168,7 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Add(text, [key])` | one more, at the end |
+| `AllowEmpty` | `true` lets the drop-down show **nothing chosen**, for a field that is optional |
 | `Clear()` | empties it, and nothing is chosen afterwards |
 | `Count` | how many rows there are |
 | `Index` | which is chosen |
@@ -176,7 +177,7 @@ Inherits `Control`. Own members:
 | `KeyAt(index)` | that row's key, without selecting it |
 | `RemoveRow(index)` | takes that row out |
 | `SetText(index, text)` | renames one in place, leaving the selection where it is |
-| `Text` | the chosen row's words |
+| `Text` | the chosen row's words, `""` when nothing is |
 | **event** `Select()` | the selection moved |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -1050,7 +1051,9 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
+| `Height` | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
 | `Orientation` | `Horizontal` `Vertical` |
+| `Width` | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
@@ -1358,6 +1361,7 @@ Inherits `Control`. Own members:
 | `SetCell(row, column, value)` | one cell, in place |
 | `SetEditable(row, column, editable)` | whether this row's cell edits, in a column with an `Editor` |
 | `SetIcon(row, column, name)` | an icon from the theme beside a cell's text |
+| `SetStyle(row, column, style)` | the theme class a cell wears -- a name like `"heading"`, the way `Style` takes one on a control, not a colour |
 | `SetUri(row, column, uri)` | where a `Link` cell goes when that is not its text |
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |
