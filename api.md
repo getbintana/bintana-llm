@@ -1755,6 +1755,7 @@ Inherits `Control`. Own members:
 | `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
 | `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
 | `Name` | from `project.json` |
+| `OnSecondInstance` | assign `(args, directory) => …`: called in the **first** instance of a project that declares `"singleInstance": true` when it is started again |
 | `Quit(code)` | quit with that exit status |
 | `Replacements()` | every name this language takes away, and what to write instead |
 | `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
