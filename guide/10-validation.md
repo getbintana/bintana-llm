@@ -6,6 +6,25 @@ Everything below runs in a terminal and answers with text.
 Run the checklist, then **report what you ran and what it said**. "It should
 work" is not a result.
 
+## 0. Ask the project itself
+
+```sh
+bintana check myapp              # errors fail; warnings only speak
+bintana check --strict myapp     # a warning fails too
+bintana check --json myapp       # for a tool: one finding per line, then Done
+```
+
+`bintana check` reads `project.json`, every `.form` and every `.js` and opens no
+window. It finds the things a run accepts in silence: two controls of one name,
+a property the class does not have, a source that does not compile, a `.js` the
+manifest forgot, a handler for an event that does not exist, a name two modules
+export, and a control a screen reader cannot name.
+
+The exit status is `1` for an error, or for a warning under `--strict`, and `0`
+otherwise. A project that already has warnings stays green without `--strict`,
+which is how an application adopts the command without fixing everything on the
+first day.
+
 ## 1. Run it, without a screen
 
 ```sh
@@ -331,6 +350,7 @@ that matters. Do not open a window on somebody's screen to find out something a
 
 ```
 [ ] tests/try.sh myapp            — it starts, and says nothing unexpected
+[ ] bintana check myapp           — no errors, and the warnings are known
 [ ] every .form parses            — the run above proves it
 [ ] every handler names a control that exists, spelled exactly — checked, not read
 [ ] a self-check project has the .form and the data files it drives

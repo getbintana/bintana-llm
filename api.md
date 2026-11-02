@@ -16,10 +16,14 @@ Inherits `Container`. Own members:
 | `Ratio` | the proportion to keep, as `"16:9"` (or `"16/9"`, or a number) |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -49,10 +53,14 @@ Inherits `Control`. Own members:
 | **event** `Click()` | it was pressed — by the mouse, by the keyboard, by its `Shortcut`, by an `Action`, or by `Click()` |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -84,10 +92,14 @@ Inherits `Control`. Own members:
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -115,10 +127,14 @@ Inherits `Control`. Own members:
 | **event** `Click()` | it was pressed — or assigned |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -143,10 +159,14 @@ Inherits `Control`. Own members:
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -181,10 +201,14 @@ Inherits `Control`. Own members:
 | **event** `Select()` | the selection moved |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -207,10 +231,14 @@ Inherits `Container`. Own members:
 |---|---|
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -250,10 +278,14 @@ Inherits `Widget`. Own members:
 | `Spacing` | pixels between children, in a row or a column |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -276,10 +308,14 @@ Inherits `Widget`. Own members:
 |---|---|
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -306,10 +342,14 @@ Inherits `Control`. Own members:
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -346,10 +386,14 @@ Inherits `Control`. Own members:
 | **event** `Activate()` | Enter in the field |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -380,10 +424,14 @@ Inherits `Control`. Own members:
 | **event** `Paginate(width, height)` | **how many sheets this document is at that size**, answered back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -435,10 +483,14 @@ Inherits `Control`. Own members:
 | **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -464,10 +516,14 @@ Inherits `Container`. Own members:
 | **event** `Toggle()` | it was opened or folded — by the user or by an assignment |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -495,10 +551,14 @@ Inherits `Container`. Own members:
 | `RowSpacing` | pixels between lines |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -523,10 +583,14 @@ Inherits `Control`. Own members:
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -548,12 +612,15 @@ Inherits `Container`. Own members:
 | Member | |
 |---|---|
 | `Actions` | the commands as the `.form` declared them — the spec, not the live actions |
+| `Bind(record)` | shows a record on this form: every control that names a field is filled with it, and from then on the control gives its value back when the person is done with it |
 | `CancelButton` | the button Escape presses, likewise |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
 | `Center()` | **a no-op on Wayland**: the compositor places windows. [`Screen`](docs/llm/library.md#screen) answers how big the desktop is, which is a different question from where a window goes |
 | `Close()` | closes it, through `Form_Close`, which may refuse |
 | `Controls` | every child bound to the form by name, in creation order |
+| `Decorated` | whether the desktop draws a title bar and a frame |
 | `DefaultButton` | the button Enter presses, resolved from whichever declared `Default` |
+| `DragToMove` | a press dragged anywhere on the form that **no control claims** moves the window, as a header bar does |
 | `FullScreen` | the same, for the whole screen |
 | `HideOnClose` | put away instead of taken apart |
 | `Icon` | the window's icon, for a task list or a dock |
@@ -561,21 +628,33 @@ Inherits `Container`. Own members:
 | `Menus` | the menu spec as declared |
 | `Minimize()` | a verb because there is nothing to read back — GTK reports nothing about a minimised window |
 | `Modal` | blocks its parent |
+| `Record` | the shape this form edits -- the name of a record class -- or `""` |
+| `Reload()` | forgets the rows, so the next `Rows()` reads the source again |
+| `Remember` | the window comes back as the person left it: its size, whether it was maximised and where each named `Split` divider sat, kept in `Settings` under `window.<FormClass>` |
 | `Resizable` | bounds the **user**, not the layout: the contents still drive the size, so a longer translation still opens it wider |
+| `Rows(record)` | the records the form's `Source` holds, as the class given |
 | `SaveForm(path)` | `Serialize()` plus `File.Save`, pretty-printed |
 | `Serialize()` | the whole file, keyed by class |
 | `Show()` | presents the window, and fires `Open` **before returning** the first time |
+| `Source` | the file the form's records come from, or `""` |
 | `Text` | the window title |
 | **event** `Open()` | the first time it is shown, **before `Show()` returns** |
 | **event** `Close()` | it is closing |
 | **event** `Resize(width, height)` | the size GTK settled on — the same numbers `Bounds()` gives |
 | **event** `ThemeChange()` | the desktop changed the theme. [`Dark`](docs/reference/widgets/Widget.md#how-it-looks) read inside the handler is already the new answer |
+| **event** `Activate()` | the window became the one the user is working in: a click on it, alt-tab, or a dialog of its own closing |
+| **event** `Deactivate()` | the window stopped being that one — another program's window, or **a dialog this form opened** |
+| **event** `StateChange()` | [`Maximized`](docs/reference/widgets/Form.md) or [`FullScreen`](docs/reference/widgets/Form.md) changed, by the title bar, a key or the program itself |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -599,10 +678,14 @@ Inherits `Container`. Own members:
 | `Text` | the caption drawn in the frame's own border |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -629,10 +712,14 @@ Inherits `Container`. Own members:
 | `RowSpacing` | pixels between the rows |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -659,10 +746,14 @@ Inherits `Control`. Own members:
 | `Size` | the pixels it is drawn at |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -694,10 +785,14 @@ Inherits `Control`. Own members:
 | `Wrap` | wrap long text over as many lines as it takes |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -725,10 +820,14 @@ Inherits `Control`. Own members:
 | `Value` | where the reading sits |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -754,10 +853,14 @@ Inherits `Control`. Own members:
 | **event** `Click()` | it was pressed |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -801,10 +904,14 @@ Inherits `Control`. Own members:
 | **event** `Activate()` | a double click on a row, or Enter on it: the gesture for *use this one* |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -840,10 +947,14 @@ Inherits `Container`. Own members:
 | **event** `Reordered(page, index)` | the pages changed order — a tab dragged along the strip, or `Reorder(page, index)` from code, and **both arrive here** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -866,10 +977,14 @@ Inherits `Container`. Own members:
 |---|---|
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -892,10 +1007,14 @@ Inherits `Container`. Own members:
 |---|---|
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -924,10 +1043,14 @@ Inherits `Control`. Own members:
 | `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -955,10 +1078,14 @@ Inherits `Control`. Own members:
 | `Value` | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -997,10 +1124,14 @@ Inherits `Container`. Own members:
 | **event** `Filter(control, index)` | asked while the list is laid out |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1029,10 +1160,14 @@ Inherits `Container`. Own members:
 | **event** `Scroll(x, y)` | the position moved — by the user, the wheel, the keyboard, or an assignment |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1058,10 +1193,14 @@ Inherits `Control`. Own members:
 | `Width` | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1096,10 +1235,14 @@ Inherits `Control`. Own members:
 | **event** `Change()` | the value changed — dragged, keyed, or **assigned from code** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1120,9 +1263,12 @@ Inherits `Editor`. Own members:
 
 | Member | |
 |---|---|
+| `ClearDiagnostics([kind])` | takes them all off, or only one kind |
 | `ClearMarks([kind])` | takes them off every line |
 | `Completion` | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told |
 | `CompletionTitle` | the heading of the popup your own provider fills |
+| `Diagnostic(line, column, length, kind, text)` | underlines `length` characters from `column` on `line` — both 1-based, as `Select` and `GotoLine` count — with `kind` `Error` `Warning` or `Info`, and shows `text` in a tooltip where the pointer rests on it |
+| `Diagnostics([kind])` | **a record per diagnostic**, in the order added |
 | `FindNext()` | moves to the next match, wrapping around |
 | `FindPrevious()` | and backwards |
 | `Fold(line, [endLine])` | hides the lines after `line`, down to `endLine` -- or to the end of the range `FoldRanges` has for it, which is what a missing `endLine` asks for |
@@ -1135,9 +1281,9 @@ Inherits `Editor`. Own members:
 | `Mark(line, kind, [text])` | a gutter mark |
 | `Marks([kind])` | **a record per mark**, in line order |
 | `MatchIndex` | which one the cursor is standing on — the `3` in *3/12* |
-| `Matches` | how many the last `Search` found |
+| `Matches` | how many matches of the last `Search` there are now, counted again on each read |
 | `Replace(text)` | the match the cursor is standing on |
-| `ReplaceAll(text)` | every match |
+| `ReplaceAll(text)` | every match, and how many |
 | `Search(text, [{CaseSensitive, WholeWord, Regex}])` | how many there are, highlighting every one |
 | `ShowCompletion()` | opens the completion popup from code |
 | `ShowLineNumbers` | the gutter's numbers |
@@ -1155,10 +1301,14 @@ Inherits `Editor`. Own members:
 | **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1190,10 +1340,14 @@ Inherits `Control`. Own members:
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1217,10 +1371,14 @@ Inherits `Control`. Own members:
 | `Active` | whether it spins |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1247,10 +1405,14 @@ Inherits `Container`. Own members:
 | `WideHandle` | a fat divider |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1275,10 +1437,14 @@ Inherits `Control`. Own members:
 | **event** `Click()` | it was moved — or assigned |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1309,10 +1475,14 @@ Inherits `Container`. Own members:
 | **event** `Switch(index)` | a different page is showing |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1343,7 +1513,8 @@ Inherits `Control`. Own members:
 | `CollapseAll()` | closes every node |
 | `CollapseNode(key)` | closes it |
 | `ColumnLines` | rules between the columns |
-| `Columns` | an array of `{ Text, Width, Alignment, Editor, Link }` |
+| `ColumnOrder` | the declared column indices, in the order the view shows them -- `[0, 1, 2]` until a heading is dragged or `MoveColumn` is called |
+| `Columns` | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }` |
 | `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws |
 | `CurrentCell` | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none |
 | `Deselect(index)` | unselects it |
@@ -1358,10 +1529,13 @@ Inherits `Control`. Own members:
 | `HeaderMenu` | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes |
 | `HeaderMinHeight` | a floor for the row of column headings, in pixels |
 | `Index` | the selected row, `-1` for none |
-| `Key` | the selected node's key; assigning selects, opening the way to it |
-| `MultiSelect` | more than one row at a time |
+| `Key` | the selected node's key; assigning selects it alone, opening the way to it |
+| `MoveColumn(column, position)` | puts the declared column at that place of the view, `0` the first: what a drag does, from code, and raising nothing |
+| `MultiSelect` | more than one row at a time, in a flat table or a tree, set before the rows or after them |
+| `Refilter()` | says the answer to `Filter` may have changed, and asks it again of every row |
 | `RemoveNode(key)` | takes that node out, **and the subtree with it** |
 | `RemoveRow(index)` | takes that row out |
+| `Reorderable` | lets the person drag a heading to another place |
 | `Reveal(index)` | brings that visible row into view with the least scrolling it takes, and answers whether there was one |
 | `Row(index)` | that row's values, as the array it was given — including any it was given beyond the columns declared |
 | `RowHeight` | how tall one row is, as GTK measured it |
@@ -1370,6 +1544,7 @@ Inherits `Control`. Own members:
 | `ScrollY` | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment |
 | `Select(index)` | move the selection from code |
 | `SelectAll()` | with `MultiSelect` |
+| `SelectedKeys` → string[] | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect` |
 | `Selection` | every selected row, as an array of indices in order |
 | `SetCell(row, column, value)` | one cell, in place |
 | `SetEditable(row, column, editable)` | whether this row's cell edits, in a column with an `Editor` |
@@ -1379,22 +1554,28 @@ Inherits `Control`. Own members:
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |
 | `Sortable` | makes the headers clickable |
-| **event** `Select()` | the selection moved — by the user or by an assignment |
+| **event** `Select()` | the selection moved — by the user or by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`) |
 | **event** `Activate()` | a double click on a row, or Enter on it |
 | **event** `Data(row, column)` | the table needs a cell |
+| **event** `Filter(row)` | asked of each row as it arrives and on `Refilter()` |
 | **event** `Sort(column, ascending)` | a sortable header was clicked |
 | **event** `CellEditor(row, column)` | an edit is about to begin -- a click, F2 or `EditCell` |
 | **event** `CellEdit(row, column, text, how)` | an edit ended |
 | **event** `CellChange(row, column)` | the current cell moved — a press, `EditCell`, F2, or an assignment to `CurrentCell` |
 | **event** `CellLink(row, column, uri)` | a `Link` cell was activated — a click, or Enter on it |
 | **event** `HeaderClick(column, button, ctrl, shift)` | a column heading was pressed — the one pointer event a heading raises, because GTK claims its press before the bubble phase |
+| **event** `ColumnMove(column, position)` | the person dragged a heading to another place |
 | **event** `Scroll(x, y)` | the position moved — the wheel, a scrollbar, the keyboard or an assignment |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1430,10 +1611,14 @@ Inherits `Control`. Own members:
 | **event** `Link(text)` | that text was clicked |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1474,10 +1659,14 @@ Inherits `Control`. Own members:
 | **event** `IconClick()` | the icon inside the field was clicked |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1504,10 +1693,14 @@ Inherits `Editor`. Own members:
 | **event** `KeyPreview(key, ctrl, shift, alt)` | a key, **before the editor has acted on it** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1535,10 +1728,14 @@ Inherits `Control`. Own members:
 | **event** `Click()` | it was pressed — or assigned |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1582,10 +1779,14 @@ Inherits `Control`. Own members:
 | **event** `Activate()` | a double click on a node, or Enter on it: the gesture for *open this one* |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1631,10 +1832,14 @@ Inherits `Control`. Own members:
 | **event** `Error(message, kind)` | it failed |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1656,6 +1861,7 @@ Inherits `Control`. Own members:
 | `AcceptDrop` | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
 | `AcceptFiles` | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)` |
 | `AccessibleDescription` | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name |
+| `AccessibleHidden` | decorative |
 | `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK** |
 | `AccessibleName` | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it |
 | `Action` | the **command** this control points at, or `""` |
@@ -1668,13 +1874,16 @@ Inherits `Control`. Own members:
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
 | `Cursor` | what the pointer looks like over it |
 | `Dark` | whether it is drawn on a dark ground, derived from the ink its text uses |
+| `DataField` | the field this control shows, or `""` |
 | `Declared(name)` | what the `.form` said, whatever has been assigned since — which is what makes `Fill` possible on a control that has already been filled once |
+| `DeferredProperties(type)` → string[] | the properties a `.form` applies **after the class's children are built**, in the order it declares them |
 | `Delete()` | removes it **and destroys it** |
 | `DesignValue(name)` | the value `SetDesign` gave that property, or `undefined` |
 | `DragData` | the string that travels when this control is dragged |
 | `Dump()` | prints the whole subtree with the geometry GTK really allocated |
 | `Emit(event, ...args)` | raises an event that arrives by name on the host form |
 | `Enabled` | answers the mouse and the keyboard |
+| `Error` | the sentence of the last refusal on this control, or `""` |
 | `EventDoc(type, name, [options])` → string | what an event is for, or `null`: the description written above the class row that declares it, walked up the chain like `EventSignature`, since an event is emitted and not defined |
 | `EventNames()` | the events it raises, **most derived first** |
 | `EventSignature(type, name, [options])` | the same for an **event** |
@@ -1685,6 +1894,7 @@ Inherits `Control`. Own members:
 | `Font` | a Pango description — `"Cantarell Bold 12"` — or a partial one |
 | `FontScale` | a multiplier on whatever size is in force |
 | `Foreground` | likewise, for the text |
+| `Gestures` | listens for two-finger gestures and flicks |
 | `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
 | `HExpand` | the horizontal half of it, when the two answers differ |
 | `Height` | the height, likewise |
@@ -1730,16 +1940,21 @@ Inherits `Control`. Own members:
 | `Types()` → string[] | every class the runtime has, in registration order |
 | `VAlign` | the same, vertically |
 | `VExpand` | absorbs vertical slack |
+| `ValueInfo(type)` → { Member, Done } | the member that holds this class's **value** -- `Text` for a `TextBox`, `Value` for a `SpinBox`, `Active` for a `CheckButton` -- and the **event that says the value is done being edited**, which is not the same for every class: a `TextBox` is done on `Activate`, a `ComboBox` on `Select`, a `CheckButton` on `Click`, a `DatePicker` when the day is picked |
 | `Visible` | shown or not |
 | `Width` | width **requested**: a minimum, not an exact size |
 | `X` | the left edge, in the parent's coordinates |
 | `Y` | the top edge, likewise |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
+| **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
+| **event** `LongPress(x, y)` | a press held still for about half a second, with **any** pointer, at the point it began |
+| **event** `Transform(phase, dx, dy, scale, angle, x, y)` | two fingers, as **one stream** for pan, zoom and rotate, while `Gestures` is on |
+| **event** `Swipe(vx, vy, fingers)` | a flick as the fingers lift, while `Gestures` is on, **at 100 pixels per second or more** (GTK reports a swipe at the end of every press, a tap included, with a velocity of nothing): the velocity in pixels per second (a touchpad's are its own, accelerated units: a fast flick reads in the tens of thousands) and **how many fingers made it** -- `1` (a mouse drag released while moving is one too), `3` or `4`; two fingers moving are `Transform`'s pan |
 | **event** `MouseMove(x, y, button, ctrl, shift)` | the pointer moved over it |
 | **event** `MouseEnter(x, y)` | the question motion cannot answer: there is no `MouseMove` for having left |
 | **event** `MouseLeave()` | and left — the question motion cannot answer, since there is no `MouseMove` for having gone |
-| **event** `MouseWheel(dx, dy)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
+| **event** `MouseWheel(dx, dy, touch)` | how far the wheel turned, in GTK's units: one notch is `1.0` on a wheel and a fraction on a touchpad |
 | **event** `DblClick(x, y, button, ctrl, shift)` | two clicks |
 | **event** `KeyPress(key, ctrl, shift, alt)` | a key went down |
 | **event** `KeyRelease(key, ctrl, shift, alt)` | and came up |
@@ -1769,9 +1984,11 @@ Inherits `Control`. Own members:
 | `HasIcon(name)` → string | whether that icon will actually **draw** something |
 | `Icons([contains])` → string[] | every icon name available, sorted, narrowed by substring — what an icon picker is built from |
 | `Id` | from `project.json`: the application's identity in reverse DNS — `io.github.you.App` |
+| `Inhibit(reason, [what])` → object | keep the session from doing something while work runs — a backup, an export, a long download |
 | `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
 | `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
 | `Name` | from `project.json` |
+| `OnError` | assign `(message, stack) => …` to take over uncaught errors — **two strings, not the `Error`** |
 | `OnSecondInstance` | assign `(args, directory) => …`: called in the **first** instance of a project that declares `"singleInstance": true` when it is started again |
 | `Quit(code)` | quit with that exit status |
 | `Replacements()` | every name this language takes away, and what to write instead |
@@ -1811,6 +2028,11 @@ Inherits `Control`. Own members:
 | `ToBase64()` → string | as text; hex is lower-case, the way a digest is written |
 | `ToHex()` → string | as hex, lower-case, the way a digest is written |
 | `ToText()` → string | the text it is, or a **throw** when it is not valid UTF-8 — never the replacement character, which is a corruption that travels |
+
+### Cancellable
+
+| `Cancel()` | raises the signal; idempotent |
+| `Cancelled` → boolean | whether the signal has been raised; read-only |
 
 ### Clipboard
 
@@ -1884,6 +2106,7 @@ Inherits `Control`. Own members:
 
 | `Color(title, current, cb)` | the desktop's colour chooser, opening on `current` |
 | `OpenFile(title, [options], cb)` | the file chooser, for something that exists |
+| `OpenFiles(title, [options], cb)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels |
 | `SaveFile(title, [options], cb)` | the same, for somewhere to write |
 | `SelectFolder(title, [options], cb)` | for a directory |
 
@@ -1897,12 +2120,12 @@ Inherits `Control`. Own members:
 
 ### Directory
 
-| `Copy(from, to)` | a whole tree |
+| `Copy(from, to, [cancellable])` | a whole tree |
 | `Delete(path)` | an **empty** directory, as [`File.Delete`](docs/reference/globals/File.md) is |
-| `DeleteTree(path)` | it and everything under it — the one to be careful with, and the reason it has a name of its own rather than a flag |
-| `Files(path, [options])` → string[] | the **full paths** of the files, sorted |
-| `Folders(path, [options])` → string[] | the same for the directories |
-| `List(path, [pattern])` → string[] | the **names**, sorted, with no `.` or `..` — what a tree of one folder shows |
+| `DeleteTree(path, [cancellable])` | it and everything under it — the one to be careful with, and the reason it has a name of its own rather than a flag |
+| `Files(path, [options], [cancellable])` → string[] | the **full paths** of the files, sorted |
+| `Folders(path, [options], [cancellable])` → string[] | the same for the directories |
+| `List(path, [pattern], [cancellable])` → string[] | the **names**, sorted, with no `.` or `..` — what a tree of one folder shows |
 | `Make(path)` | creates it **and any missing parent**, so there is no loop to write |
 
 ### Drawing
@@ -1929,7 +2152,7 @@ Inherits `Control`. Own members:
 
 ### Exec
 
-| `Wait(argv, [options])` → { ExitCode, Output } | runs it and **waits**, answering what it printed |
+| `Wait(argv, [options], [cancellable])` → { ExitCode, Output } | runs it and **waits**, answering what it printed |
 
 ### Field
 
@@ -1953,18 +2176,18 @@ Inherits `Control`. Own members:
 | `Absolute(path)` → string | the path resolved against the working directory |
 | `Append(path, text)` | adds `text` to the end, and creates the file when it is not there |
 | `BaseName(path)` → string | `/a/b/c.js` → `c` |
-| `Copy(from, to)` | **byte for byte**, so it works on images; refuses to clobber |
+| `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber |
 | `Delete(path)` | a file, or an **empty** directory |
 | `Directory(path)` → string | `/a/b/c.js` → `/a/b` |
 | `Exists(path)` → boolean | `false` for anything that is not a string, rather than asking about a file called `undefined` |
 | `Extension(path)` → string | `js` — no dot, `""` when there is none |
-| `Hash(path, [algorithm])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
-| `Info(path)` → { Size, Modified, Type, Icon, IsDir } | `{ Size, Modified, Type, Icon, IsDir }`, or `null` |
+| `Hash(path, [algorithm], [cancellable])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
+| `Info(path, [cancellable])` → { Size, Modified, Type, Icon, IsDir } | `{ Size, Modified, Type, Icon, IsDir }`, or `null` |
 | `IsDir(path)` → boolean | whether it is a directory — the question to ask before [`Directory`](docs/reference/globals/Directory.md)'s three verbs, which throw on anything else |
 | `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
-| `Join(...parts)` → string | one path out of pieces, with the separator the platform uses |
-| `Load(path)` → string | the whole file as a string |
-| `LoadBytes(path)` → Bytes | the whole file as [`Bytes`](docs/llm/library.md#bytes), untouched — what `Load` cannot do, since it answers text |
+| `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
+| `Load(path, [cancellable])` → string | the whole file as a string |
+| `LoadBytes(path, [cancellable])` → Bytes | the whole file as [`Bytes`](docs/llm/library.md#bytes), untouched — what `Load` cannot do, since it answers text |
 | `LoadJson(path)` | the file, parsed |
 | `LoadXml(path)` | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
 | `Name(path)` → string | `/a/b/c.js` → `c.js` |
@@ -1975,16 +2198,16 @@ Inherits `Control`. Own members:
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` |
 | `SaveJson(path, value)` | one canonical shape: indented by two, one trailing newline |
 | `SaveXml(path, node)` | the canonical XML shape, atomically, honouring neither locale nor encoding guesses |
-| `Trash(path)` | to the desktop's trash, whole for a folder |
+| `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder |
 | `Watch(path, cb)` → { Stop } | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` |
 | `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
 
 ### Gzip
 
-| `Compress(data, [{ Level }])` → Bytes | `data` (text as its UTF-8, or a [`Bytes`](docs/llm/library.md#bytes)) as one gzip member |
-| `CompressFile(source, destination, [{ Level }])` → number | gzips a file into another **without loading it**, 64 KB at a time, and answers the bytes written |
-| `Decompress(bytes, [{ MaxSize }])` → Bytes | what `bytes` holds, **all of it**: members glued together are read to the end, a stream that stops inside one **throws** (naming how far it got) rather than answering what it had, and so does anything that is not gzip |
-| `DecompressFile(source, destination, [{ MaxSize }])` → number | the reverse, streamed, with the same ceiling and the same promise about the destination |
+| `Compress(data, [{ Level }], [cancellable])` → Bytes | `data` (text as its UTF-8, or a [`Bytes`](docs/llm/library.md#bytes)) as one gzip member |
+| `CompressFile(source, destination, [{ Level }], [cancellable])` → number | gzips a file into another **without loading it**, 64 KB at a time, and answers the bytes written |
+| `Decompress(bytes, [{ MaxSize }], [cancellable])` → Bytes | what `bytes` holds, **all of it**: members glued together are read to the end, a stream that stops inside one **throws** (naming how far it got) rather than answering what it had, and so does anything that is not gzip |
+| `DecompressFile(source, destination, [{ MaxSize }], [cancellable])` → number | the reverse, streamed, with the same ceiling and the same promise about the destination |
 
 ### Hash
 
@@ -1999,19 +2222,19 @@ Inherits `Control`. Own members:
 
 | `Client([opts])` → HttpClient | a client with its own session |
 | `Delete(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | no body, like `Get` |
-| `DeleteWait(url, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
+| `DeleteWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
 | `Get(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the ordinary read |
-| `GetWait(url, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
+| `GetWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
 | `Head(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the headers and no body, for *is it there* and *has it changed* |
-| `HeadWait(url, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
+| `HeadWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
 | `Patch(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for part of one |
-| `PatchWait(url, body, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
+| `PatchWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
 | `Post(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | `body` is text, [`Bytes`](docs/reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](docs/reference/globals/Http.md#uploads) |
-| `PostWait(url, body, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
+| `PostWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
 | `Put(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for a replacement |
-| `PutWait(url, body, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
+| `PutWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
 | `Request(method, url, [body], [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
-| `RequestWait(method, url, [body], [opts])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
+| `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
 | `Server([opts])` → HttpServer | a listener of its own, for a static file server, a local API, a callback endpoint |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 
@@ -2052,6 +2275,11 @@ Inherits `Control`. Own members:
 | `Target` | where the lines are written |
 | `Warning(...values)` | what it did not like but carried on through |
 
+### Media
+
+| `Available` | whether this build has GStreamer, and so whether `Element` can build anything |
+| `Element(type, [props])` → Element | builds an element by its factory name (`rtspsrc`, `tee`, `wavenc`) and applies `props` through `Set`, property by property -- except one `gst-inspect-1.0` says can be set only at construction, which goes into the construction itself, the one place it is taken |
+
 ### Message
 
 | `Error(text, ...args)` | something failed; the same as `Info` in every other respect |
@@ -2064,6 +2292,15 @@ Inherits `Control`. Own members:
 | `File(name, filename, body, [contentType])` → Multipart | one file part |
 | `Length` | how many parts |
 | `Part(index)` → { Name, Filename, Type, Data } | one part read back |
+
+### Network
+
+| `Connectivity` | what the network reaches, as far as this machine can know |
+| `Metered` | the connection costs by the byte or is capped -- a phone's hotspot -- so a large upload can wait |
+| `OnChange` | assign `() => …`: called when `Connectivity` or `Metered` changed, once per change however many notices it took |
+| `Online` | `Connectivity` is `"Full"`, and nothing weaker -- never *an interface is up* |
+| `Probe(callback, options)` | asks whether the internet answers or a captive portal does instead, and calls `callback({ Connectivity, Url, Why })` |
+| `Reach(host, port, callback, [options])` | whether `host` answers on `port`, which no global property can say: calls `callback(ok, why)` with `why` `""`, `"NotFound"` (the name did not resolve), `"Refused"`, `"Unreachable"`, `"Timeout"`, `"NotAllowed"` or `"Error"` |
 
 ### Notification
 
@@ -2169,6 +2406,7 @@ Inherits `Control`. Own members:
 | `Height` | its height, likewise |
 | `Monitors()` | every monitor |
 | `Scale` | that monitor's scale factor, `1` unless the panel is HiDPI |
+| `Touch` | whether the display has a touch screen at all (the seat reports one), which is not whether the person is using it: a laptop with one is `true` under a mouse |
 | `Width` | the width of the monitor the application's **active window** is on — the first one the display lists before any window is shown, and `0` with no display at all |
 
 ### Settings
@@ -2205,10 +2443,21 @@ Inherits `Control`. Own members:
 
 ### Task
 
+| `Max([limit])` → number | the most tasks alive at once, `0` (the default) for no limit |
 | `Report(value)` | the worker's voice, called from `Run`; arrives as `Progress` |
-| `Start(data, [options])` | serialises the message, loads the class's file in a fresh runtime on a fresh thread, builds the class, and calls `Run(msg)` |
+| `Start(data, [options], [cancellable])` | serialises the message, loads the class's file in a fresh runtime on a fresh thread, builds the class, and calls `Run(msg)` |
 | `Stop([options])` | **asks** it to end, and enforces `KillAfter` ms later (5000 by default, 0 = at once) |
 | `Stopping` | inside `Run` |
+
+### Test
+
+| `Check(cond, what)` | fails the test unless `cond` is true |
+| `Eq(got, want, what)` | fails the test unless `got` equals `want` -- the same value, or for arrays and plain objects the same JSON, a `Date` with the same instant, or a `Decimal` with the same text (a `Day` is already a string, so it compares as one) |
+| `Fail(message)` | fails the test now, with that message |
+| `Setup()` | runs before each test method, on the instance it runs on; override it |
+| `Teardown()` | runs after each test method, passed or not; override it |
+| `Throws(fn, what)` | fails the test unless `fn` throws, and answers what it threw -- so the message can be checked too |
+| `Until(cond, then, options)` | waits: asks `cond` every 10 ms and runs `then` once it holds |
 
 ### Text
 
@@ -2238,6 +2487,23 @@ Inherits `Control`. Own members:
 | `Once(delay)` | fire one more time and stop |
 | `Start(delay)` | starts it, after `delay` when one is given, else after its own `Delay`; answers the timer |
 | `Stop()` | stops it; answers the timer |
+
+### UndoStack
+
+| `Add(text, redo, undo)` | records a step that **has already happened** -- text typed, a drag that ended -- without running it |
+| `CanRedo` | whether there is a step to do again |
+| `CanUndo` | whether there is a step to take back |
+| `Clear()` | forgets every step, both ways; what is done now counts as clean |
+| `Do(text, redo, undo)` | runs `redo` and records the step, so `Undo` runs `undo` |
+| `Group(text, fn)` | runs `fn`, and every `Do` and `Add` inside it becomes **one** step called `text`, undone last-first |
+| `Limit` | how many steps it keeps, the oldest going first |
+| `MarkClean()` | what is done now is what was saved |
+| `Modified` | whether what is done now differs from what it was at `MarkClean` -- the asterisk in a title bar |
+| `OnChange` | assign `() => …`, called after every change to what can be undone or redone |
+| `Redo()` | does again the last step taken back |
+| `RedoText` | the text of the step `Redo` does again, or `""` |
+| `Undo()` | takes the last step back |
+| `UndoText` | the text of the step `Undo` takes back, or `""` -- for a menu's "Undo Move card" |
 
 ### Xml
 
@@ -2290,6 +2556,12 @@ Inherits `Control`. Own members:
 | `User` | RTSP digest identity, applied to the source the playbin builds |
 | `Volume` | `0`…`1` |
 
+## Bus
+
+| Member | |
+|---|---|
+| `On(type, handler)` → Bus | one of nine messages, named as GStreamer spells them |
+
 ## Connection
 
 | Member | |
@@ -2306,6 +2578,20 @@ Inherits `Control`. Own members:
 | `Tables` → string[] | the tables and views, ordered |
 | `Transaction(fn)` | everything in `fn` or nothing |
 
+## Element
+
+| Member | |
+|---|---|
+| `Add(child)` → Element | puts a child into this bin or pipeline and answers the child, so a call chains into its own configuration |
+| `Bus` → Bus or null | the bus of the pipeline this element is in -- a child answers its pipeline's, not the internal one `gst_element_get_bus` would -- and `null` for an element in no pipeline |
+| `Eos()` | asks the graph to finish: the end-of-stream event reaches every sink, writers flush and close their file, and the bus answers `eos` when it is done |
+| `Get(name)` → number, string or boolean | the property in the spellings `Set` takes -- built from the class and not from GStreamer's serialised form, so caps answer as `video/x-raw, format=(string)RGB` and flags as `tcp+udp` |
+| `Link(other, [from], [to])` → Element | links this element to `other` and answers `other`, so a chain walks a graph |
+| `On(signal, handler)` → Element | subscribes to a GObject signal, named as `gst-inspect-1.0` prints it (`pad-added`, `source-setup`); the handler is called with the signal's arguments after the emitter, and `null` takes it off |
+| `Pad(name)` → Pad or null | the named pad if it exists *now* -- `src`, `sink`, or a dynamic name like `stream_0` once it has appeared -- and `null` when it does not |
+| `Set(name, value)` | an element's property, by the name `gst-inspect-1.0` prints |
+| `State` → string | which state was asked for |
+
 ## HttpClient
 
 | Member | |
@@ -2314,27 +2600,28 @@ Inherits `Control`. Own members:
 | `BaseUrl` | what a relative path in a call is relative to, so the program's requests are one-liners |
 | `Cookies` | `false` unless told |
 | `Delete(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | no body, like `Get` |
-| `DeleteWait(url, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
+| `DeleteWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
 | `FollowRedirects` | follow a `3xx` |
 | `Get(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the ordinary read |
-| `GetWait(url, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
+| `GetWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
 | `Head(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the headers and no body, for *is it there* and *has it changed* |
-| `HeadWait(url, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
+| `HeadWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
 | `Headers` | sent with every request this client makes — an API key, an `Accept` |
+| `Http1` | ask for HTTP/1.1 rather than HTTP/2 |
 | `IdleTimeout` | ms a pooled connection idles before soup closes it (`0` is soup's own 60 s); soup counts seconds, so anything under one becomes one |
 | `Language` | the `Accept-Language` it asks with |
 | `Log` | `"none"` unless told |
 | `MaxConns` | how many connections at once, `10` unless told |
 | `MaxPerHost` | how many of those to one host, `2` unless told |
 | `Patch(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for part of one |
-| `PatchWait(url, body, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
+| `PatchWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
 | `Post(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | `body` is text, [`Bytes`](docs/reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](docs/reference/globals/Http.md#uploads) |
-| `PostWait(url, body, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
+| `PostWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
 | `Proxy` | what to go through |
 | `Put(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for a replacement |
-| `PutWait(url, body, [opts])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
+| `PutWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
 | `Request(method, url, [body], [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
-| `RequestWait(method, url, [body], [opts])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
+| `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 | `Timeout` | ms before a request is given up on |
 | `Tls` | `{ Ca, Cert }`, or nothing |
@@ -2375,6 +2662,14 @@ Inherits `Control`. Own members:
 | `Name` | what the `.form` called it |
 | `PropertyNames()` → string[] | what a menu item has, asked of it the way a control is asked: it is not a widget, so nothing else can make one to ask |
 | `Value` | the tick of a `check` item, or the chosen index of a `radio` one |
+
+## Pad
+
+| Member | |
+|---|---|
+| `Caps` → string | the caps this pad can take, as text (`video/x-raw, format=(string)RGB`), or `""` when there are none |
+| `Link(target)` → Pad | links this pad to an `Element` (a compatible pad is found for it, or requested from a template) or to another `Pad`, and answers the far pad |
+| `Name` → string | the pad's name |
 
 ## XmlDocument
 
@@ -2423,7 +2718,7 @@ Inherits `Control`. Own members:
 | `Close()` | lets go of the archive |
 | `Entries` → { Name, Size, Compressed, Modified, IsDir }[] | what the archive holds, in the order its directory lists it |
 | `Extract(name, path, [{ MaxSize }])` | one entry written to `path`, atomically, as `File.Save` writes |
-| `ExtractAll(folder, [{ MaxSize }])` → number | every entry under `folder`, made as needed, answering how many files it wrote |
+| `ExtractAll(folder, [{ MaxSize }], [cancellable])` → number | every entry under `folder`, made as needed, answering how many files it wrote |
 | `Read(name, [{ MaxSize }])` → Bytes | one entry's bytes |
 
 ## ZipWriter
@@ -2506,6 +2801,56 @@ Inherits `Component`. Own members:
 | `YMin` | pins the bottom of the y axis |
 | `ZoomAt(x, y, dy)` | zooms the window about `x` — the datum under it stays under it, which is what makes zooming feel like a lens — turning the wheel by `dy` |
 | `Zoomable` | lets the wheel zoom and a drag pan — the arithmetic of it is `ZoomAt`/`PanBy`/`Press`/`Move`/`Release`, so a drawing that forwards a pointer gets the same window a `Chart` does |
+
+## check
+
+## Accessibility
+
+| Member | |
+|---|---|
+
+## Check
+
+| Member | |
+|---|---|
+
+## LaunchConfig
+
+Inherits `Record`. Own members:
+
+| Member | |
+|---|---|
+| `Validate()` | The rule no field can state, because a `Field.List(Field.Text())` can only speak about each string and not about what the string means |
+| `Variables` | What `Exec` takes, which is an object and not a list |
+
+## Lex
+
+| Member | |
+|---|---|
+
+## Names
+
+| Member | |
+|---|---|
+
+## Owners
+
+| Member | |
+|---|---|
+
+## ProjectFile
+
+Inherits `Record`. Own members:
+
+| Member | |
+|---|---|
+| `Lists` | Whether `sources` is the list that decides load order |
+| `Validate()` | The rule no single field can state |
+
+## ProjectFiles
+
+| Member | |
+|---|---|
 
 ## dialog
 

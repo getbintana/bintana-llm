@@ -32,6 +32,16 @@ wants the nulls writes `File.Save(p, JSON.stringify(v, null, 2))`.
 returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.
 
+**A `Task`'s `Stop()` reaches a blocking call only if `Run` handed it the
+token.** `Exec.Wait`, `Http.*Wait`, the file verbs, `File.Hash`, `Gzip` and
+`ZipArchive.ExtractAll` take a `Cancellable` as their **last argument**, and the
+one to hand them is `this.Cancellable`:
+`Http.GetWait(url, { Timeout: 0 }, this.Cancellable)`. Handed nothing, a call
+goes on after `Stop()` asks -- so a `Run` that sees `this.Stopping` can still
+read and run things while it winds down -- and ends only at `KillAfter` or the
+`Timeout`. `{ Cancellable: t }` as an option is refused. Over HTTP/2 a cancel
+lands when the server next sends something; `{ Http1: true }` makes it prompt.
+
 **`Timer.After(ms, fn)` takes the delay first**, and `Timer.Every` the same —
 the other way round from `setTimeout(fn, ms)`, which is the habit it meets.
 `Timer.After(fn, 300)` is refused: *needs a function as its second argument*.
@@ -66,7 +76,7 @@ editor has taken them by then. A key an editor would take is `KeyPreview(key, ct
 shift, alt)` -- the same key before the editor acts, `true` takes it -- and a Tab
 that becomes a snippet is `InsertSnippet(template)` called from there.
 
-**An icon-only button, a field beside a caption and a picture have no name for a screen reader.** GTK names a button by its words and nothing else. Give an icon-only button a `Tooltip` of 60 characters or fewer (it is named by it) or an `AccessibleName`; give every text field its caption with `Label.For = "TxtName"`; give a picture an `AccessibleName`. `AccessibleInfo()` reads back what GTK holds, so a test can assert it.
+**An icon-only button, a field beside a caption and a picture have no name for a screen reader.** GTK names a button by its words and nothing else. Give an icon-only button a `Tooltip` of 60 characters or fewer (it is named by it) or an `AccessibleName`; give every text field its caption with `Label.For = "TxtName"`; give a picture an `AccessibleName`. `AccessibleInfo()` reads back what GTK holds, so a test can assert it. A logo or a divider that is only decoration is `AccessibleHidden = true`: a screen reader skips it. The IDE's project check says which controls of a `.form` cannot be named, at the severity `project.json`'s `"accessibility"` chooses (`"warning"`, `"info"` or `"off"`; one word for all of it).
 
 **`Form_Close` returning `true` keeps the window open**, and anything else lets
 it go. `Close()` asks the same question, so Cancel, Escape and the frame's

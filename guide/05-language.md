@@ -188,8 +188,8 @@ that *ask* about an object rather than rewrite it: `hasOwnProperty`,
 what to use. It was installed and was a trap: with no `Intl` it compares code
 units, puts `Álvarez` after `Zapata`, and answers exactly what sorting with no
 comparator at all answers — so it read like the fix and changed nothing. Use
-[`Locale.Compare`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#locale). In a worker there is no `Locale` either,
-and the refusal says so: order the list on the main thread.
+[`Locale.Compare`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#locale). A `Task` worker has `Locale` too, with its own catalogue
+pinned to the language at `Start`, so the answer is the same on both sides.
 
 This is curation, not a sandbox: the application still holds every capability
 the runtime gave it. It is a smaller language to learn, and a smaller one to

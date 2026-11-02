@@ -35,6 +35,7 @@ myapp/
 | `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
+| `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
 
 ```sh
 bintana myapp              # run it
