@@ -2215,9 +2215,11 @@ Inherits `Control`. Own members:
 | `Delete()` | removes it from the form it belongs to |
 | `Emit(event, ...args)` | raise `event`: this part's own handler first, then the form's `<Name>_<Event>` method, with the arguments the event carries |
 | `EventNames()` | every event the class declares in `static Events` |
+| `Events(type)` | the events a part class declares |
 | `Form` | the form this part belongs to, or `null` when it is a bare object |
-| `New(type)` | a new part of `type` -- `Timer`, `Connection` or `HttpClient`; a name that is not a part is refused by name |
+| `New(type)` | a new part of `type` -- `Timer`, `Connection`, `Model` or `HttpClient`; a name that is not a part is refused by name |
 | `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
+| `Properties(type)` | the settable properties of a part class, `Name` first -- the list a palette, a property grid or a `.form` dialog asks for with only a type |
 | `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
 | `PropertyOptions(name)` | the exact values a property accepts, or `null` for one written freely; a part with a closed list says it here |
 | `Serialize()` | this part as a `.form` node |
