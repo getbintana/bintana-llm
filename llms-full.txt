@@ -3397,6 +3397,8 @@ Inherits `Control`. Own members:
 | `MinHeight` | the same for `VAlign` |
 | `MinWidth` | the floor a stretched control may not be squeezed below |
 | `Move(x, y)` | `X` and `Y` together, because that reads better in a loop |
+| `MoveBackward()` | one place toward the back, where `Lower` goes all the way |
+| `MoveForward()` | **one place** toward the front, among its siblings -- `Raise` takes it all the way |
 | `Name` | how the form reaches it — `this.BtnSave` — and the prefix its handlers carry |
 | `New(type)` → Widget | makes one |
 | `On(event, fn)` | installs **this control's own** handler for an event, for a control built in code: no name, and nothing left on the form to delete |
