@@ -58,22 +58,25 @@ the form's own keys. So do the two that talk to the outside world, a
   { "type": "Timer", "name": "Clock",
     "properties": { "Delay": 1000, "Enabled": true } },
   { "type": "Connection", "name": "Db",
-    "properties": { "Path": "data/pulse.db" } },
+    "properties": { "Path": "data/pulse.db",
+                    "Record": "Check", "TableName": "checks" } },
   { "type": "HttpClient", "name": "Api",
     "properties": { "BaseUrl": "https://example.com", "Timeout": 5000 } }
 ]
 ```
 
 ```js
-Clock_Tick() { this.LblTime.Text = Time.Now(); }
-this.Db.Query("select * from pulse");
+Clock_Tick() { this.LblTime.Text = Time.Now; }
+this.Db.Model.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
 this.Api.Get("/status", {}, (res) => this.Lbl.Text = res.Body.ToText());
 ```
 
 The form reaches each as `this.Clock`, `this.Db` and `this.Api`, and a Timer's
 event is the same `<Name>_<Event>` a control uses. `Enabled: true` starts a
 Timer when the form loads, a form that closes stops its timers, closes its
-connection and drops its client. A part is a `FormPart` and declares
+connection and drops its client. `Connection` names a `.record` in `Record`
+and the table in `TableName`; `Model` is the `Table`, and the first use creates
+the table from the shape. A part is a `FormPart` and declares
 `static Properties` and `static Events`; `Timer`, `Connection` and
 `HttpClient` are the built-ins. The designer puts them in a component tray,
 not on the canvas.
