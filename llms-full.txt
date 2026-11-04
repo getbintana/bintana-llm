@@ -3127,6 +3127,7 @@ Inherits `Control`. Own members:
 | `Completion` | the words it offers while somebody types, an array of strings |
 | `Icon` | an icon **inside** the field, at the end |
 | `Insert(text)` | writes it at the caret and leaves the caret after it |
+| `Mask` | the shape of what may be typed |
 | `MaxLength` | how many characters may be typed |
 | `Offset` | the caret's position in characters, counting from `0` — `SelStart` |
 | `Password` | the characters are drawn as dots |
