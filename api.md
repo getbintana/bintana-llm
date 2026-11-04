@@ -1649,6 +1649,7 @@ Inherits `Control`. Own members:
 | `ActivatesDefault` | Enter presses the form's **default button** *instead of* raising `Activate` |
 | `Alignment` | `Left` `Center` `Right`, default `"Left"` |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
+| `Completion` | the words it offers while somebody types, an array of strings |
 | `Icon` | an icon **inside** the field, at the end |
 | `Insert(text)` | writes it at the caret and leaves the caret after it |
 | `MaxLength` | how many characters may be typed |
