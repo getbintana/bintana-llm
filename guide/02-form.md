@@ -50,24 +50,33 @@ Naming a control `Actions`, `Menus`, `Controls`, `DefaultButton` or
 ### Parts: what has no rectangle
 
 A `Timer` is not a control and has no `X`/`Y`; it goes in `components`, beside
-the form's own keys:
+the form's own keys. So do the two that talk to the outside world, a
+`Connection` and an `HttpClient`:
 
 ```json
 "components": [
   { "type": "Timer", "name": "Clock",
-    "properties": { "Delay": 1000, "Enabled": true } }
+    "properties": { "Delay": 1000, "Enabled": true } },
+  { "type": "Connection", "name": "Db",
+    "properties": { "Path": "data/pulse.db" } },
+  { "type": "HttpClient", "name": "Api",
+    "properties": { "BaseUrl": "https://example.com", "Timeout": 5000 } }
 ]
 ```
 
 ```js
 Clock_Tick() { this.LblTime.Text = Time.Now(); }
+this.Db.Query("select * from pulse");
+this.Api.Get("/status", {}, (res) => this.Lbl.Text = res.Body.ToText());
 ```
 
-The form reaches it as `this.Clock`, and its event is the same
-`<Name>_<Event>` a control uses. `Enabled: true` starts it when the form
-loads; a form that closes stops its timers. A part is a `FormPart` and declares
-`static Properties` and `static Events`; `Timer` is the first one. The
-designer puts it in a component tray, not on the canvas.
+The form reaches each as `this.Clock`, `this.Db` and `this.Api`, and a Timer's
+event is the same `<Name>_<Event>` a control uses. `Enabled: true` starts a
+Timer when the form loads, a form that closes stops its timers, closes its
+connection and drops its client. A part is a `FormPart` and declares
+`static Properties` and `static Events`; `Timer`, `Connection` and
+`HttpClient` are the built-ins. The designer puts them in a component tray,
+not on the canvas.
 
 The `format` key is checked, and an unknown control `type` is refused by name;
 a type of the project or of a library it declares is found the same way.

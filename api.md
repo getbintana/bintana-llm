@@ -2216,12 +2216,13 @@ Inherits `Control`. Own members:
 | `Emit(event, ...args)` | raise `event`: this part's own handler first, then the form's `<Name>_<Event>` method, with the arguments the event carries |
 | `EventNames()` | every event the class declares in `static Events` |
 | `Form` | the form this part belongs to, or `null` when it is a bare object |
-| `New(type)` | a new part of `type` -- `Timer` today; a name that is not a part is refused by name |
+| `New(type)` | a new part of `type` -- `Timer`, `Connection` or `HttpClient`; a name that is not a part is refused by name |
 | `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
 | `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
 | `PropertyOptions(name)` | the exact values a property accepts, or `null` for one written freely; a part with a closed list says it here |
 | `Serialize()` | this part as a `.form` node |
 | `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
+| `TypeName(part)` | the name a part is written under in a `.form` -- the registry's name, which is not always the class's own (`Connection` is a part, the C `Connection` it wraps is a type) |
 | `Types()` | the names of the part classes this runtime can make, for a palette or a `.form` loader |
 
 ### Gzip

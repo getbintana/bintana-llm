@@ -173,24 +173,33 @@ Naming a control `Actions`, `Menus`, `Controls`, `DefaultButton` or
 ### Parts: what has no rectangle
 
 A `Timer` is not a control and has no `X`/`Y`; it goes in `components`, beside
-the form's own keys:
+the form's own keys. So do the two that talk to the outside world, a
+`Connection` and an `HttpClient`:
 
 ```json
 "components": [
   { "type": "Timer", "name": "Clock",
-    "properties": { "Delay": 1000, "Enabled": true } }
+    "properties": { "Delay": 1000, "Enabled": true } },
+  { "type": "Connection", "name": "Db",
+    "properties": { "Path": "data/pulse.db" } },
+  { "type": "HttpClient", "name": "Api",
+    "properties": { "BaseUrl": "https://example.com", "Timeout": 5000 } }
 ]
 ```
 
 ```js
 Clock_Tick() { this.LblTime.Text = Time.Now(); }
+this.Db.Query("select * from pulse");
+this.Api.Get("/status", {}, (res) => this.Lbl.Text = res.Body.ToText());
 ```
 
-The form reaches it as `this.Clock`, and its event is the same
-`<Name>_<Event>` a control uses. `Enabled: true` starts it when the form
-loads; a form that closes stops its timers. A part is a `FormPart` and declares
-`static Properties` and `static Events`; `Timer` is the first one. The
-designer puts it in a component tray, not on the canvas.
+The form reaches each as `this.Clock`, `this.Db` and `this.Api`, and a Timer's
+event is the same `<Name>_<Event>` a control uses. `Enabled: true` starts a
+Timer when the form loads, a form that closes stops its timers, closes its
+connection and drops its client. A part is a `FormPart` and declares
+`static Properties` and `static Events`; `Timer`, `Connection` and
+`HttpClient` are the built-ins. The designer puts them in a component tray,
+not on the canvas.
 
 The `format` key is checked, and an unknown control `type` is refused by name;
 a type of the project or of a library it declares is found the same way.
@@ -3676,12 +3685,13 @@ Inherits `Control`. Own members:
 | `Emit(event, ...args)` | raise `event`: this part's own handler first, then the form's `<Name>_<Event>` method, with the arguments the event carries |
 | `EventNames()` | every event the class declares in `static Events` |
 | `Form` | the form this part belongs to, or `null` when it is a bare object |
-| `New(type)` | a new part of `type` -- `Timer` today; a name that is not a part is refused by name |
+| `New(type)` | a new part of `type` -- `Timer`, `Connection` or `HttpClient`; a name that is not a part is refused by name |
 | `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
 | `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
 | `PropertyOptions(name)` | the exact values a property accepts, or `null` for one written freely; a part with a closed list says it here |
 | `Serialize()` | this part as a `.form` node |
 | `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
+| `TypeName(part)` | the name a part is written under in a `.form` -- the registry's name, which is not always the class's own (`Connection` is a part, the C `Connection` it wraps is a type) |
 | `Types()` | the names of the part classes this runtime can make, for a palette or a `.form` loader |
 
 ### Gzip
