@@ -1888,6 +1888,7 @@ Inherits `Control`. Own members:
 | `DeferredProperties(type)` → string[] | the properties a `.form` applies **after the class's children are built**, in the order it declares them |
 | `Delete()` | removes it **and destroys it** |
 | `DesignValue(name)` | the value `SetDesign` gave that property, or `undefined` |
+| `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's |
 | `DragData` | the string that travels when this control is dragged |
 | `Dump()` | prints the whole subtree with the geometry GTK really allocated |
 | `Emit(event, ...args)` | raises an event that arrives by name on the host form |
