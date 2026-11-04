@@ -47,5 +47,27 @@ and `TextBox1_Change` is its change handler -- see [03-events.md](03-events.md).
 Naming a control `Actions`, `Menus`, `Controls`, `DefaultButton` or
 `CancelButton` is refused, with a sentence: those are the form's own.
 
+### Parts: what has no rectangle
+
+A `Timer` is not a control and has no `X`/`Y`; it goes in `components`, beside
+the form's own keys:
+
+```json
+"components": [
+  { "type": "Timer", "name": "Clock",
+    "properties": { "Delay": 1000, "Enabled": true } }
+]
+```
+
+```js
+Clock_Tick() { this.LblTime.Text = Time.Now(); }
+```
+
+The form reaches it as `this.Clock`, and its event is the same
+`<Name>_<Event>` a control uses. `Enabled: true` starts it when the form
+loads; a form that closes stops its timers. A part is a `FormPart` and declares
+`static Properties` and `static Events`; `Timer` is the first one. The
+designer puts it in a component tray, not on the canvas.
+
 The `format` key is checked, and an unknown control `type` is refused by name;
 a type of the project or of a library it declares is found the same way.

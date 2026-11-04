@@ -612,11 +612,15 @@ Inherits `Container`. Own members:
 | Member | |
 |---|---|
 | `Actions` | the commands as the `.form` declared them — the spec, not the live actions |
+| `AddPart(part)` | adds a part to the form and binds it by name |
 | `Bind(record)` | shows a record on this form: every control that names a field is filled with it, and from then on the control gives its value back when the person is done with it |
+| `BuildParts(root)` | builds the `components` list of a `.form` node |
 | `CancelButton` | the button Escape presses, likewise |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
 | `Center()` | **a no-op on Wayland**: the compositor places windows. [`Screen`](docs/llm/library.md#screen) answers how big the desktop is, which is a different question from where a window goes |
+| `ClearParts()` | removes every part the form has, stopping them |
 | `Close()` | closes it, through `Form_Close`, which may refuse |
+| `Components` | the non-visual objects the form owns, in the order the `.form` declared them |
 | `Controls` | every child bound to the form by name, in creation order |
 | `Decorated` | whether the desktop draws a title bar and a frame |
 | `DefaultButton` | the button Enter presses, resolved from whichever declared `Default` |
@@ -631,12 +635,15 @@ Inherits `Container`. Own members:
 | `Record` | the shape this form edits -- the name of a record class -- or `""` |
 | `Reload()` | forgets the rows, so the next `Rows()` reads the source again |
 | `Remember` | the window comes back as the person left it: its size, whether it was maximised and where each named `Split` divider sat, kept in `Settings` under `window.<FormClass>` |
+| `RemovePart(part)` | takes a part out of the form, stopping it |
 | `Resizable` | bounds the **user**, not the layout: the contents still drive the size, so a longer translation still opens it wider |
 | `Rows(record)` | the records the form's `Source` holds, as the class given |
 | `SaveForm(path)` | `Serialize()` plus `File.Save`, pretty-printed |
 | `Serialize()` | the whole file, keyed by class |
+| `SerializeParts()` | the parts as `.form` nodes, for the serialiser and the designer |
 | `Show()` | presents the window, and fires `Open` **before returning** the first time |
 | `Source` | the file the form's records come from, or `""` |
+| `StopParts()` | stops every part that can be stopped; a closed form leaves no timer behind |
 | `Text` | the window title |
 | **event** `Open()` | the first time it is shown, **before `Show()` returns** |
 | **event** `Close()` | it is closing |
@@ -2202,6 +2209,21 @@ Inherits `Control`. Own members:
 | `Watch(path, cb)` → { Stop } | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` |
 | `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
 
+### FormPart
+
+| `Apply(properties)` | applies a property dictionary to the part, refusing a name it has not got |
+| `Delete()` | removes it from the form it belongs to |
+| `Emit(event, ...args)` | raise `event`: this part's own handler first, then the form's `<Name>_<Event>` method, with the arguments the event carries |
+| `EventNames()` | every event the class declares in `static Events` |
+| `Form` | the form this part belongs to, or `null` when it is a bare object |
+| `New(type)` | a new part of `type` -- `Timer` today; a name that is not a part is refused by name |
+| `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
+| `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
+| `PropertyOptions(name)` | the exact values a property accepts, or `null` for one written freely; a part with a closed list says it here |
+| `Serialize()` | this part as a `.form` node |
+| `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
+| `Types()` | the names of the part classes this runtime can make, for a palette or a `.form` loader |
+
 ### Gzip
 
 | `Compress(data, [{ Level }], [cancellable])` → Bytes | `data` (text as its UTF-8, or a [`Bytes`](docs/llm/library.md#bytes)) as one gzip member |
@@ -2482,11 +2504,23 @@ Inherits `Control`. Own members:
 ### Timer
 
 | `After(delay, tick)` | runs `tick` once after `delay` milliseconds, and answers the `Timer`, so what was started can be stopped |
+| `Apply(properties)` | applies a property dictionary to the part, refusing a name it has not got |
+| `Delete()` | removes it from the form it belongs to |
+| `Emit(event, ...args)` | raise `event`: this part's own handler first, then the form's `<Name>_<Event>` method, with the arguments the event carries |
 | `Enabled` | whether it is running; assigning starts or stops it |
+| `EventNames()` | every event the class declares in `static Events` |
+| `Events(...)` | the event a timer raises |
 | `Every(delay, tick)` | runs `tick` every `delay` milliseconds until it is stopped, and answers the `Timer` |
+| `Form` | the form this part belongs to, or `null` when it is a bare object |
+| `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
 | `Once(delay)` | fire one more time and stop |
+| `Properties(...)` | what a `.form` may set: how often it fires, and whether it is running |
+| `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
+| `PropertyOptions(name)` | the exact values a property accepts, or `null` for one written freely; a part with a closed list says it here |
+| `Serialize()` | this part as a `.form` node |
 | `Start(delay)` | starts it, after `delay` when one is given, else after its own `Delay`; answers the timer |
 | `Stop()` | stops it; answers the timer |
+| `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
 
 ### UndoStack
 
@@ -2853,6 +2887,14 @@ Inherits `Record`. Own members:
 |---|---|
 
 ## dialog
+
+## AboutBox
+
+Inherits `Form`. Own members:
+
+| Member | |
+|---|---|
+| `Show(options)` | builds the about box, shows it modal, and answers the shown window |
 
 ## AskText
 

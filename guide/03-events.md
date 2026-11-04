@@ -50,6 +50,10 @@ Three things that are the whole of the event system:
   }
   ```
 
+- **A `FormPart` raises its event the same way.** A `Timer` declared in
+  `components` is `this.Clock`; `Clock_Tick` is its handler, and
+  `this.Clock.On("Tick", fn)` is the handler installed on the part itself.
+
 - **A control built in code is bound to its own handlers**, so
   `card.On("Changed", fn)` is how a caller hears one; `On` also works on a
   control of a form, and a control may not carry two handlers for one event --
