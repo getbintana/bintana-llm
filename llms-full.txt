@@ -3377,6 +3377,9 @@ Inherits `Control`. Own members:
 | `FontScale` | a multiplier on whatever size is in force |
 | `Foreground` | likewise, for the text |
 | `Gestures` | listens for two-finger gestures and flicks |
+| `GridColumn` | which column of a `Grid` it sits in |
+| `GridRow` | which row of a `Grid` it sits in |
+| `GridRowSpan` | how many rows of a `Grid` it runs down |
 | `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
 | `HExpand` | the horizontal half of it, when the two answers differ |
 | `Height` | the height, likewise |
