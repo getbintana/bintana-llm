@@ -71,6 +71,11 @@ refused and is wrong in silence**: it ignores the desktop's language
 (`1234567.891`, and the US date), so use `Locale.Number`, `Locale.Currency` and
 `Locale.Date`.
 
+**A library that polyfills `Object.prototype` changes every `for...in` in the
+program.** `Application.ProtectPrototype()` refuses every new name on it, before
+loading code you did not write. Existing names can still be replaced, and there
+is no way back -- which is why it is the host's call and not the runtime's.
+
 **`KeyPress` never hears an editor's Tab, Enter or letters.** It bubbles, and the
 editor has taken them by then. A key an editor would take is `KeyPreview(key, ctrl,
 shift, alt)` -- the same key before the editor acts, `true` takes it -- and a Tab
