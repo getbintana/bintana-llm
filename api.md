@@ -2995,6 +2995,23 @@ Inherits `Component`. Own members:
 |---|---|
 | `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went |
 
+## propertygrid
+
+## PropertyGrid
+
+Inherits `Component`. Own members:
+
+| Member | |
+|---|---|
+| `Editor(name)` | the editor built for one property, or `null` when it is not shown -- what a test or a caller that wants to focus a row asks for |
+| `Keys()` | the property names the grid shows, in the target's own order |
+| `LabelWidth` | the width of the name column, in pixels |
+| `Refresh()` | rebuilds the rows from the target; call it after changing its shape in place -- a record's fields, a class's options |
+| `SetValue(name, value)` | writes one property through the target's own setter and raises `Change`, as an edit in the grid does |
+| `Target` | the object whose properties are shown |
+| `Value(name)` | the target's value for one property |
+| **event** `Change(name, value)` | an edit the target accepted |
+
 ## qr
 
 ## QrCode

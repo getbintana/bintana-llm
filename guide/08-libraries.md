@@ -21,6 +21,7 @@ may use its classes as if they were local:
 | `markdown` | `Markdown`: a document viewer, links and selection, and `SavePdf` |
 | `qr` | `QrCode` (the encoder) and `QrView` (the component that shows one) |
 | `package` | `Package`, `Metainfo` and `Nsis`: the artefacts an installed application needs |
+| `propertygrid` | `PropertyGrid`: an object's properties as rows that edit them, with the names, kinds and accepted values asked of the target |
 | `dialog` | `Confirm` and `AskText`: the two questions every program asks. **A new form project declares it** |
 
 `Application.Libraries()` answers which libraries are installed on a machine
