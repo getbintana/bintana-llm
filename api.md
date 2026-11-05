@@ -2396,6 +2396,11 @@ Inherits `Control`. Own members:
 | `TextWidth(text, [options])` | how wide it would be, which is how a label is right-aligned |
 | `Translate(x, y)` | move the origin |
 
+### PdfForm
+
+| `AddFields(path, fields)` → number | adds the fields to the PDF at `path`, **in place**, and answers how many |
+| `Available` | whether this build has PoDoFo, which is what `AddFields` needs; when false the verb refuses with a sentence naming the package |
+
 ### Popover
 
 | `Close(content)` | closes it |
