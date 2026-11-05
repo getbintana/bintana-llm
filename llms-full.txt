@@ -2520,8 +2520,9 @@ Inherits `Control`. Own members:
 | `File` | the path |
 | `Fit` | what to do with the room there is |
 | `LoadBytes(bytes)` | the photograph out of memory instead — a download shown without a temporary file |
-| `SourceHeight` | the file's own height |
-| `SourceWidth` | what is really in the file, which is the number a zoom is computed from and the one a title bar shows |
+| `Source` | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer |
+| `SourceHeight` | the picture's own height, from the file or the Bitmap |
+| `SourceWidth` | what is really in the picture — the file's or the Bitmap's — which is the number a zoom is computed from and the one a title bar shows |
 | `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -3505,6 +3506,19 @@ Inherits `Control`. Own members:
 | `Uri` | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one |
 | `User` | RTSP digest identity, applied to the source the playbin builds |
 | `Volume` | `0`…`1` |
+
+### Bitmap
+
+| `Crop(x, y, width, height)` → Bitmap | the box kept |
+| `Flip(horizontal, [vertical])` → Bitmap | a mirror; both together is the same as `Rotate(180)` |
+| `FromBytes(bytes)` → Bitmap | the picture already in memory -- what `Http` answers with and `File.LoadBytes` reads -- decoded once |
+| `Height` | pixels, read-only |
+| `Load(path)` → Bitmap | the picture a `Picture` would show |
+| `Rotate(degrees)` → Bitmap | clockwise, like `Painter.Rotate`; 90/180/270 are exact, any other angle expands the canvas to the turned rectangle |
+| `Save(path)` | writes PNG, like `DrawingArea.Save` |
+| `Scale(width, [height])` → Bitmap | a new picture |
+| `ToPng()` → Bytes | the same PNG in memory, for an upload or a `Record` field |
+| `Width` | pixels, read-only |
 
 ### Bytes
 
