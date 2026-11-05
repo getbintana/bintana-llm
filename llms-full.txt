@@ -486,6 +486,22 @@ error, so an editor underlines it as it is typed. **`import()` is refused the
 same way**, because what it answers is a promise: it compiled, and a program
 that called it aborted on its way out for the same reason.
 
+**An error for a name that was taken away says what to write instead**, and the
+sentence is in the `ReferenceError`'s `message` — so a `catch` that shows it to
+the person gets the hint, not only the terminal:
+
+```js
+try { setTimeout(tick, 0); }
+catch (e) { this.Status.Text = e.message; }
+// setTimeout is not defined: use Timer.After(delay, tick) — the delay comes first
+```
+
+**Bytes can be sealed with a key**, which is the one thing `Hash` cannot do:
+`Cipher.Encrypt(data, key)` is AES-256-GCM and `Cipher.Decrypt` is the way back.
+The key is text or `Bytes` and is hashed to the 32 bytes the cipher takes; a
+wrong key or a changed byte throws, never a plausible-looking plaintext. It
+needs GnuTLS and says so when the build has none.
+
 Two of those have a word here instead: bytes are
 [`Bytes`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#bytes) — one class, immutable, with `Slice`, `Concat` and
 `Equals` — and base64 is `Bytes.FromBase64` / `ToBase64`, which is `atob`/`btoa`
@@ -3544,6 +3560,12 @@ Inherits `Control`. Own members:
 
 | `Cancel()` | raises the signal; idempotent |
 | `Cancelled` → boolean | whether the signal has been raised; read-only |
+
+### Cipher
+
+| `Available` | whether this build has a cipher at all: false without GnuTLS, and then both verbs refuse naming the package |
+| `Decrypt(sealed, key)` → Bytes | the plaintext, or a **throw** when the key is wrong or the value was changed -- GCM authenticates, so there is no half-right answer |
+| `Encrypt(data, key)` → Bytes | AES-256-GCM |
 
 ### Clipboard
 

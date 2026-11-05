@@ -2064,6 +2064,12 @@ Inherits `Control`. Own members:
 | `Cancel()` | raises the signal; idempotent |
 | `Cancelled` → boolean | whether the signal has been raised; read-only |
 
+### Cipher
+
+| `Available` | whether this build has a cipher at all: false without GnuTLS, and then both verbs refuse naming the package |
+| `Decrypt(sealed, key)` → Bytes | the plaintext, or a **throw** when the key is wrong or the value was changed -- GCM authenticates, so there is no half-right answer |
+| `Encrypt(data, key)` → Bytes | AES-256-GCM |
+
 ### Clipboard
 
 | `Copy(text)` | **immediate**: the text is on the clipboard when the call returns |
