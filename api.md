@@ -3057,10 +3057,12 @@ Inherits `Component`. Own members:
 | Member | |
 |---|---|
 | `Data` | the rows: an array of plain objects |
+| `DesignLayout(sample)` → Object | the bands as a designer stacks them: one page wide, in reading order, with every element's box |
 | `Margins` | the gutter around the content, in points: one number for all four edges, or `{ Top, Right, Bottom, Left }` |
 | `Orientation` | `Portrait` `Landscape` |
 | `PageCount` | how many pages the data and the sections make |
 | `Paint(p, page, width, height)` | draws page `page` (one-based, clamped) with `p`, scaled to fit `width`×`height` and centred — for a painter something else opened: a `DrawPage` of your own, or a `Drawing` that puts this page beside other things |
+| `PaintDesign(p, width, height, sample)` → Object | the design on a painter: the sheet, a tint and a rule for every band, and the elements where they will print |
 | `Paper` | `A4` `Letter` `A5`, the sheet in points (72 to the inch) |
 | `Refresh()` | measures again now and answers the new `PageCount` |
 | `Save(path, page, scale)` | one page to a PNG |
