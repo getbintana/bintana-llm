@@ -458,6 +458,7 @@ Inherits `Control`. Own members:
 | `Clear()` | empties it |
 | `Column` | the cursor's column |
 | `CursorBounds()` → { X, Y, Width, Height } | where the insertion cursor is drawn, in the control's own coordinates — what `Popover.Show(content, editor, { Rect })` points at for a hint beside the cursor |
+| `Format([indent])` | re-indents the selected lines, or every line when nothing is selected, to the file's nesting depth — **leading whitespace only**: strings, comments, template literals and regular expressions are not braces, and a line it cannot attribute keeps its indentation |
 | `GotoLine(line)` | puts the cursor there and scrolls to it |
 | `Insert(text)` | at the cursor |
 | `Line` | the line the cursor is on, **counting from 1** |
