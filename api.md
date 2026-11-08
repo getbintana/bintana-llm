@@ -2527,6 +2527,19 @@ Inherits `Control`. Own members:
 | `Touch` | whether the display has a touch screen at all (the seat reports one), which is not whether the person is using it: a laptop with one is `true` under a mouse |
 | `Width` | the width of the monitor the application's **active window** is on — the first one the display lists before any window is shown, and `0` with no display at all |
 
+### ServerSocket
+
+| `Count` | the connections that are alive now |
+| `Host` | `"local"` (loopback, the default) or `"any"`, the same two words `Http.Server` uses |
+| `Listen([port])` | start accepting; the optional port is shorthand for the property |
+| `Listening` | whether it is accepting now |
+| `OnConnection` | assign `(client) => …`: a `Socket` already connected |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`; an accept error does not stop the listener |
+| `Path` | a Unix domain socket path, instead of Host/Port |
+| `Port` | the TCP port to listen on, 0 to 65535 |
+| `Stop()` | stop accepting and close every connection the server still holds |
+| `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener |
+
 ### Settings
 
 | `Clear()` | forgets every value, and writes the file |
@@ -2536,6 +2549,31 @@ Inherits `Control`. Own members:
 | `Keys()` | every key there is a value under |
 | `Path` | where the settings are kept |
 | `Set(key, value)` | stores `value` under `key`, anything JSON carries, and writes the file at once |
+
+### Socket
+
+| `Close()` | close now |
+| `Connect([host], [port])` | start connecting; the optional arguments are a TCP shorthand for the properties |
+| `Connected` | whether the connection is up now |
+| `EndOfLine` | the line separator `Line` uses, `"\n"` by default |
+| `Host` | the name or address to connect to |
+| `Line` | `true`: buffer and raise `OnLine` for each complete `EndOfLine` |
+| `LocalHost` | the local address once connected, `""` before |
+| `LocalPort` | the local port once connected, `0` before |
+| `OnClosed` | assign `() => …`: the connection ended, by the peer, by `Close`, or after `OnError` |
+| `OnConnected` | assign `() => …`: the connection is ready, and the first `Write` belongs here |
+| `OnData` | assign `(bytes) => …`: bytes arrived, **not** a message |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`, `Kind` one of `"Dns"`, `"Refused"`, `"Unreachable"`, `"Timeout"`, `"Tls"`, `"NotAllowed"`, `"Cancelled"` or `"Error"` |
+| `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
+| `OnWritable` | assign `() => …`: the write queue is empty and the socket can take more |
+| `Path` | a Unix domain socket path, instead of Host/Port |
+| `Port` | the TCP port to connect to, 1 to 65535 |
+| `RemoteHost` | the peer's numeric address (or Unix path) once connected |
+| `RemotePort` | the peer's port once connected, `0` for a Unix socket |
+| `Server` | the `ServerSocket` that accepted this socket, or `null` for one the program connected itself |
+| `Timeout` | how long `Connect` may take, in milliseconds |
+| `Tls` | `true` trusts the system's store |
+| `Write(data)` | queue text (UTF-8) or `Bytes`; answers the socket |
 
 ### Stopwatch
 
@@ -2619,6 +2657,18 @@ Inherits `Control`. Own members:
 | `Stop()` | stops it; answers the timer |
 | `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
 
+### UdpSocket
+
+| `Bind([port])` | hold a local port and start receiving; the optional port is shorthand for the property |
+| `Bound` | whether it holds a local port now |
+| `Broadcast` | whether `Send` may reach a broadcast address |
+| `Close()` | release the port; answers the socket |
+| `Host` | `"local"` (loopback, the default) or `"any"`, the interface the socket binds to |
+| `OnData` | assign `(bytes, from) => …`: one datagram and its sender as `{ Host, Port }` |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a receive error does not close the socket |
+| `Port` | the local port, 0 to 65535 |
+| `Send(data, host, port)` | send one datagram of text (UTF-8) or `Bytes` |
+
 ### UndoStack
 
 | `Add(text, redo, undo)` | records a step that **has already happened** -- text typed, a drag that ended -- without running it |
@@ -2635,6 +2685,20 @@ Inherits `Control`. Own members:
 | `RedoText` | the text of the step `Redo` does again, or `""` |
 | `Undo()` | takes the last step back |
 | `UndoText` | the text of the step `Undo` takes back, or `""` -- for a menu's "Undo Move card" |
+
+### WebSocket
+
+| `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
+| `OnMessage` | assign `(bytes, isText) => …`: one message |
+| `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
+| `Open()` | connect a client; answers the socket |
+| `Opened` | whether it can `Send` now |
+| `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
+| `Send(data, [text])` | one message: text or `Bytes` |
+| `State` | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
+| `Url` | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |
 
 ### Xml
 
@@ -2784,6 +2848,7 @@ Inherits `Control`. Own members:
 | `Stop()` → boolean | `true` while something was listening, `false` after — like signalling a reaped child |
 | `Tls` | `{ Cert, Key }` files, or nothing |
 | `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` |
+| `WebSocket` | assign `(socket) => …`: a `WebSocket` already open, for the upgrade path `/` |
 
 ## Key
 
@@ -2847,6 +2912,78 @@ Inherits `Control`. Own members:
 | `Subject` → string | the file's own subject line |
 | `Text(page)` → string | the text on that page, in reading order, as the library reads it -- what a search or an index is built from |
 | `Title` → string | what the file says it is called |
+
+## ServerSocket
+
+| Member | |
+|---|---|
+| `Count` | the connections that are alive now |
+| `Host` | `"local"` (loopback, the default) or `"any"`, the same two words `Http.Server` uses |
+| `Listen([port])` | start accepting; the optional port is shorthand for the property |
+| `Listening` | whether it is accepting now |
+| `OnConnection` | assign `(client) => …`: a `Socket` already connected |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`; an accept error does not stop the listener |
+| `Path` | a Unix domain socket path, instead of Host/Port |
+| `Port` | the TCP port to listen on, 0 to 65535 |
+| `Stop()` | stop accepting and close every connection the server still holds |
+| `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener |
+
+## Socket
+
+| Member | |
+|---|---|
+| `Close()` | close now |
+| `Connect([host], [port])` | start connecting; the optional arguments are a TCP shorthand for the properties |
+| `Connected` | whether the connection is up now |
+| `EndOfLine` | the line separator `Line` uses, `"\n"` by default |
+| `Host` | the name or address to connect to |
+| `Line` | `true`: buffer and raise `OnLine` for each complete `EndOfLine` |
+| `LocalHost` | the local address once connected, `""` before |
+| `LocalPort` | the local port once connected, `0` before |
+| `OnClosed` | assign `() => …`: the connection ended, by the peer, by `Close`, or after `OnError` |
+| `OnConnected` | assign `() => …`: the connection is ready, and the first `Write` belongs here |
+| `OnData` | assign `(bytes) => …`: bytes arrived, **not** a message |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`, `Kind` one of `"Dns"`, `"Refused"`, `"Unreachable"`, `"Timeout"`, `"Tls"`, `"NotAllowed"`, `"Cancelled"` or `"Error"` |
+| `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
+| `OnWritable` | assign `() => …`: the write queue is empty and the socket can take more |
+| `Path` | a Unix domain socket path, instead of Host/Port |
+| `Port` | the TCP port to connect to, 1 to 65535 |
+| `RemoteHost` | the peer's numeric address (or Unix path) once connected |
+| `RemotePort` | the peer's port once connected, `0` for a Unix socket |
+| `Server` | the `ServerSocket` that accepted this socket, or `null` for one the program connected itself |
+| `Timeout` | how long `Connect` may take, in milliseconds |
+| `Tls` | `true` trusts the system's store |
+| `Write(data)` | queue text (UTF-8) or `Bytes`; answers the socket |
+
+## UdpSocket
+
+| Member | |
+|---|---|
+| `Bind([port])` | hold a local port and start receiving; the optional port is shorthand for the property |
+| `Bound` | whether it holds a local port now |
+| `Broadcast` | whether `Send` may reach a broadcast address |
+| `Close()` | release the port; answers the socket |
+| `Host` | `"local"` (loopback, the default) or `"any"`, the interface the socket binds to |
+| `OnData` | assign `(bytes, from) => …`: one datagram and its sender as `{ Host, Port }` |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a receive error does not close the socket |
+| `Port` | the local port, 0 to 65535 |
+| `Send(data, host, port)` | send one datagram of text (UTF-8) or `Bytes` |
+
+## WebSocket
+
+| Member | |
+|---|---|
+| `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
+| `OnMessage` | assign `(bytes, isText) => …`: one message |
+| `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
+| `Open()` | connect a client; answers the socket |
+| `Opened` | whether it can `Send` now |
+| `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
+| `Send(data, [text])` | one message: text or `Bytes` |
+| `State` | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
+| `Url` | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |
 
 ## XmlDocument
 
