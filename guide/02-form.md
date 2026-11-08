@@ -81,8 +81,9 @@ one file; a `Model` is one record over one table**, so a form with two tables
 has two models and still one connection. `Record` names the `.record` and
 `TableName` the table; `Model.Table` creates the table from the shape on first
 use. A part is a `FormPart` and declares `static Properties` and
-`static Events`; `Timer`, `Connection`, `Model` and `HttpClient` are the
-built-ins. The designer puts them in a component tray, not on the canvas.
+`static Events`; `Timer`, `Connection`, `Model`, `HttpClient`, `Socket`,
+`ServerSocket`, `UdpSocket`, `WebSocket` and `SmtpClient` are the built-ins.
+The designer puts them in a component tray, not on the canvas.
 
 The `format` key is checked, and an unknown control `type` is refused by name;
 a type of the project or of a library it declares is found the same way.

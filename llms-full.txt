@@ -204,8 +204,9 @@ one file; a `Model` is one record over one table**, so a form with two tables
 has two models and still one connection. `Record` names the `.record` and
 `TableName` the table; `Model.Table` creates the table from the shape on first
 use. A part is a `FormPart` and declares `static Properties` and
-`static Events`; `Timer`, `Connection`, `Model` and `HttpClient` are the
-built-ins. The designer puts them in a component tray, not on the canvas.
+`static Events`; `Timer`, `Connection`, `Model`, `HttpClient`, `Socket`,
+`ServerSocket`, `UdpSocket`, `WebSocket` and `SmtpClient` are the built-ins.
+The designer puts them in a component tray, not on the canvas.
 
 The `format` key is checked, and an unknown control `type` is refused by name;
 a type of the project or of a library it declares is found the same way.
@@ -3767,7 +3768,7 @@ Inherits `Control`. Own members:
 | `EventNames()` | every event the class declares in `static Events` |
 | `Events(type)` | the events a part class declares |
 | `Form` | the form this part belongs to, or `null` when it is a bare object |
-| `New(type)` | a new part of `type` -- `Timer`, `Connection`, `Model` or `HttpClient`; a name that is not a part is refused by name |
+| `New(type)` | a new part of `type` -- `Timer`, `Connection`, `Model`, `HttpClient`, `Socket`, `ServerSocket`, `UdpSocket`, `WebSocket` or `SmtpClient`; a name that is not a part is refused by name |
 | `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
 | `Properties(type)` | the settable properties of a part class, `Name` first -- the list a palette, a property grid or a `.form` dialog asks for with only a type |
 | `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
@@ -4048,6 +4049,18 @@ Inherits `Control`. Own members:
 | `Keys()` | every key there is a value under |
 | `Path` | where the settings are kept |
 | `Set(key, value)` | stores `value` under `key`, anything JSON carries, and writes the file at once |
+
+### SmtpClient
+
+| `From` | the envelope sender, used when the message does not name one |
+| `Host` | the SMTP server's name or address |
+| `Password` | the AUTH LOGIN password; keep it out of the `.form` |
+| `Port` | the port; 25 plain, 465 for implicit TLS |
+| `Send(message, onDone, onError)` | send one message |
+| `Stop()` | stop the message in flight, answering `onError` with `"Cancelled"` |
+| `Timeout` | how long one reply may take, in milliseconds; 0 waits for ever |
+| `Tls` | `"None"`, `"Tls"` (implicit), `true`, or a `Socket.Tls` trust object |
+| `User` | the AUTH LOGIN user, or "" for a server that needs none |
 
 ### Socket
 
