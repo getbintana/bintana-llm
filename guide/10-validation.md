@@ -14,7 +14,7 @@ bintana check --strict myapp     # a warning fails too
 bintana check --json myapp       # for a tool: one finding per line, then Done
 ```
 
-`bintana check` reads `project.json`, every `.form` and every `.js` and opens no
+`bintana check` reads `project.btp`, every `.form` and every `.js` and opens no
 window. It finds the things a run accepts in silence: two controls of one name,
 a property the class does not have, a source that does not compile, a `.js` the
 manifest forgot, a handler for an event that does not exist, a name two modules
@@ -64,7 +64,7 @@ run, and every `this.<control>` is `undefined` — silently, because a form with
 
 ```
 selfcheck/
-  project.json          "sources": ["../MainForm.js", "Test.js"]
+  project.btp          "sources": ["../MainForm.js", "Test.js"]
   MainForm.form  ->  ../MainForm.form
   holidays.json  ->  ../holidays.json
 ```

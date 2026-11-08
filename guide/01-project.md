@@ -5,7 +5,7 @@ generated, there is no package manager, and no file has to import another.
 
 ```
 myapp/
-  project.json      what to run, and in which order to load the code
+  project.btp      what to run, and in which order to load the code
   MainForm.form     the window: a widget tree, in JSON
   MainForm.js       its behaviour: one class, methods named <Control>_<Event>
   app.css           optional: the application's own look
@@ -13,7 +13,7 @@ myapp/
   po/               optional: es.po, pt_BR.po -- the translations
 ```
 
-`project.json` is the only required file:
+`project.btp` is the only required file:
 
 ```json
 {
@@ -49,6 +49,6 @@ ends with a status.
 
 The window's class, a form and its `.js`, and any class either names, must be
 in the same project or in a library it declares; a missing entry in `sources`
-is a class that silently never loads. The full grammar of `project.json` is in
+is a class that silently never loads. The full grammar of `project.btp` is in
 `docs/formats.md` in
 [bintana-docs](https://github.com/getbintana/bintana-docs).

@@ -100,8 +100,8 @@ import { Parser as IniParser } from "./Ini.js";  // and this one, renamed
 `import()` and a top-level `await` are refused (there is no `Promise` here).
 
 Order matters in exactly one case: when a class extends another class of the
-same project, the parent must be evaluated first. `sources` in `project.json`
-fixes the order. See [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#projectjson).
+same project, the parent must be evaluated first. `sources` in `project.btp`
+fixes the order. See [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#projectbtp).
 
 A folder of classes can share a namespace, which is what lets two folders each
 have a `Stepper`:

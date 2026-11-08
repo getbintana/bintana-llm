@@ -649,7 +649,7 @@ Inherits `Container`. Own members:
 | **event** `Open()` | the first time it is shown, **before `Show()` returns** |
 | **event** `Close()` | it is closing |
 | **event** `Resize(width, height)` | the size GTK settled on — the same numbers `Bounds()` gives |
-| **event** `ThemeChange()` | the desktop changed the theme. [`Dark`](docs/reference/widgets/Widget.md#how-it-looks) read inside the handler is already the new answer |
+| **event** `ThemeChange()` | the desktop or `Application.Theme` changed the theme |
 | **event** `Activate()` | the window became the one the user is working in: a click on it, alt-tab, or a dialog of its own closing |
 | **event** `Deactivate()` | the window stopped being that one — another program's window, or **a dialog this form opened** |
 | **event** `StateChange()` | [`Maximized`](docs/reference/widgets/Form.md) or [`FullScreen`](docs/reference/widgets/Form.md) changed, by the title bar, a key or the program itself |
@@ -1523,6 +1523,7 @@ Inherits `Control`. Own members:
 | `CollapseNode(key)` | closes it |
 | `ColumnLines` | rules between the columns |
 | `ColumnOrder` | the declared column indices, in the order the view shows them -- `[0, 1, 2]` until a heading is dragged or `MoveColumn` is called |
+| `ColumnWidths` | how wide each declared column is drawn, in pixels, by declared index -- `0` for a hidden one |
 | `Columns` | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }` |
 | `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws |
 | `CurrentCell` | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none |
@@ -1537,6 +1538,8 @@ Inherits `Control`. Own members:
 | `HeaderHeight` | how tall the row of column headings is |
 | `HeaderMenu` | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes |
 | `HeaderMinHeight` | a floor for the row of column headings, in pixels |
+| `Headers` | whether the row of column headings is shown |
+| `HoverRow` | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row |
 | `Index` | the selected row, `-1` for none |
 | `Key` | the selected node's key; assigning selects it alone, opening the way to it |
 | `MoveColumn(column, position)` | puts the declared column at that place of the view, `0` the first: what a drag does, from code, and raising nothing |
@@ -1549,7 +1552,9 @@ Inherits `Control`. Own members:
 | `Row(index)` | that row's values, as the array it was given — including any it was given beyond the columns declared |
 | `RowHeight` | how tall one row is, as GTK measured it |
 | `RowLines` | rules between the rows |
+| `ScrollMaxX` | the largest `ScrollX`: the columns' width less one view |
 | `ScrollMaxY` | the largest `ScrollY` that still shows a row: the rows' height less one view |
+| `ScrollX` | how far across the columns are scrolled, in pixels |
 | `ScrollY` | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment |
 | `Select(index)` | move the selection from code |
 | `SelectAll()` | with `MultiSelect` |
@@ -1575,6 +1580,9 @@ Inherits `Control`. Own members:
 | **event** `HeaderClick(column, button, ctrl, shift)` | a column heading was pressed — the one pointer event a heading raises, because GTK claims its press before the bubble phase |
 | **event** `ColumnMove(column, position)` | the person dragged a heading to another place |
 | **event** `Scroll(x, y)` | the position moved — the wheel, a scrollbar, the keyboard or an assignment |
+| **event** `ColumnResize(column, width)` | the person dragged a heading's edge |
+| **event** `Hover(row)` | the pointer moved onto another row: its position as shown, or `-1` when it left the rows |
+| **event** `NodeToggle(key, open)` | the person opened or closed a node -- its arrow, or Right, Left, `+`, `-`, `*` on its row |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -1996,21 +2004,23 @@ Inherits `Control`. Own members:
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
+| `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
 | `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm` |
 | `HasCommand(name)` | whether that program is on the PATH |
 | `HasIcon(name)` → string | whether that icon will actually **draw** something |
 | `Icons([contains])` → string[] | every icon name available, sorted, narrowed by substring — what an icon picker is built from |
-| `Id` | from `project.json`: the application's identity in reverse DNS — `io.github.you.App` |
+| `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App` |
 | `Inhibit(reason, [what])` → object | keep the session from doing something while work runs — a backup, an export, a long download |
 | `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
 | `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
-| `Name` | from `project.json` |
+| `Name` | from `project.btp` |
 | `OnError` | assign `(message, stack) => …` to take over uncaught errors — **two strings, not the `Error`** |
 | `OnSecondInstance` | assign `(args, directory) => …`: called in the **first** instance of a project that declares `"singleInstance": true` when it is started again |
 | `ProtectPrototype()` | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program |
 | `Quit(code)` | quit with that exit status |
 | `Replacements()` | every name this language takes away, and what to write instead |
 | `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
+| `Theme` | `"dark"` or `"light"` to draw the whole application in that variant of the theme whatever the desktop prefers, `""` (the default) to follow it |
 | `Version` | what the **project** calls its release |
 
 ### AudioPlayer
@@ -2082,7 +2092,9 @@ Inherits `Control`. Own members:
 
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
+| `Cursor(sql, params, options)` | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
 | `Dialect` → string | `{ Placeholder, Quote, NewKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
+| `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
 | `Open` → boolean | whether it still is |
 | `Path` → string | the file this connection is |
@@ -2098,6 +2110,15 @@ Inherits `Control`. Own members:
 | `Load(path, options)` | the rows of a CSV file, as `Parse` reads them |
 | `Parse(text, options)` | the rows of a CSV text, each an array of strings |
 | `Save(path, rows, options)` | writes rows as a CSV file, as `Format` writes them |
+
+### Cursor
+
+| `Count` | how many rows the statement answers, asked once until `Refresh()` |
+| `Each(fn)` | every row, one at a time, `fn(row)` for each |
+| `Refresh()` | forgets the count and the window, so the next question reads again |
+| `Row(index)` | one row by its position, `0` to `Count - 1`, from the window around it -- a plain object as `Query` answers, or a record from `Table.Cursor` |
+| `Rows(start, count)` | `count` rows from `start`, fewer at the end; read in one statement |
+| `Window` | how many rows a window reads at once |
 
 ### Database
 
@@ -2293,6 +2314,20 @@ Inherits `Control`. Own members:
 | `Server([opts])` → HttpServer | a listener of its own, for a static file server, a local API, a callback endpoint |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 
+### Key
+
+| `Algorithm` → string | `RSA`, `ECDSA`, `Ed25519` or `Ed448` |
+| `Available` | whether this build reads keys and talks to tokens, which is GnuTLS; when false every verb refuses naming the package |
+| `Bits` → number | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
+| `Certificate` → Bytes | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does |
+| `Close()` | let it go: the token's session, the key in memory and the PIN, wiped |
+| `Load(source, [pin])` → Key | a private key, from a `pkcs11:` URI -- a smart card, a USB token, a software token, as `Tokens()` or `p11tool --list-all` names it -- or from a file |
+| `Open` → boolean | whether it still is |
+| `Sign(digest, [algorithm])` → Bytes | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"` |
+| `Source` → string | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
+| `Subject` → string | the common name on its certificate -- who signs |
+| `Tokens()` → object[] | the tokens plugged in, as p11-kit's modules see them |
+
 ### Keyring
 
 | `Available` | whether this build has libsecret |
@@ -2388,6 +2423,7 @@ Inherits `Control`. Own members:
 | `Pop()` | back to the last `Push` |
 | `Push()` | remember the colour, the pen, the transform and the clip |
 | `Rectangle(x, y, width, height)` | into the path |
+| `Render(area, page, width, height)` | another control's page drawn here, at `width` by `height`, through its own `DrawPage` -- or `Draw` for page 0, or for a control that declares none -- as `Printer` would draw it |
 | `Rotate(degrees)` | degrees, like `Arc` |
 | `Scale(x, [y])` | one argument scales both |
 | `Stroke()` | stroke the path, and clear it |
@@ -2396,10 +2432,30 @@ Inherits `Control`. Own members:
 | `TextWidth(text, [options])` | how wide it would be, which is how a label is right-aligned |
 | `Translate(x, y)` | move the origin |
 
-### PdfForm
+### PdfDocument
 
-| `AddFields(path, fields)` → number | adds the fields to the PDF at `path`, **in place**, and answers how many |
-| `Available` | whether this build has PoDoFo, which is what `AddFields` needs; when false the verb refuses with a sentence naming the package |
+| `AddFields(fields)` → number | form fields written into this document's file, **in place**, and how many |
+| `Author` → string | who the file says wrote it |
+| `CanRead` | whether this build reads a PDF -- pages, text, a page drawn, its signatures -- which is poppler; when false those members refuse naming the package |
+| `CanWrite` | whether this build writes into a PDF -- `AddFields`, `Encrypt`, `Sign` -- which is PoDoFo; when false those refuse naming the package |
+| `Close()` | let it go; closing twice is not an error |
+| `Created` → Date | when the file says it was made, a `Date` |
+| `Creator` → string | the program that made the document |
+| `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions |
+| `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256 |
+| `Keywords` → string | the file's keywords, as it wrote them |
+| `Load(path, [password])` → PdfDocument | a PDF, opened -- `Load` as `Bitmap.Load`, since `Open` is what an opened one answers (whether it still is) |
+| `Modified` → Date | when the file says it was last changed, a `Date` |
+| `Open` → boolean | whether it still is |
+| `PageSize(page)` → { Width, Height } | that page's size in **points**, 72 to the inch; pages need not all be one size |
+| `Pages` → number | how many pages, numbered from 1 as `DrawPage` numbers them |
+| `Path` → string | the file it was opened from |
+| `Producer` → string | the program that wrote the PDF |
+| `Sign(path, { Key, Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid |
+| `Signatures` → object[] | the signatures in it, **verified** |
+| `Subject` → string | the file's own subject line |
+| `Text(page)` → string | the text on that page, in reading order, as the library reads it -- what a search or an index is built from |
+| `Title` → string | what the file says it is called |
 
 ### Popover
 
@@ -2412,12 +2468,14 @@ Inherits `Control`. Own members:
 | `Default` | the one it would use |
 | `Names` | the printers this session can reach |
 | `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in **points** |
+| `Preview(area, [setup], [cb])` → Form | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` |
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
 
 ### Probe
 
 | `Image(path)` → { Width, Height } | the picture's pixels, from its header |
+| `Pdf(path)` → { Pages, Width, Height, Title, Author, Encrypted } | what a PDF is, without keeping it: how many pages, the first one's size in **points**, and what it says it is called and by whom |
 
 ### Profile
 
@@ -2492,13 +2550,14 @@ Inherits `Control`. Own members:
 | `All()` | every row, as records |
 | `Connection` | the connection it came from |
 | `Count(sql, ...params)` | a number, building no records |
+| `Cursor(sql, ...params)` | a [`Cursor`](docs/reference/globals/Database.md) over the rows a filter matches, each a record; the filter is `Where`'s, `ORDER BY` included |
 | `Delete(rec)` | DELETE by key |
 | `Find(...key)` | one record or `null`; one value per key field, in declaration order |
 | `Insert(rec)` | INSERT, and tells the record its new key |
 | `Name` | the table's name |
 | `Save(rec)` | `Insert` when the key is at its starting value, else `Update` |
 | `Shape` | the record class it maps |
-| `Update(rec)` | UPDATE by key |
+| `Update(rec)` | UPDATE by key, **only the columns that changed** since this table read or wrote the record |
 | `Where(sql, ...params)` | the filter is **SQL**; anything after it (`ORDER BY`, `LIMIT`) goes too |
 
 ### Task
@@ -2640,7 +2699,9 @@ Inherits `Control`. Own members:
 |---|---|
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
+| `Cursor(sql, params, options)` | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
 | `Dialect` → string | `{ Placeholder, Quote, NewKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
+| `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
 | `Open` → boolean | whether it still is |
 | `Path` → string | the file this connection is |
@@ -2703,7 +2764,8 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Answer(status, [body], [opts])` | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType` |
+| `Answer(status, [body], [opts])` → boolean | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType` |
+| `Hold([timeout])` → HttpRequest | **answer this request later**: asked inside the handler, it lets the handler return without the `500` an unanswered request gets, and hands back the request to `Answer` from a callback — a `Task`'s `Done`, an `Exec`'s exit, another `Http` reply |
 | `Multipart()` → Multipart | the upload parsed: a `Multipart` to read with `Part(index)`, or to re-post |
 
 ## HttpServer
@@ -2722,6 +2784,22 @@ Inherits `Control`. Own members:
 | `Stop()` → boolean | `true` while something was listening, `false` after — like signalling a reaped child |
 | `Tls` | `{ Cert, Key }` files, or nothing |
 | `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` |
+
+## Key
+
+| Member | |
+|---|---|
+| `Algorithm` → string | `RSA`, `ECDSA`, `Ed25519` or `Ed448` |
+| `Available` | whether this build reads keys and talks to tokens, which is GnuTLS; when false every verb refuses naming the package |
+| `Bits` → number | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
+| `Certificate` → Bytes | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does |
+| `Close()` | let it go: the token's session, the key in memory and the PIN, wiped |
+| `Load(source, [pin])` → Key | a private key, from a `pkcs11:` URI -- a smart card, a USB token, a software token, as `Tokens()` or `p11tool --list-all` names it -- or from a file |
+| `Open` → boolean | whether it still is |
+| `Sign(digest, [algorithm])` → Bytes | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"` |
+| `Source` → string | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
+| `Subject` → string | the common name on its certificate -- who signs |
+| `Tokens()` → object[] | the tokens plugged in, as p11-kit's modules see them |
 
 ## MenuItem
 
@@ -2742,6 +2820,33 @@ Inherits `Control`. Own members:
 | `Caps` → string | the caps this pad can take, as text (`video/x-raw, format=(string)RGB`), or `""` when there are none |
 | `Link(target)` → Pad | links this pad to an `Element` (a compatible pad is found for it, or requested from a template) or to another `Pad`, and answers the far pad |
 | `Name` → string | the pad's name |
+
+## PdfDocument
+
+| Member | |
+|---|---|
+| `AddFields(fields)` → number | form fields written into this document's file, **in place**, and how many |
+| `Author` → string | who the file says wrote it |
+| `CanRead` | whether this build reads a PDF -- pages, text, a page drawn, its signatures -- which is poppler; when false those members refuse naming the package |
+| `CanWrite` | whether this build writes into a PDF -- `AddFields`, `Encrypt`, `Sign` -- which is PoDoFo; when false those refuse naming the package |
+| `Close()` | let it go; closing twice is not an error |
+| `Created` → Date | when the file says it was made, a `Date` |
+| `Creator` → string | the program that made the document |
+| `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions |
+| `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256 |
+| `Keywords` → string | the file's keywords, as it wrote them |
+| `Load(path, [password])` → PdfDocument | a PDF, opened -- `Load` as `Bitmap.Load`, since `Open` is what an opened one answers (whether it still is) |
+| `Modified` → Date | when the file says it was last changed, a `Date` |
+| `Open` → boolean | whether it still is |
+| `PageSize(page)` → { Width, Height } | that page's size in **points**, 72 to the inch; pages need not all be one size |
+| `Pages` → number | how many pages, numbered from 1 as `DrawPage` numbers them |
+| `Path` → string | the file it was opened from |
+| `Producer` → string | the program that wrote the PDF |
+| `Sign(path, { Key, Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid |
+| `Signatures` → object[] | the signatures in it, **verified** |
+| `Subject` → string | the file's own subject line |
+| `Text(page)` → string | the text on that page, in reading order, as the library reads it -- what a search or an index is built from |
+| `Title` → string | what the file says it is called |
 
 ## XmlDocument
 
@@ -2924,6 +3029,40 @@ Inherits `Record`. Own members:
 | Member | |
 |---|---|
 
+## datagrid
+
+## DataGrid
+
+Inherits `Component`. Own members:
+
+| Member | |
+|---|---|
+| `Add(row)` | adds a row, the array of its values in declared column order |
+| `AddRows(rows)` | adds many rows in one change to both halves |
+| `Cell(row, column)` | one value, by row and declared column |
+| `Clear()` | takes every row away |
+| `CollapseAll()` | closes every group |
+| `Columns` | the columns, as `TableView`'s `{ Text, Width, Alignment, Editor, Link, Visible }` with `Total` (`"sum"`, `"count"`, `"avg"`, `"min"`, `"max"`) and `Decimals` for the row of totals |
+| `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered |
+| `Count` | how many rows the grid holds |
+| `ExpandAll()` | opens every group |
+| `Frozen` | how many leading columns stay put while the rest scroll across |
+| `GroupBy` | the declared column whose values group the rows, `-1` for none |
+| `Index` | the selected row, `-1` for none |
+| `MultiSelect` | more than one row at a time, in both halves |
+| `Paste(text)` | writes tab-separated text from the current cell down and across: a spreadsheet's copied rows, or `text` when given |
+| `Refilter()` | asks `Filter` of every row again, in both halves |
+| `RemoveRow(index)` | takes one row out |
+| `Row(index)` | that row's values, in declared column order |
+| `Selection` | every selected row, as an array of indices in order |
+| `SetCell(row, column, value)` | writes one value, by row and declared column, in whichever half draws it |
+| `Sortable` | whether a click on a heading sorts the rows, in both halves |
+| `Totals()` | the row of totals as it is drawn: one value per declared column, `""` where a column declares none |
+| **event** `Select()` | the selection moved, in either half |
+| **event** `Activate()` | a double click or Enter on a row |
+| **event** `CellEdit(row, column, text, how)` | an edit ended, as `TableView`'s, with `column` the declared index |
+| **event** `Filter(row)` | asked of each row, as `TableView`'s |
+
 ## dialog
 
 ## AboutBox
@@ -3006,6 +3145,27 @@ Inherits `Component`. Own members:
 | Member | |
 |---|---|
 | `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went |
+
+## pdfview
+
+## PdfView
+
+Inherits `Component`. Own members:
+
+| Member | |
+|---|---|
+| `Document` | the open document, a `PdfDocument` -- its text, its metadata -- or `null` |
+| `File` | the PDF shown, a path |
+| `Next()` | the next page, if there is one |
+| `Open(path, password)` | opens a PDF, with its password when it has one, and shows its first page |
+| `Page` | the page shown, from 1 |
+| `Pages` | how many pages |
+| `Preview(setup, cb)` | the runtime's print preview of every page -- `Printer.Preview` over the canvas; answers its window |
+| `Previous()` | the page before, if there is one |
+| `Print(setup, cb)` | the print dialog, then a printer -- `Printer.Send` over the canvas, every page of the document |
+| `Toolbar` | whether the row of buttons above the page shows |
+| `Zoom` | `Fit page` `Fit width` `50%` `75%` `100%` `150%` `200%` -- the whole page in the room, its width in the room, or that much of its real size |
+| **event** `PageChange(page)` | the page shown moved -- the buttons, `Next`, `Previous` or `Open` |
 
 ## propertygrid
 

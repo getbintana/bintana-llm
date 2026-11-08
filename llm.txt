@@ -1,12 +1,12 @@
 # Bintana for an application author
 
-> A Bintana application is a directory: a `project.json`, a `.form` per window
+> A Bintana application is a directory: a `project.btp`, a `.form` per window
 > and a `.js` per class. Nothing is compiled, nothing has to be imported. This index
 > is everything needed to write one with no IDE.
 
 ## The guide, in order
 
-- [01. The shape of a project](guide/01-project.md): the directory, `project.json`, `startup` versus `main`
+- [01. The shape of a project](guide/01-project.md): the directory, `project.btp`, `startup` versus `main`
 - [02. The `.form` file](guide/02-form.md): the widget tree in JSON, properties, names
 - [03. Events](guide/03-events.md): `<Control>_<Event>`, `Emit`, and what a handler may return
 - [04. Layout](guide/04-layout.md): coordinates and boxes, alignment, expand, containers
