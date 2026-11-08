@@ -18,9 +18,11 @@ Apply such a property where the thing is made, or set it from code after.
 
 **A property setter must not raise an event, and the runtime's do not.** So
 `DatePicker.Value = d` is silent, `Report.Page = n` is silent, and a `.form`
-declaring one raises nothing: read the value back. An event that fires while a
-form is being loaded arrives **before the host's other controls exist**, so a
-handler reached from a load must guard (`if (this.Cmb) …`).
+declaring one raises nothing: read the value back. **Nor does a `.form` raise
+handlers while it loads**: GTK answers `ComboBox.Index` or `TextBox.Text` with a
+signal, and the runtime keeps `Cmb_Select`/`Txt_Change` quiet until the form is
+built -- so no guard against the load is needed, and the starting values are
+read in `Form_Open`.
 
 **JSON has no `NaN`, and `JSON.stringify` writes `null` for it without a
 word** — and for `Infinity`, and for an `undefined` inside a list. A `0 / 0` in a
