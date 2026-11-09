@@ -3192,7 +3192,7 @@ Inherits `Component`. Own members:
 | `AddRows(rows)` | adds many rows in one change to both halves |
 | `Cell(row, column)` | one value, by row and declared column |
 | `Clear()` | takes every row away |
-| `ClearRange()` | take the mark off every cell; answers the grid |
+| `ClearRange()` | take the mark off every cell, leaving no rows selected; answers the grid |
 | `CollapseAll()` | closes every group |
 | `Columns` | the columns, as `TableView`'s `{ Text, Width, Alignment, Editor, Link, Visible }` with `Total` (`"sum"`, `"count"`, `"avg"`, `"min"`, `"max"`) and `Decimals` for the row of totals |
 | `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered |
@@ -3200,7 +3200,7 @@ Inherits `Component`. Own members:
 | `ExpandAll()` | opens every group |
 | `Frozen` | how many leading columns stay put while the rest scroll across |
 | `GroupBy` | the declared column whose values group the rows, `-1` for none |
-| `Index` | the selected row, `-1` for none |
+| `Index` | the selected row, or the anchor row of a cell rectangle, `-1` for none |
 | `MultiSelect` | more than one row at a time, in both halves |
 | `Paste(text)` | writes tab-separated text from the current cell down and across: a spreadsheet's copied rows, or `text` when given |
 | `Range` | the rectangle of cells marked on screen, `{ Row, Column, ToRow, ToColumn }` with rows as data indices, or `null` |
@@ -3208,7 +3208,7 @@ Inherits `Component`. Own members:
 | `RemoveRow(index)` | takes one row out |
 | `Row(index)` | that row's values, in declared column order |
 | `SelectRange(row, column, toRow, toColumn)` | mark a rectangle of cells, in any order, and answer the grid |
-| `Selection` | every selected row, as an array of indices in order |
+| `Selection` | every selected row, as an array of indices in order -- or, with a cell rectangle marked, the rows it covers |
 | `SetCell(row, column, value)` | writes one value, by row and declared column, in whichever half draws it |
 | `Sortable` | whether a click on a heading sorts the rows, in both halves |
 | `Totals()` | the row of totals as it is drawn: one value per declared column, `""` where a column declares none |
