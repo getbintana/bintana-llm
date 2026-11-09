@@ -3023,6 +3023,7 @@ Inherits `Control`. Own members:
 | `AutoExpand` | opens a node as it arrives, and again when it gains a child after being closed by hand |
 | `Cell(row, column)` | one value |
 | `Clear()` | empties it — **and forgets which of the three shapes this table was** |
+| `ClearRange()` → TableView | take the mark off every cell |
 | `CollapseAll()` | closes every node |
 | `CollapseNode(key)` | closes it |
 | `ColumnLines` | rules between the columns |
@@ -3067,6 +3068,7 @@ Inherits `Control`. Own members:
 | `SetCell(row, column, value)` | one cell, in place |
 | `SetEditable(row, column, editable)` | whether this row's cell edits, in a column with an `Editor` |
 | `SetIcon(row, column, name)` | an icon from the theme beside a cell's text |
+| `SetRange(fromRow, fromColumn, toRow, toColumn)` → TableView | mark a rectangle of cells with `bta-cell-range`: two visible positions and two columns, inclusive, in either order |
 | `SetStyle(row, column, style)` | the theme class a cell wears -- a name like `"heading"`, the way `Style` takes one on a control, not a colour |
 | `SetUri(row, column, uri)` | where a `Link` cell goes when that is not its text |
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date |
@@ -4694,6 +4696,7 @@ Inherits `Component`. Own members:
 | `AddRows(rows)` | adds many rows in one change to both halves |
 | `Cell(row, column)` | one value, by row and declared column |
 | `Clear()` | takes every row away |
+| `ClearRange()` | take the mark off every cell; answers the grid |
 | `CollapseAll()` | closes every group |
 | `Columns` | the columns, as `TableView`'s `{ Text, Width, Alignment, Editor, Link, Visible }` with `Total` (`"sum"`, `"count"`, `"avg"`, `"min"`, `"max"`) and `Decimals` for the row of totals |
 | `Copy()` | the selected rows as tab-separated text, every column in declared order -- what a spreadsheet pastes -- put on the clipboard and answered |
@@ -4704,9 +4707,11 @@ Inherits `Component`. Own members:
 | `Index` | the selected row, `-1` for none |
 | `MultiSelect` | more than one row at a time, in both halves |
 | `Paste(text)` | writes tab-separated text from the current cell down and across: a spreadsheet's copied rows, or `text` when given |
+| `Range` | the rectangle of cells marked on screen, `{ Row, Column, ToRow, ToColumn }` with rows as data indices, or `null` |
 | `Refilter()` | asks `Filter` of every row again, in both halves |
 | `RemoveRow(index)` | takes one row out |
 | `Row(index)` | that row's values, in declared column order |
+| `SelectRange(row, column, toRow, toColumn)` | mark a rectangle of cells, in any order, and answer the grid |
 | `Selection` | every selected row, as an array of indices in order |
 | `SetCell(row, column, value)` | writes one value, by row and declared column, in whichever half draws it |
 | `Sortable` | whether a click on a heading sorts the rows, in both halves |
