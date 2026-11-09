@@ -39,7 +39,7 @@ myapp/
 
 ```sh
 bintana myapp              # run it
-bintana myapp --strict     # refuse a property the class does not have, at the line
+bintana myapp --strict     # refuse a property the class or a Record's shape lacks, at the line
 ```
 
 A project with `main` is a console program: it may use `File`, `Exec`,

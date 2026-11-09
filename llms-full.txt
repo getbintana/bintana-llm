@@ -103,7 +103,7 @@ myapp/
 
 ```sh
 bintana myapp              # run it
-bintana myapp --strict     # refuse a property the class does not have, at the line
+bintana myapp --strict     # refuse a property the class or a Record's shape lacks, at the line
 ```
 
 A project with `main` is a console program: it may use `File`, `Exec`,
@@ -448,7 +448,9 @@ import { Parser as IniParser } from "./Ini.js";  // and this one, renamed
 - A file with no `export` cannot be imported -- its names reach every file
   already.
 - A `Task` runs in a worker that loads the task's own file and **what it
-  imports**, so a task keeps its helpers in another file and imports them.
+  imports**, so a task keeps its helpers in another file and imports them. Its
+  message carries objects, arrays, strings, numbers, booleans, null, `Decimal`,
+  `Bytes` and `Date`; a function, a class instance or a cycle is refused.
 
 `import()` and a top-level `await` are refused (there is no `Promise` here).
 
@@ -741,14 +743,16 @@ keeping anyway, because it says out loud what the file is and it survives being
 read outside this runtime.
 
 **And it is what makes `bintana --strict` possible.** Under that switch a control
-is non-extensible, so `this.Lbl.Txt = "x"` -- a property no `Label` has -- throws
-where it is written instead of creating an own property and doing nothing
-forever. In sloppy mode that refusal would be silent, which would make the whole
-switch pointless for any file without the pragma; it is not sloppy.
+or a `Record` is non-extensible, so `this.Lbl.Txt = "x"` -- a property no `Label`
+has -- or `row.Nmae = "x"` -- a field the shape does not declare -- throws where
+it is written instead of creating an own property and doing nothing forever. In
+sloppy mode that refusal would be silent, which would make the whole switch
+pointless for any file without the pragma; it is not sloppy.
 
 It is off unless asked for and is meant for development: an application that
 keeps state of its own on a control will throw under it. A **form** is never
-sealed, so `this.anything = …` in `Form_Open` is unaffected.
+sealed, so `this.anything = …` in `Form_Open` is unaffected; a **plain object**
+is a bag and takes any name; a **record** is sealed once its fields exist.
 
 ---
 
