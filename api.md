@@ -2397,6 +2397,9 @@ Inherits `Control`. Own members:
 
 ### Notification
 
+| `CanActivate` | whether this platform delivers a click |
+| `MaxButtons` | how many `Buttons` the platform shows: 3 on Linux, 1 on macOS and 0 on Windows |
+| `OnActivate` | assign `(id, action) => …`: a notification was clicked |
 | `Send(title, [body], [options])` → string | shows a desktop notification and answers its id |
 | `Withdraw(id)` | takes a notification back, by the id `Send` answered or was given |
 
