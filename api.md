@@ -2695,6 +2695,19 @@ Inherits `Control`. Own members:
 | `Stop()` | stops it; answers the timer |
 | `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
 
+### Tray
+
+| `Available` | whether this platform can show a tray icon now |
+| `CanMenu` | whether the platform can show the menu; false is a documented limit |
+| `Hide()` | remove the icon but keep the object, so `Show` is cheap |
+| `Icon` | a theme name, or a file path for the platforms that need one; set before or after `Show` |
+| `Menu` | an array of `{ Text, Action, Enabled, Checked, Separator, Items }`; assigning it validates the whole tree and rebuilds the native menu |
+| `OnClick` | assign `() => …`: the primary click |
+| `OnMenu` | assign `(action) => …`: a menu item was chosen |
+| `Show()` | add the icon and its menu; answers the tray |
+| `Tooltip` | the text the platform shows on hover |
+| `Visible` | whether the icon is shown now |
+
 ### UdpSocket
 
 | `Bind([port])` | hold a local port and start receiving; the optional port is shorthand for the property |
@@ -3014,6 +3027,21 @@ Inherits `Control`. Own members:
 | `Timeout` | how long `Connect` may take, in milliseconds |
 | `Tls` | `true` trusts the system's store |
 | `Write(data)` | queue text (UTF-8) or `Bytes`; answers the socket |
+
+## Tray
+
+| Member | |
+|---|---|
+| `Available` | whether this platform can show a tray icon now |
+| `CanMenu` | whether the platform can show the menu; false is a documented limit |
+| `Hide()` | remove the icon but keep the object, so `Show` is cheap |
+| `Icon` | a theme name, or a file path for the platforms that need one; set before or after `Show` |
+| `Menu` | an array of `{ Text, Action, Enabled, Checked, Separator, Items }`; assigning it validates the whole tree and rebuilds the native menu |
+| `OnClick` | assign `() => …`: the primary click |
+| `OnMenu` | assign `(action) => …`: a menu item was chosen |
+| `Show()` | add the icon and its menu; answers the tray |
+| `Tooltip` | the text the platform shows on hover |
+| `Visible` | whether the icon is shown now |
 
 ## UdpSocket
 
