@@ -2165,6 +2165,7 @@ Inherits `Control`. Own members:
 ### Dialog
 
 | `Color(title, current, cb)` | the desktop's colour chooser, opening on `current` |
+| `Font(title, [current], cb)` | the desktop's font chooser, opening on `current` (a Pango description) |
 | `OpenFile(title, [options], cb)` | the file chooser, for something that exists |
 | `OpenFiles(title, [options], cb)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels |
 | `SaveFile(title, [options], cb)` | the same, for somewhere to write |
@@ -2270,7 +2271,7 @@ Inherits `Control`. Own members:
 | `EventNames()` | every event the class declares in `static Events` |
 | `Events(type)` | the events a part class declares |
 | `Form` | the form this part belongs to, or `null` when it is a bare object |
-| `New(type)` | a new part of `type` -- `Timer`, `Connection`, `Model`, `HttpClient`, `Socket`, `ServerSocket`, `UdpSocket`, `WebSocket` or `SmtpClient`; a name that is not a part is refused by name |
+| `New(type)` | a new part of `type` -- `Timer`, `Connection`, `Model`, `HttpClient`, `Socket`, `ServerSocket`, `SerialPort`, `UdpSocket`, `WebSocket` or `SmtpClient`; a name that is not a part is refused by name |
 | `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
 | `Properties(type)` | the settable properties of a part class, `Name` first -- the list a palette, a property grid or a `.form` dialog asks for with only a type |
 | `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
@@ -2528,6 +2529,26 @@ Inherits `Control`. Own members:
 | `Scale` | that monitor's scale factor, `1` unless the panel is HiDPI |
 | `Touch` | whether the display has a touch screen at all (the seat reports one), which is not whether the person is using it: a laptop with one is `true` under a mouse |
 | `Width` | the width of the monitor the application's **active window** is on — the first one the display lists before any window is shown, and `0` with no display at all |
+
+### SerialPort
+
+| `Clear()` | discard what has arrived but not been delivered, and anything queued to write |
+| `Close()` | close it; the next `Open` starts again |
+| `DataBits` | `5` to `8`, default `8` |
+| `EndOfLine` | the line separator `Line` uses, `"\n"` by default |
+| `FlowControl` | `"None"` (the default), `"Hardware"` or `"Software"` |
+| `IsOpen` | whether the port is open now |
+| `Line` | `true`: buffer and raise `OnLine` for each complete `EndOfLine` |
+| `OnData` | assign `(bytes) => …`: bytes arrived, **not** a message |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }` |
+| `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
+| `Open()` | open and configure the port |
+| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the platform's `CMSPAR` |
+| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux (and `COM3` on the Windows half when it arrives) |
+| `Speed` | the baud rate, 1 to 4000000 |
+| `StopBits` | `1` (the default) or `2` |
+| `Write(data)` | queue text (UTF-8) or `Bytes`; answers the port |
+| `WriteLine(data)` | `Write` followed by `EndOfLine` |
 
 ### ServerSocket
 
@@ -2926,6 +2947,28 @@ Inherits `Control`. Own members:
 | `Subject` → string | the file's own subject line |
 | `Text(page)` → string | the text on that page, in reading order, as the library reads it -- what a search or an index is built from |
 | `Title` → string | what the file says it is called |
+
+## SerialPort
+
+| Member | |
+|---|---|
+| `Clear()` | discard what has arrived but not been delivered, and anything queued to write |
+| `Close()` | close it; the next `Open` starts again |
+| `DataBits` | `5` to `8`, default `8` |
+| `EndOfLine` | the line separator `Line` uses, `"\n"` by default |
+| `FlowControl` | `"None"` (the default), `"Hardware"` or `"Software"` |
+| `IsOpen` | whether the port is open now |
+| `Line` | `true`: buffer and raise `OnLine` for each complete `EndOfLine` |
+| `OnData` | assign `(bytes) => …`: bytes arrived, **not** a message |
+| `OnError` | assign `(err) => …` with `{ Message, Kind }` |
+| `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
+| `Open()` | open and configure the port |
+| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the platform's `CMSPAR` |
+| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux (and `COM3` on the Windows half when it arrives) |
+| `Speed` | the baud rate, 1 to 4000000 |
+| `StopBits` | `1` (the default) or `2` |
+| `Write(data)` | queue text (UTF-8) or `Bytes`; answers the port |
+| `WriteLine(data)` | `Write` followed by `EndOfLine` |
 
 ## ServerSocket
 
