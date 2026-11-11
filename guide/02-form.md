@@ -77,10 +77,13 @@ The form reaches each as `this.Clock`, `this.Db`, `this.Checks` and
 `this.Api`, and a Timer's event is the same `<Name>_<Event>` a control uses.
 `Enabled: true` starts a Timer when the form loads, a form that closes stops
 its timers, closes its connection and drops its client. **One `Connection` is
-one file; a `Model` is one record over one table**, so a form with two tables
-has two models and still one connection. `Record` names the `.record` and
-`TableName` the table; `Model.Table` creates the table from the shape on first
-use. A part is a `FormPart` and declares `static Properties` and
+one database; a `Model` is one record over one table**, so a form with two
+tables has two models and still one connection. `Record` names the `.record`
+and `TableName` the table; `Model.Table` creates the table from the shape on
+first use. A `Connection` is a sqlite file (`Path`) unless it says
+`"Driver": "Odbc"`, and then it is a server (`ConnectionString`, `User`) -- whose
+**password is set in `Form_Open`** (`this.Db.Password = Environment.Get("…")`),
+never in the `.form`. A part is a `FormPart` and declares `static Properties` and
 `static Events`; `Timer`, `Connection`, `Model`, `HttpClient`, `Socket`,
 `ServerSocket`, `UdpSocket`, `WebSocket` and `SmtpClient` are the built-ins.
 The designer puts them in a component tray, not on the canvas.

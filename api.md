@@ -1619,12 +1619,12 @@ Inherits `Control`. Own members:
 | `Clear()` | resets it |
 | `Feed(text)` | writes to the display **without a child**: a banner, a note about what is about to run, the reason something was refused |
 | `FontScale` | a multiplier on the terminal's own font |
-| `Kill()` | SIGKILL, for the one that did not answer |
+| `Kill()` | makes it end, for the one that did not answer |
 | `LinkPattern` | a regex; clicking text that matches raises `Link(text)` |
 | `Run(argv, [workdir])` | starts a child on a real pty, so colours, prompts and input all work |
 | `Running` | whether a child is alive |
 | `ScrollbackLines` | how much history it keeps |
-| `Stop()` | SIGTERM to the child's **process group**, which is what reaches a shell's own children |
+| `Stop()` | asks the child to end |
 | `Text` | everything on screen and in the scrollback — what a *copy all* or a bug report wants |
 | **event** `Exit(code)` | the child ended, with the status a shell would report |
 | **event** `Link(text)` | that text was clicked |
@@ -2095,7 +2095,7 @@ Inherits `Control`. Own members:
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
 | `Cursor(sql, params, options)` | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
-| `Dialect` → string | `{ Placeholder, Quote, NewKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
+| `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
 | `Open` → boolean | whether it still is |
@@ -2124,6 +2124,7 @@ Inherits `Control`. Own members:
 
 ### Database
 
+| `Odbc(connection, [options])` → OdbcConnection | connects through an ODBC driver |
 | `Sqlite(path)` → Connection | opens a sqlite file -- created when it is not there -- or `":memory:"`, and answers the connection |
 
 ### Day
@@ -2333,10 +2334,10 @@ Inherits `Control`. Own members:
 
 ### Keyring
 
-| `Available` | whether this build has libsecret |
 | `Delete(service, key, cb)` | forgets it, and calls `cb(ok)` |
-| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the vault cannot be asked |
-| `Store(service, key, value, cb)` | puts `value` in the system's keyring under `service` and `key`, and calls `cb(ok)` when the vault answers -- `false` when it could not store it, which is what a machine with no secret service says |
+| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
+| `Provider` | which store this build uses |
+| `Store(service, key, value, cb)` | puts `value` in the provider's vault under `service` and `key`, and calls `cb(ok)` when it answers -- `false` when it could not store it |
 
 ### Locale
 
@@ -2398,7 +2399,7 @@ Inherits `Control`. Own members:
 ### Notification
 
 | `CanActivate` | whether this platform delivers a click |
-| `MaxButtons` | how many `Buttons` the platform shows: 3 on Linux, 1 on macOS and 0 on Windows |
+| `MaxButtons` | how many `Buttons` the platform shows: 3 on Linux and Windows, 1 on macOS |
 | `OnActivate` | assign `(id, action) => …`: a notification was clicked |
 | `Send(title, [body], [options])` → string | shows a desktop notification and answers its id |
 | `Withdraw(id)` | takes a notification back, by the id `Send` answered or was given |
@@ -2546,8 +2547,8 @@ Inherits `Control`. Own members:
 | `OnError` | assign `(err) => …` with `{ Message, Kind }` |
 | `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
 | `Open()` | open and configure the port |
-| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the platform's `CMSPAR` |
-| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux (and `COM3` on the Windows half when it arrives) |
+| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the driver's support |
+| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux, `COM3` (or `\\.\COM3`) on Windows |
 | `Speed` | the baud rate, 1 to 4000000 |
 | `StopBits` | `1` (the default) or `2` |
 | `Write(data)` | queue text (UTF-8) or `Bytes`; answers the port |
@@ -2700,7 +2701,7 @@ Inherits `Control`. Own members:
 | `Available` | whether this platform can show a tray icon now |
 | `CanMenu` | whether the platform can show the menu; false is a documented limit |
 | `Hide()` | remove the icon but keep the object, so `Show` is cheap |
-| `Icon` | a theme name, or a file path for the platforms that need one; set before or after `Show` |
+| `Icon` | a theme name, or a `.ico`/image path |
 | `Menu` | an array of `{ Text, Action, Enabled, Checked, Separator, Items }`; assigning it validates the whole tree and rebuilds the native menu |
 | `OnClick` | assign `() => …`: the primary click |
 | `OnMenu` | assign `(action) => …`: a menu item was chosen |
@@ -2815,7 +2816,7 @@ Inherits `Control`. Own members:
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
 | `Cursor(sql, params, options)` | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
-| `Dialect` → string | `{ Placeholder, Quote, NewKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
+| `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
 | `Open` → boolean | whether it still is |
@@ -2929,6 +2930,24 @@ Inherits `Control`. Own members:
 | `PropertyNames()` → string[] | what a menu item has, asked of it the way a control is asked: it is not a widget, so nothing else can make one to ask |
 | `Value` | the tick of a `check` item, or the chosen index of a `radio` one |
 
+## OdbcConnection
+
+| Member | |
+|---|---|
+| `Close()` | let it go; twice is not an error |
+| `Columns(table)` → { Name, Type, Required, Key }[] | what is really in the table, from the driver's catalogue |
+| `Dbms` → string | the engine, as the driver names it |
+| `DbmsVersion` → string | the engine's version, as the driver writes it |
+| `Dialect` → object | what differs per engine, from `Dbms` |
+| `Driver` → string | the driver's own file name |
+| `Each(sql, [params], fn)` → number | the rows **one at a time** |
+| `Execute(sql, [params])` → { Changes } | **one** statement, answering `{ Changes }` -- the rows it touched, `-1` when the driver cannot say |
+| `Open` → boolean | whether it still is |
+| `Query(sql, [params])` → any[] | the rows of the first result that has any, as **plain objects** |
+| `Script(sql)` | several statements and **no parameters**, as the driver runs a batch: psqlODBC takes one, sqliteodbc refuses a second statement |
+| `Tables` → string[] | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out |
+| `Transaction(fn)` | everything in `fn` or nothing, and what `fn` returns |
+
 ## Pad
 
 | Member | |
@@ -2979,8 +2998,8 @@ Inherits `Control`. Own members:
 | `OnError` | assign `(err) => …` with `{ Message, Kind }` |
 | `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
 | `Open()` | open and configure the port |
-| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the platform's `CMSPAR` |
-| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux (and `COM3` on the Windows half when it arrives) |
+| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the driver's support |
+| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux, `COM3` (or `\\.\COM3`) on Windows |
 | `Speed` | the baud rate, 1 to 4000000 |
 | `StopBits` | `1` (the default) or `2` |
 | `Write(data)` | queue text (UTF-8) or `Bytes`; answers the port |
@@ -3035,7 +3054,7 @@ Inherits `Control`. Own members:
 | `Available` | whether this platform can show a tray icon now |
 | `CanMenu` | whether the platform can show the menu; false is a documented limit |
 | `Hide()` | remove the icon but keep the object, so `Show` is cheap |
-| `Icon` | a theme name, or a file path for the platforms that need one; set before or after `Show` |
+| `Icon` | a theme name, or a `.ico`/image path |
 | `Menu` | an array of `{ Text, Action, Enabled, Checked, Separator, Items }`; assigning it validates the whole tree and rebuilds the native menu |
 | `OnClick` | assign `() => …`: the primary click |
 | `OnMenu` | assign `(action) => …`: a menu item was chosen |

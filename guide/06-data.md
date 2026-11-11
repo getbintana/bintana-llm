@@ -50,7 +50,7 @@ p.Round(2)                    // when a rate has to land
 p.Number()                    // when a double is what is wanted
 ```
 
-**A `Table` is a record's rows in sqlite**, and it is a row *as a file is*: a
+**A `Table` is a record's rows in a database**, and it is a row *as a file is*: a
 shape with `Naming = "snake"` maps onto columns directly. `Table` declares its
 standard types and invents no format; what sqlite cannot do it says as a
 limitation, and the program filters and orders.
@@ -71,12 +71,44 @@ db.Close();
 ```
 
 `Connection` is the base class; `Database.Sqlite(path)` is the driver in C.
+
 A `Query` runs SQL when a shape is the wrong tool, and `Transaction(fn)` makes a
-group of statements atomic. **A `Decimal` column is `TEXT`**, so `SUM` over it
+group of statements atomic. **In sqlite a `Decimal` column is `TEXT`**, so `SUM` over it
 comes back a `REAL` and loses the scale: a total is computed in the program, or
 with the opt-in `database` extension. `ORDER BY` in sqlite compares bytes --
 which puts `Ñ` last -- so text a person sorts is sorted by the program with
 `Locale.Compare`.
+
+**A server is `Database.Odbc`**, through the ODBC driver the machine has for it
+-- SQL Server, MySQL, PostgreSQL, Firebird -- and it is a `Connection` too:
+`Table`, `Cursor`, `Query`, `Transaction` and a form's `Model` work on it
+unchanged.
+
+```js
+const db = Database.Odbc("DSN=Ventas", {
+    User: "facturacion",
+    Password: Environment.Get("VENTAS_DB_PASSWORD"),   // never in the source
+});
+db.Dbms;                                               // "PostgreSQL", "Microsoft SQL Server" …
+const invoices = db.Table("invoices", Invoice);
+```
+
+The connection string is the driver's own, passed as written; the options are
+`User`, `Password`, `Timeout` and `StatementTimeout` and nothing else. **A
+failure carries `Code`, the SQLSTATE, and its message is in the desktop's
+language**: a program branches on `e.Code`, never on the text. What differs per
+engine is read off `db.Dialect` -- a new key comes back by `RETURNING`, `OUTPUT
+INSERTED` or a query after the insert, and `Model` creates a table only where
+the column types are known (PostgreSQL, SQLite); on SQL Server and MySQL create
+it yourself and the `Model` uses it. A `NUMERIC` column there is exact both ways:
+a `Decimal` goes in as its text and comes back the same. The driver is the machine's, installed with
+`odbcinst` or the Windows ODBC administrator; a Flatpak sees none of the host's.
+
+A form's `Source` of `ventas.clientes` reads a table through `ventas.conn`, a
+file beside `project.btp`: `{ "kind": "sqlite", "path": "data/ventas.db" }`, or
+`{ "kind": "odbc", "connection": "DSN=Ventas", "user": "facturacion",
+"password_env": "VENTAS_DB_PASSWORD" }` -- the variable's name, never the
+password.
 
 JSON files without a shape are `File.LoadJson(path)` and
 `File.SaveJson(path, value)`; the error from `LoadJson` names the file, which

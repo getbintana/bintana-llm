@@ -99,5 +99,16 @@ control may not be called `Actions`, `Menus`, `Controls`, `DefaultButton` or
 contents make it grow; `Resizable: false` takes the grip away and not the
 growth. A translated label that comes out longer is the ordinary case.
 
+**A database's error message is in the desktop's language.** A driver behind
+`Database.Odbc` answers in Spanish on a Spanish desktop, so a program that tests
+`e.message.includes("password")` works on the developer's machine and nowhere
+else. Branch on `e.Code`, the SQLSTATE (`08001` cannot connect, `42P01` no such
+table, `23505` a duplicate key), and show the message to the person.
+
+**A password is never a property.** Not in a `.form`, not in a `.conn`, not in
+the source: a `Connection` takes it in `Form_Open` and a `.conn` names the
+environment variable that holds it (`password_env`). A connection string with a
+`PWD=` in it is a password in version control.
+
 The full trap list, including the ones about changing the runtime itself, is
 [`AGENTS.md`](https://github.com/getbintana/bintana/blob/main/AGENTS.md).
