@@ -1,0 +1,7 @@
+# Line endings are part of what this repository is.
+#
+# `check.sh` compares `api.md` and `llms-full.txt` with what the tools write,
+# and a Windows checkout with `core.autocrlf=true` rewrites every text file.
+# The comparison then fails for the line endings and not for the content.
+# `eol=lf` makes the working tree the same bytes on every platform.
+* text=auto eol=lf
