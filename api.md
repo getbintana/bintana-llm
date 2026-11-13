@@ -1828,6 +1828,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
+| `Attach(sink)` | shows the frames of a pipeline the program built, instead of its own `Uri` |
 | `Available` | whether **this machine** could play a clip |
 | `Buffering` | how full the buffer is, `0`…`100` |
 | `Duration` | seconds long, `-1` while unknown — which is always, on a live stream |
@@ -2023,6 +2024,7 @@ Inherits `Control`. Own members:
 | `Replacements()` | every name this language takes away, and what to write instead |
 | `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 | `Theme` | `"dark"` or `"light"` to draw the whole application in that variant of the theme whatever the desktop prefers, `""` (the default) to follow it |
+| `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
 | `Version` | what the **project** calls its release |
 
 ### AudioPlayer
@@ -2152,6 +2154,7 @@ Inherits `Control`. Own members:
 | `ConfigDirectory` | `$XDG_CONFIG_HOME`, or `~/.config` |
 | `DataDirectory` | `$XDG_DATA_HOME`, or `~/.local/share` when the desktop has not moved it |
 | `Entries` | the module below |
+| `Shortcut` | the Windows `.lnk` object below |
 
 ### Desktop.Entries
 
@@ -2162,6 +2165,15 @@ Inherits `Control`. Own members:
 | `Read(id)` | one entry as data, exactly what `Install` takes, or `null` when there is no such file |
 | `Uninstall(id)` → boolean | removes it, answering whether there was one |
 | `Write(path, entry)` | the same entry and the same checks at a path the caller names, **making the directory** when it is not there |
+
+### Desktop.Shortcut
+
+| `Available` | whether this platform installs a user application as a Start Menu shortcut |
+| `Directory` | the Start Menu folder the shortcuts live in, or `""` where this is not Windows |
+| `Installed()` → string[] | the ids installed by this object, sorted |
+| `Read(id)` | `{ Id, Name, Project, Target, Arguments, Icon, Description, Comment, AppId }` for one installed shortcut, or `null` |
+| `Remove(id)` → boolean | removes the shortcut and its record, answering whether either was there |
+| `Write(id, entry)` → string | writes `Directory/<id>.lnk` with `System.AppUserModel.ID` and answers its path |
 
 ### Dialog
 
@@ -2245,6 +2257,7 @@ Inherits `Control`. Own members:
 | `Extension(path)` → string | `js` — no dot, `""` when there is none |
 | `Hash(path, [algorithm], [cancellable])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
 | `Info(path, [cancellable])` → { Size, Modified, Type, Icon, IsDir } | `{ Size, Modified, Type, Icon, IsDir }`, or `null` |
+| `IsAbsolute(path)` → boolean | whether the path stands on its own, by the **platform's** rule and not by a leading slash |
 | `IsDir(path)` → boolean | whether it is a directory — the question to ask before [`Directory`](docs/reference/globals/Directory.md)'s three verbs, which throw on anything else |
 | `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
 | `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
@@ -2254,7 +2267,7 @@ Inherits `Control`. Own members:
 | `LoadXml(path)` | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
 | `Name(path)` → string | `/a/b/c.js` → `c.js` |
 | `Open(path)` | hands the file to whatever the desktop opens that kind with |
-| `Relative(path, root)` → string | `path` with `root` taken off; the path unchanged when there is no relative spelling, and `""` for the root itself |
+| `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file |
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` |
@@ -2372,6 +2385,7 @@ Inherits `Control`. Own members:
 ### Media
 
 | `Available` | whether this build has GStreamer, and so whether `Element` can build anything |
+| `Devices([class])` → Device[] | the cameras, microphones and speakers the desktop knows of now, each once: no argument answers those three kinds, and a class keeps to one -- `"Video/Source"`, `"Audio/Source"`, `"Audio/Sink"`, or another of GStreamer's |
 | `Element(type, [props])` → Element | builds an element by its factory name (`rtspsrc`, `tee`, `wavenc`) and applies `props` through `Set`, property by property -- except one `gst-inspect-1.0` says can be set only at construction, which goes into the construction itself, the one place it is taken |
 
 ### Message
@@ -2412,7 +2426,7 @@ Inherits `Control`. Own members:
 | `Clip()` | clip to the current path |
 | `ClipRectangle(x, y, width, height)` | the common case of it |
 | `ClosePath()` | back to where the path started |
-| `Color` | any CSS colour, the same spelling `Background` takes (`"rgba(53,132,228,0.2)"`) |
+| `Color` | a colour name (`"red"`), `#rgb` or `#rrggbb` with an optional alpha, `rgb()`/`rgba()` or `hsl()`/`hsla()` (`"rgba(53,132,228,0.2)"`) -- read the same way in every host and on every GTK |
 | `CurveTo(x1, y1, x2, y2, x, y)` | a cubic Bézier: two control points and the end |
 | `Dark` | whether the ground is dark, derived from the ink's luminance |
 | `Fill()` | fill the path, and clear it |
@@ -2474,10 +2488,18 @@ Inherits `Control`. Own members:
 
 | `Default` | the one it would use |
 | `Names` | the printers this session can reach |
-| `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in **points** |
+| `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in whole **points** -- the standard sizes, the same table in every host, so a document with no display lays itself out on the sheet a print context hands the handler here |
 | `Preview(area, [setup], [cb])` → Form | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` |
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
+
+### Privilege
+
+| `CanElevate` | whether the OS can ask |
+| `Elevated` | whether this process already has root/administrator rights: true in a helper, false in the application that asked for one |
+| `Invoker` | `{ Id, Name, Home }` of the user who asked for the helper |
+| `Run(helper, [args], [options], [onLine], [onExit])` → Exec | runs a helper project declared in `project.btp`'s `"privileged"` list, with the platform's consent dialog |
+| `Wait(helper, [args], [options])` → { ExitCode, Output } | the same, run to the end |
 
 ### Probe
 
@@ -2826,6 +2848,16 @@ Inherits `Control`. Own members:
 | `Table(name, of)` | a [`Table`](docs/reference/globals/Database.md): the rows of `name` as records of `Shape` |
 | `Tables` → string[] | the tables and views, ordered |
 | `Transaction(fn)` | everything in `fn` or nothing |
+
+## Device
+
+| Member | |
+|---|---|
+| `Class` → string | GStreamer's class |
+| `Element()` → Element | a new source (or sink) element already pointed at this device -- `pipewiresrc`, `v4l2src`, `mfvideosrc`, `wasapi2src`, whichever the platform's provider makes -- to `Add` to a pipeline like any other |
+| `Modes` → array | what it can produce, one object per format GStreamer reports |
+| `Name` → string | what the desktop calls it |
+| `Properties` → object | what its provider says about it (`device.path`, `device.api`, `is-default` ...), numbers, strings and booleans |
 
 ## Element
 
@@ -3335,6 +3367,8 @@ Inherits `Form`. Own members:
 | Member | |
 |---|---|
 | `Ask(message, onConfirm, options)` | builds the dialog, shows it, focuses the cancel button, and answers the shown window |
+
+## drawing
 
 ## markdown
 

@@ -32,10 +32,19 @@ myapp/
 | `startup` | the class to open: the program draws |
 | `main` | **instead of `startup`**: a function to call, and the program never initialises GTK -- no window, and it ends when nothing is owed an answer. For a build step or a tool |
 | `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. Needs an `id`; refused at load without one |
+| `privileged` | project directories under this one that `Privilege.Run`/`Privilege.Wait` may run elevated. Each must be a `main` project; a window is refused |
 | `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
+
+**On Windows the same `id` is the process's AppUserModelID**, set with
+`SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
+with its Start Menu shortcut and makes its toasts belong to it, so an
+application installed for the user does not show up as the runtime's own icon.
+`singleInstance` works there too: a local mutex and a named pipe hand the second
+run's arguments and directory to the first, instead of the session bus a Linux
+desktop has.
 
 ```sh
 bintana myapp              # run it

@@ -10,6 +10,10 @@ This repository is for the application author. The runtime is
 a page per control, per global, per library component -- is
 [`bintana-docs`](https://github.com/getbintana/bintana-docs).
 
+The guide is written for Linux and Windows. Where the two differ -- the menu
+entry, the system log, the installer -- it says which half is which instead of
+assuming a desktop.
+
 ## What is here
 
 | | |

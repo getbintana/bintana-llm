@@ -30,6 +30,15 @@ setting comes back from the file as a null nobody stored. `File.SaveJson`
 refuses all of them, naming the path (`'window.ratio' is NaN`); a program that
 wants the nulls writes `File.Save(p, JSON.stringify(v, null, 2))`.
 
+**Windows editors write a BOM, and they save by rename.** `File.Load` drops a
+UTF-8 BOM and decodes UTF-16LE/BE and UTF-32LE/BE with one, so a `project.btp`,
+`.form` or `.js` saved by Notepad or by PowerShell 5.1 reads as the text it looks
+like; `File.LoadBytes` still answers the bytes exactly. A save is a deletion and
+a creation under the monitor, so `File.Watch` holds the deletion for a moment
+and reports **one** `"Changed"` — and a path that is really gone gets its one
+`"Deleted"` a moment later. A watcher that reloads on every callback would
+otherwise close the file it was just told to read.
+
 **Nothing blocks.** There is no `Promise`, no `await`, no modal call that
 returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.

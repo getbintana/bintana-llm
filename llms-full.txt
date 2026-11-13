@@ -20,6 +20,10 @@ This repository is for the application author. The runtime is
 a page per control, per global, per library component -- is
 [`bintana-docs`](https://github.com/getbintana/bintana-docs).
 
+The guide is written for Linux and Windows. Where the two differ -- the menu
+entry, the system log, the installer -- it says which half is which instead of
+assuming a desktop.
+
 ## What is here
 
 | | |
@@ -96,10 +100,19 @@ myapp/
 | `startup` | the class to open: the program draws |
 | `main` | **instead of `startup`**: a function to call, and the program never initialises GTK -- no window, and it ends when nothing is owed an answer. For a build step or a tool |
 | `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. Needs an `id`; refused at load without one |
+| `privileged` | project directories under this one that `Privilege.Run`/`Privilege.Wait` may run elevated. Each must be a `main` project; a window is refused |
 | `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
+
+**On Windows the same `id` is the process's AppUserModelID**, set with
+`SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
+with its Start Menu shortcut and makes its toasts belong to it, so an
+application installed for the user does not show up as the runtime's own icon.
+`singleInstance` works there too: a local mutex and a named pipe hand the second
+run's arguments and directory to the first, instead of the session bus a Linux
+desktop has.
 
 ```sh
 bintana myapp              # run it
@@ -620,6 +633,16 @@ level* with. And `BTA_VERSION` is the runtime's own release as text, which is
 **not** `Application.Version`: that one is what the project calls itself. Both
 exist inside a `Task` as well.
 
+**`Logger` has a destination.** `Logger.Target` is `"Terminal"` by default,
+a **file path** for a log of the application's own, or the platform's log:
+`"Journal"` on Linux and `"EventLog"` on Windows, where it appears in
+`eventvwr.exe` under *Windows Logs → Application* with `Debug`/`Info` as
+Information, `Warning` as Warning and `Error` as Error. Writing to the Event Log
+needs no administrator; `bintana --register-event-source`, once from an elevated
+prompt, gives the viewer a message table so it describes the event instead of
+showing only its data. A handler assigned on `Logger` takes over from all of
+them, and `null` gives the target back.
+
 ## Reading a bag of properties
 
 `for...in` recites, `Dictionary` counts:
@@ -1055,6 +1078,80 @@ Two things a packaged application changes, and both are the desktop's:
   `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
   application's own directory is written at runtime.
 
+## Windows: a Start Menu entry, and a setup
+
+The same three things have a Windows shape, and the runtime and `package` have
+the Windows halves:
+
+- **The menu entry is a `.lnk` in the user's Start Menu.** `Desktop.Shortcut`
+  writes it — `Available` is false on Linux, where `Desktop.Entries` is the
+  road: `Write(id, { Name, Project, Target, Arguments, Icon, AppId })` puts
+  `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Bintana\<id>.lnk` and records
+  the target, arguments, icon and `System.AppUserModel.ID`. The id is the one
+  from `project.btp`; it is what ties the shortcut, the process and its toasts
+  together. `Installed()`, `Read(id)` and `Remove(id)` are the other half.
+- **The installer is per-user.** `Nsis.Script(project, out)` writes the script
+  from the metainfo, `Nsis.Stage` copies the payload, `Nsis.Build(script, exe)`
+  compiles it with `makensis`, and `Nsis.Ico(png)` turns the project's PNG into
+  the `.ico` Windows wants. The result needs no administrator and installs into
+  the user's own directory.
+- **`Application.Id` is the AppUserModelID** on Windows — see
+  [01-project.md](01-project.md) — so the taskbar groups the running window with
+  the shortcut rather than showing the runtime's own icon.
+
+The long form is `docs/llm/package.md` in
+[bintana-docs](https://github.com/getbintana/bintana-docs), beside the
+freedesktop half above.
+
+## A task that needs administrator rights
+
+Some installations write outside the user's own directory: `/usr/share`, a
+system package, `HKLM`. The application's window never elevates. What elevates
+is a **helper project** — a `main` project with no window — that the OS starts
+with its own consent dialog.
+
+Declare it in `project.btp`:
+
+```json
+{ "privileged": ["tools/install"] }
+```
+
+```js
+// the window
+Privilege.Run("tools/install", ["--all-users"], {},
+    (line) => this.Log(line),
+    (code) => { if (code === 0) Message.Info("Installed."); });
+```
+
+```js
+// tools/install/Main.js
+export function Main() {
+    if (!Privilege.Elevated)
+        throw new Error("this helper must be elevated");
+
+    const who = Privilege.Invoker;   // the person at the desktop, not root
+    // ... write /usr/share/... or HKLM ...
+    print(JSON.stringify({ Ok: true, User: who.Name }));
+}
+```
+
+`Privilege.Run` answers the same job handle `Exec` does (`Stop`, `Kill`,
+`onLine`, `onExit`); `Privilege.Wait` is the blocking spelling for a console
+project. On Linux the launcher is `pkexec` and polkit's agent asks; on Windows
+it is UAC, and the helper's output arrives when it exits because the unelevated
+launcher forwards it. `Privilege.CanElevate` is false in a Flatpak and in a
+`Task`; a worker cannot show the dialog. The helper is a `main` project: a
+`startup` one is refused before anything runs, since a window would be root.
+On Linux it runs in the console runtime `bintana`, so nothing running as root
+loads GTK, and `Privilege` is a global there too: a `main` may ask for a helper
+the same way a window does.
+
+**The password never reaches the runtime**, and `Privilege.Invoker` is the fact
+the helper needs: on Linux `HOME` is `/root`, so it is the person's own home
+that says where their files are. The helper is **its own project** under
+`tools/`: the application's `sources` does not load it, and it is checked on
+its own (`bintana check tools/install`).
+
 ---
 
 # guide/10-validation.md
@@ -1097,6 +1194,13 @@ BINTANA=/other/bintana tests/try.sh myapp  # a build other than ./build/bintana
 `tests/try.sh` wraps the binary in `xvfb-run`. **`HEADLESS=1 ./build/bintana myapp`
 does not do this** — the binary does not read that variable, so it opens a real
 window on somebody's desktop. Use the script.
+
+**Windows has no `xvfb`.** The runtime's `tests/win-desktop.c` creates a private
+Windows desktop and starts a program on it, and `tests/run.sh` builds and uses
+that helper for the suite; without it, run the project directly (with
+`--selftest` when it has one) and close the window yourself. `HEADLESS=` (empty)
+is the way back to the real screen on both platforms; it is a variable of the
+test runner, never of the binary.
 
 All three `tests/*.sh` scripts change to the repository root first, so a relative
 project path is resolved from there; an absolute one always works.
@@ -1460,6 +1564,15 @@ word** — and for `Infinity`, and for an `undefined` inside a list. A `0 / 0` i
 setting comes back from the file as a null nobody stored. `File.SaveJson`
 refuses all of them, naming the path (`'window.ratio' is NaN`); a program that
 wants the nulls writes `File.Save(p, JSON.stringify(v, null, 2))`.
+
+**Windows editors write a BOM, and they save by rename.** `File.Load` drops a
+UTF-8 BOM and decodes UTF-16LE/BE and UTF-32LE/BE with one, so a `project.btp`,
+`.form` or `.js` saved by Notepad or by PowerShell 5.1 reads as the text it looks
+like; `File.LoadBytes` still answers the bytes exactly. A save is a deletion and
+a creation under the monitor, so `File.Watch` holds the deletion for a moment
+and reports **one** `"Changed"` — and a path that is really gone gets its one
+`"Deleted"` a moment later. A watcher that reloads on every callback would
+otherwise close the file it was just told to read.
 
 **Nothing blocks.** There is no `Promise`, no `await`, no modal call that
 returns an answer. A question is a form and the answer is a callback; a
@@ -3378,6 +3491,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
+| `Attach(sink)` | shows the frames of a pipeline the program built, instead of its own `Uri` |
 | `Available` | whether **this machine** could play a clip |
 | `Buffering` | how full the buffer is, `0`…`100` |
 | `Duration` | seconds long, `-1` while unknown — which is always, on a live stream |
@@ -3573,6 +3687,7 @@ Inherits `Control`. Own members:
 | `Replacements()` | every name this language takes away, and what to write instead |
 | `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 | `Theme` | `"dark"` or `"light"` to draw the whole application in that variant of the theme whatever the desktop prefers, `""` (the default) to follow it |
+| `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
 | `Version` | what the **project** calls its release |
 
 ### AudioPlayer
@@ -3702,6 +3817,7 @@ Inherits `Control`. Own members:
 | `ConfigDirectory` | `$XDG_CONFIG_HOME`, or `~/.config` |
 | `DataDirectory` | `$XDG_DATA_HOME`, or `~/.local/share` when the desktop has not moved it |
 | `Entries` | the module below |
+| `Shortcut` | the Windows `.lnk` object below |
 
 ### Desktop.Entries
 
@@ -3712,6 +3828,15 @@ Inherits `Control`. Own members:
 | `Read(id)` | one entry as data, exactly what `Install` takes, or `null` when there is no such file |
 | `Uninstall(id)` → boolean | removes it, answering whether there was one |
 | `Write(path, entry)` | the same entry and the same checks at a path the caller names, **making the directory** when it is not there |
+
+### Desktop.Shortcut
+
+| `Available` | whether this platform installs a user application as a Start Menu shortcut |
+| `Directory` | the Start Menu folder the shortcuts live in, or `""` where this is not Windows |
+| `Installed()` → string[] | the ids installed by this object, sorted |
+| `Read(id)` | `{ Id, Name, Project, Target, Arguments, Icon, Description, Comment, AppId }` for one installed shortcut, or `null` |
+| `Remove(id)` → boolean | removes the shortcut and its record, answering whether either was there |
+| `Write(id, entry)` → string | writes `Directory/<id>.lnk` with `System.AppUserModel.ID` and answers its path |
 
 ### Dialog
 
@@ -3795,6 +3920,7 @@ Inherits `Control`. Own members:
 | `Extension(path)` → string | `js` — no dot, `""` when there is none |
 | `Hash(path, [algorithm], [cancellable])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
 | `Info(path, [cancellable])` → { Size, Modified, Type, Icon, IsDir } | `{ Size, Modified, Type, Icon, IsDir }`, or `null` |
+| `IsAbsolute(path)` → boolean | whether the path stands on its own, by the **platform's** rule and not by a leading slash |
 | `IsDir(path)` → boolean | whether it is a directory — the question to ask before [`Directory`](docs/reference/globals/Directory.md)'s three verbs, which throw on anything else |
 | `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
 | `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
@@ -3804,7 +3930,7 @@ Inherits `Control`. Own members:
 | `LoadXml(path)` | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
 | `Name(path)` → string | `/a/b/c.js` → `c.js` |
 | `Open(path)` | hands the file to whatever the desktop opens that kind with |
-| `Relative(path, root)` → string | `path` with `root` taken off; the path unchanged when there is no relative spelling, and `""` for the root itself |
+| `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file |
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` |
@@ -3922,6 +4048,7 @@ Inherits `Control`. Own members:
 ### Media
 
 | `Available` | whether this build has GStreamer, and so whether `Element` can build anything |
+| `Devices([class])` → Device[] | the cameras, microphones and speakers the desktop knows of now, each once: no argument answers those three kinds, and a class keeps to one -- `"Video/Source"`, `"Audio/Source"`, `"Audio/Sink"`, or another of GStreamer's |
 | `Element(type, [props])` → Element | builds an element by its factory name (`rtspsrc`, `tee`, `wavenc`) and applies `props` through `Set`, property by property -- except one `gst-inspect-1.0` says can be set only at construction, which goes into the construction itself, the one place it is taken |
 
 ### Message
@@ -3962,7 +4089,7 @@ Inherits `Control`. Own members:
 | `Clip()` | clip to the current path |
 | `ClipRectangle(x, y, width, height)` | the common case of it |
 | `ClosePath()` | back to where the path started |
-| `Color` | any CSS colour, the same spelling `Background` takes (`"rgba(53,132,228,0.2)"`) |
+| `Color` | a colour name (`"red"`), `#rgb` or `#rrggbb` with an optional alpha, `rgb()`/`rgba()` or `hsl()`/`hsla()` (`"rgba(53,132,228,0.2)"`) -- read the same way in every host and on every GTK |
 | `CurveTo(x1, y1, x2, y2, x, y)` | a cubic Bézier: two control points and the end |
 | `Dark` | whether the ground is dark, derived from the ink's luminance |
 | `Fill()` | fill the path, and clear it |
@@ -4024,10 +4151,18 @@ Inherits `Control`. Own members:
 
 | `Default` | the one it would use |
 | `Names` | the printers this session can reach |
-| `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in **points** |
+| `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in whole **points** -- the standard sizes, the same table in every host, so a document with no display lays itself out on the sheet a print context hands the handler here |
 | `Preview(area, [setup], [cb])` → Form | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` |
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
+
+### Privilege
+
+| `CanElevate` | whether the OS can ask |
+| `Elevated` | whether this process already has root/administrator rights: true in a helper, false in the application that asked for one |
+| `Invoker` | `{ Id, Name, Home }` of the user who asked for the helper |
+| `Run(helper, [args], [options], [onLine], [onExit])` → Exec | runs a helper project declared in `project.btp`'s `"privileged"` list, with the platform's consent dialog |
+| `Wait(helper, [args], [options])` → { ExitCode, Output } | the same, run to the end |
 
 ### Probe
 
@@ -4376,6 +4511,16 @@ Inherits `Control`. Own members:
 | `Table(name, of)` | a [`Table`](docs/reference/globals/Database.md): the rows of `name` as records of `Shape` |
 | `Tables` → string[] | the tables and views, ordered |
 | `Transaction(fn)` | everything in `fn` or nothing |
+
+## Device
+
+| Member | |
+|---|---|
+| `Class` → string | GStreamer's class |
+| `Element()` → Element | a new source (or sink) element already pointed at this device -- `pipewiresrc`, `v4l2src`, `mfvideosrc`, `wasapi2src`, whichever the platform's provider makes -- to `Add` to a pipeline like any other |
+| `Modes` → array | what it can produce, one object per format GStreamer reports |
+| `Name` → string | what the desktop calls it |
+| `Properties` → object | what its provider says about it (`device.path`, `device.api`, `is-default` ...), numbers, strings and booleans |
 
 ## Element
 
@@ -4885,6 +5030,8 @@ Inherits `Form`. Own members:
 | Member | |
 |---|---|
 | `Ask(message, onConfirm, options)` | builds the dialog, shows it, focuses the cancel button, and answers the shown window |
+
+## drawing
 
 ## markdown
 

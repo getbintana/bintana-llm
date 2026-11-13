@@ -48,3 +48,77 @@ Two things a packaged application changes, and both are the desktop's:
 - **The settings directory is per project**, `Application.ConfigDirectory`:
   `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
   application's own directory is written at runtime.
+
+## Windows: a Start Menu entry, and a setup
+
+The same three things have a Windows shape, and the runtime and `package` have
+the Windows halves:
+
+- **The menu entry is a `.lnk` in the user's Start Menu.** `Desktop.Shortcut`
+  writes it — `Available` is false on Linux, where `Desktop.Entries` is the
+  road: `Write(id, { Name, Project, Target, Arguments, Icon, AppId })` puts
+  `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Bintana\<id>.lnk` and records
+  the target, arguments, icon and `System.AppUserModel.ID`. The id is the one
+  from `project.btp`; it is what ties the shortcut, the process and its toasts
+  together. `Installed()`, `Read(id)` and `Remove(id)` are the other half.
+- **The installer is per-user.** `Nsis.Script(project, out)` writes the script
+  from the metainfo, `Nsis.Stage` copies the payload, `Nsis.Build(script, exe)`
+  compiles it with `makensis`, and `Nsis.Ico(png)` turns the project's PNG into
+  the `.ico` Windows wants. The result needs no administrator and installs into
+  the user's own directory.
+- **`Application.Id` is the AppUserModelID** on Windows — see
+  [01-project.md](01-project.md) — so the taskbar groups the running window with
+  the shortcut rather than showing the runtime's own icon.
+
+The long form is `docs/llm/package.md` in
+[bintana-docs](https://github.com/getbintana/bintana-docs), beside the
+freedesktop half above.
+
+## A task that needs administrator rights
+
+Some installations write outside the user's own directory: `/usr/share`, a
+system package, `HKLM`. The application's window never elevates. What elevates
+is a **helper project** — a `main` project with no window — that the OS starts
+with its own consent dialog.
+
+Declare it in `project.btp`:
+
+```json
+{ "privileged": ["tools/install"] }
+```
+
+```js
+// the window
+Privilege.Run("tools/install", ["--all-users"], {},
+    (line) => this.Log(line),
+    (code) => { if (code === 0) Message.Info("Installed."); });
+```
+
+```js
+// tools/install/Main.js
+export function Main() {
+    if (!Privilege.Elevated)
+        throw new Error("this helper must be elevated");
+
+    const who = Privilege.Invoker;   // the person at the desktop, not root
+    // ... write /usr/share/... or HKLM ...
+    print(JSON.stringify({ Ok: true, User: who.Name }));
+}
+```
+
+`Privilege.Run` answers the same job handle `Exec` does (`Stop`, `Kill`,
+`onLine`, `onExit`); `Privilege.Wait` is the blocking spelling for a console
+project. On Linux the launcher is `pkexec` and polkit's agent asks; on Windows
+it is UAC, and the helper's output arrives when it exits because the unelevated
+launcher forwards it. `Privilege.CanElevate` is false in a Flatpak and in a
+`Task`; a worker cannot show the dialog. The helper is a `main` project: a
+`startup` one is refused before anything runs, since a window would be root.
+On Linux it runs in the console runtime `bintana`, so nothing running as root
+loads GTK, and `Privilege` is a global there too: a `main` may ask for a helper
+the same way a window does.
+
+**The password never reaches the runtime**, and `Privilege.Invoker` is the fact
+the helper needs: on Linux `HOME` is `/root`, so it is the person's own home
+that says where their files are. The helper is **its own project** under
+`tools/`: the application's `sources` does not load it, and it is checked on
+its own (`bintana check tools/install`).
