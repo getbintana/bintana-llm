@@ -2489,6 +2489,14 @@ Inherits `Control`. Own members:
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
 
+### Privilege
+
+| `CanElevate` | whether the OS can ask |
+| `Elevated` | whether this process already has root/administrator rights: true in a helper, false in the application that asked for one |
+| `Invoker` | `{ Id, Name, Home }` of the user who asked for the helper |
+| `Run(helper, [args], [options], [onLine], [onExit])` → Exec | runs a helper project declared in `project.btp`'s `"privileged"` list, with the platform's consent dialog |
+| `Wait(helper, [args], [options])` → { ExitCode, Output } | the same, run to the end |
+
 ### Probe
 
 | `Image(path)` → { Width, Height } | the picture's pixels, from its header |

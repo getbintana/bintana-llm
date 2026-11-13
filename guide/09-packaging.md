@@ -73,3 +73,49 @@ the Windows halves:
 The long form is `docs/llm/package.md` in
 [bintana-docs](https://github.com/getbintana/bintana-docs), beside the
 freedesktop half above.
+
+## A task that needs administrator rights
+
+Some installations write outside the user's own directory: `/usr/share`, a
+system package, `HKLM`. The application's window never elevates. What elevates
+is a **helper project** — a `main` project with no window — that the OS starts
+with its own consent dialog.
+
+Declare it in `project.btp`:
+
+```json
+{ "privileged": ["tools/install"] }
+```
+
+```js
+// the window
+Privilege.Run("tools/install", ["--all-users"], {},
+    (line) => this.Log(line),
+    (code) => { if (code === 0) Message.Info("Installed."); });
+```
+
+```js
+// tools/install/Main.js
+export function Main() {
+    if (!Privilege.Elevated)
+        throw new Error("this helper must be elevated");
+
+    const who = Privilege.Invoker;   // the person at the desktop, not root
+    // ... write /usr/share/... or HKLM ...
+    print(JSON.stringify({ Ok: true, User: who.Name }));
+}
+```
+
+`Privilege.Run` answers the same job handle `Exec` does (`Stop`, `Kill`,
+`onLine`, `onExit`); `Privilege.Wait` is the blocking spelling for a console
+project. On Linux the launcher is `pkexec` and polkit's agent asks; on Windows
+it is UAC, and the helper's output arrives when it exits because the unelevated
+launcher forwards it. `Privilege.CanElevate` is false in a Flatpak and in a
+`Task`; a worker cannot show the dialog. The helper is a `main` project: a
+`startup` one is refused before anything runs, since a window would be root.
+
+**The password never reaches the runtime**, and `Privilege.Invoker` is the fact
+the helper needs: on Linux `HOME` is `/root`, so it is the person's own home
+that says where their files are. The helper is **its own project** under
+`tools/`: the application's `sources` does not load it, and it is checked on
+its own (`bintana check tools/install`).

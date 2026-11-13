@@ -100,6 +100,7 @@ myapp/
 | `startup` | the class to open: the program draws |
 | `main` | **instead of `startup`**: a function to call, and the program never initialises GTK -- no window, and it ends when nothing is owed an answer. For a build step or a tool |
 | `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. Needs an `id`; refused at load without one |
+| `privileged` | project directories under this one that `Privilege.Run`/`Privilege.Wait` may run elevated. Each must be a `main` project; a window is refused |
 | `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
@@ -1066,6 +1067,52 @@ the Windows halves:
 The long form is `docs/llm/package.md` in
 [bintana-docs](https://github.com/getbintana/bintana-docs), beside the
 freedesktop half above.
+
+## A task that needs administrator rights
+
+Some installations write outside the user's own directory: `/usr/share`, a
+system package, `HKLM`. The application's window never elevates. What elevates
+is a **helper project** — a `main` project with no window — that the OS starts
+with its own consent dialog.
+
+Declare it in `project.btp`:
+
+```json
+{ "privileged": ["tools/install"] }
+```
+
+```js
+// the window
+Privilege.Run("tools/install", ["--all-users"], {},
+    (line) => this.Log(line),
+    (code) => { if (code === 0) Message.Info("Installed."); });
+```
+
+```js
+// tools/install/Main.js
+export function Main() {
+    if (!Privilege.Elevated)
+        throw new Error("this helper must be elevated");
+
+    const who = Privilege.Invoker;   // the person at the desktop, not root
+    // ... write /usr/share/... or HKLM ...
+    print(JSON.stringify({ Ok: true, User: who.Name }));
+}
+```
+
+`Privilege.Run` answers the same job handle `Exec` does (`Stop`, `Kill`,
+`onLine`, `onExit`); `Privilege.Wait` is the blocking spelling for a console
+project. On Linux the launcher is `pkexec` and polkit's agent asks; on Windows
+it is UAC, and the helper's output arrives when it exits because the unelevated
+launcher forwards it. `Privilege.CanElevate` is false in a Flatpak and in a
+`Task`; a worker cannot show the dialog. The helper is a `main` project: a
+`startup` one is refused before anything runs, since a window would be root.
+
+**The password never reaches the runtime**, and `Privilege.Invoker` is the fact
+the helper needs: on Linux `HOME` is `/root`, so it is the person's own home
+that says where their files are. The helper is **its own project** under
+`tools/`: the application's `sources` does not load it, and it is checked on
+its own (`bintana check tools/install`).
 
 ---
 
@@ -4055,6 +4102,14 @@ Inherits `Control`. Own members:
 | `Preview(area, [setup], [cb])` → Form | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` |
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
+
+### Privilege
+
+| `CanElevate` | whether the OS can ask |
+| `Elevated` | whether this process already has root/administrator rights: true in a helper, false in the application that asked for one |
+| `Invoker` | `{ Id, Name, Home }` of the user who asked for the helper |
+| `Run(helper, [args], [options], [onLine], [onExit])` → Exec | runs a helper project declared in `project.btp`'s `"privileged"` list, with the platform's consent dialog |
+| `Wait(helper, [args], [options])` → { ExitCode, Output } | the same, run to the end |
 
 ### Probe
 
