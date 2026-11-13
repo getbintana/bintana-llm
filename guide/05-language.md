@@ -264,6 +264,16 @@ level* with. And `BTA_VERSION` is the runtime's own release as text, which is
 **not** `Application.Version`: that one is what the project calls itself. Both
 exist inside a `Task` as well.
 
+**`Logger` has a destination.** `Logger.Target` is `"Terminal"` by default,
+a **file path** for a log of the application's own, or the platform's log:
+`"Journal"` on Linux and `"EventLog"` on Windows, where it appears in
+`eventvwr.exe` under *Windows Logs → Application* with `Debug`/`Info` as
+Information, `Warning` as Warning and `Error` as Error. Writing to the Event Log
+needs no administrator; `bintana --register-event-source`, once from an elevated
+prompt, gives the viewer a message table so it describes the event instead of
+showing only its data. A handler assigned on `Logger` takes over from all of
+them, and `null` gives the target back.
+
 ## Reading a bag of properties
 
 `for...in` recites, `Dictionary` counts:

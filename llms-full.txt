@@ -20,6 +20,10 @@ This repository is for the application author. The runtime is
 a page per control, per global, per library component -- is
 [`bintana-docs`](https://github.com/getbintana/bintana-docs).
 
+The guide is written for Linux and Windows. Where the two differ -- the menu
+entry, the system log, the installer -- it says which half is which instead of
+assuming a desktop.
+
 ## What is here
 
 | | |
@@ -100,6 +104,14 @@ myapp/
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
+
+**On Windows the same `id` is the process's AppUserModelID**, set with
+`SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
+with its Start Menu shortcut and makes its toasts belong to it, so an
+application installed for the user does not show up as the runtime's own icon.
+`singleInstance` works there too: a local mutex and a named pipe hand the second
+run's arguments and directory to the first, instead of the session bus a Linux
+desktop has.
 
 ```sh
 bintana myapp              # run it
@@ -617,6 +629,16 @@ level* with. And `BTA_VERSION` is the runtime's own release as text, which is
 **not** `Application.Version`: that one is what the project calls itself. Both
 exist inside a `Task` as well.
 
+**`Logger` has a destination.** `Logger.Target` is `"Terminal"` by default,
+a **file path** for a log of the application's own, or the platform's log:
+`"Journal"` on Linux and `"EventLog"` on Windows, where it appears in
+`eventvwr.exe` under *Windows Logs → Application* with `Debug`/`Info` as
+Information, `Warning` as Warning and `Error` as Error. Writing to the Event Log
+needs no administrator; `bintana --register-event-source`, once from an elevated
+prompt, gives the viewer a message table so it describes the event instead of
+showing only its data. A handler assigned on `Logger` takes over from all of
+them, and `null` gives the target back.
+
 ## Reading a bag of properties
 
 `for...in` recites, `Dictionary` counts:
@@ -1020,6 +1042,31 @@ Two things a packaged application changes, and both are the desktop's:
   `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
   application's own directory is written at runtime.
 
+## Windows: a Start Menu entry, and a setup
+
+The same three things have a Windows shape, and the runtime and `package` have
+the Windows halves:
+
+- **The menu entry is a `.lnk` in the user's Start Menu.** `Desktop.Shortcut`
+  writes it — `Available` is false on Linux, where `Desktop.Entries` is the
+  road: `Write(id, { Name, Project, Target, Arguments, Icon, AppId })` puts
+  `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Bintana\<id>.lnk` and records
+  the target, arguments, icon and `System.AppUserModel.ID`. The id is the one
+  from `project.btp`; it is what ties the shortcut, the process and its toasts
+  together. `Installed()`, `Read(id)` and `Remove(id)` are the other half.
+- **The installer is per-user.** `Nsis.Script(project, out)` writes the script
+  from the metainfo, `Nsis.Stage` copies the payload, `Nsis.Build(script, exe)`
+  compiles it with `makensis`, and `Nsis.Ico(png)` turns the project's PNG into
+  the `.ico` Windows wants. The result needs no administrator and installs into
+  the user's own directory.
+- **`Application.Id` is the AppUserModelID** on Windows — see
+  [01-project.md](01-project.md) — so the taskbar groups the running window with
+  the shortcut rather than showing the runtime's own icon.
+
+The long form is `docs/llm/package.md` in
+[bintana-docs](https://github.com/getbintana/bintana-docs), beside the
+freedesktop half above.
+
 ---
 
 # guide/10-validation.md
@@ -1062,6 +1109,13 @@ BINTANA=/other/bintana tests/try.sh myapp  # a build other than ./build/bintana
 `tests/try.sh` wraps the binary in `xvfb-run`. **`HEADLESS=1 ./build/bintana myapp`
 does not do this** — the binary does not read that variable, so it opens a real
 window on somebody's desktop. Use the script.
+
+**Windows has no `xvfb`.** The runtime's `tests/win-desktop.c` creates a private
+Windows desktop and starts a program on it, and `tests/run.sh` builds and uses
+that helper for the suite; without it, run the project directly (with
+`--selftest` when it has one) and close the window yourself. `HEADLESS=` (empty)
+is the way back to the real screen on both platforms; it is a variable of the
+test runner, never of the binary.
 
 All three `tests/*.sh` scripts change to the repository root first, so a relative
 project path is resolved from there; an absolute one always works.
@@ -1425,6 +1479,15 @@ word** — and for `Infinity`, and for an `undefined` inside a list. A `0 / 0` i
 setting comes back from the file as a null nobody stored. `File.SaveJson`
 refuses all of them, naming the path (`'window.ratio' is NaN`); a program that
 wants the nulls writes `File.Save(p, JSON.stringify(v, null, 2))`.
+
+**Windows editors write a BOM, and they save by rename.** `File.Load` drops a
+UTF-8 BOM and decodes UTF-16LE/BE and UTF-32LE/BE with one, so a `project.btp`,
+`.form` or `.js` saved by Notepad or by PowerShell 5.1 reads as the text it looks
+like; `File.LoadBytes` still answers the bytes exactly. A save is a deletion and
+a creation under the monitor, so `File.Watch` holds the deletion for a moment
+and reports **one** `"Changed"` — and a path that is really gone gets its one
+`"Deleted"` a moment later. A watcher that reloads on every callback would
+otherwise close the file it was just told to read.
 
 **Nothing blocks.** There is no `Promise`, no `await`, no modal call that
 returns an answer. A question is a form and the answer is a callback; a
@@ -3123,12 +3186,12 @@ Inherits `Control`. Own members:
 | `Clear()` | resets it |
 | `Feed(text)` | writes to the display **without a child**: a banner, a note about what is about to run, the reason something was refused |
 | `FontScale` | a multiplier on the terminal's own font |
-| `Kill()` | SIGKILL, for the one that did not answer |
+| `Kill()` | makes it end, for the one that did not answer |
 | `LinkPattern` | a regex; clicking text that matches raises `Link(text)` |
 | `Run(argv, [workdir])` | starts a child on a real pty, so colours, prompts and input all work |
 | `Running` | whether a child is alive |
 | `ScrollbackLines` | how much history it keeps |
-| `Stop()` | SIGTERM to the child's **process group**, which is what reaches a shell's own children |
+| `Stop()` | asks the child to end |
 | `Text` | everything on screen and in the scrollback — what a *copy all* or a bug report wants |
 | **event** `Exit(code)` | the child ended, with the status a shell would report |
 | **event** `Link(text)` | that text was clicked |
@@ -3655,6 +3718,7 @@ Inherits `Control`. Own members:
 | `ConfigDirectory` | `$XDG_CONFIG_HOME`, or `~/.config` |
 | `DataDirectory` | `$XDG_DATA_HOME`, or `~/.local/share` when the desktop has not moved it |
 | `Entries` | the module below |
+| `Shortcut` | the Windows `.lnk` object below |
 
 ### Desktop.Entries
 
@@ -3665,6 +3729,15 @@ Inherits `Control`. Own members:
 | `Read(id)` | one entry as data, exactly what `Install` takes, or `null` when there is no such file |
 | `Uninstall(id)` → boolean | removes it, answering whether there was one |
 | `Write(path, entry)` | the same entry and the same checks at a path the caller names, **making the directory** when it is not there |
+
+### Desktop.Shortcut
+
+| `Available` | whether this platform installs a user application as a Start Menu shortcut |
+| `Directory` | the Start Menu folder the shortcuts live in, or `""` where this is not Windows |
+| `Installed()` → string[] | the ids installed by this object, sorted |
+| `Read(id)` | `{ Id, Name, Project, Target, Arguments, Icon, Description, Comment, AppId }` for one installed shortcut, or `null` |
+| `Remove(id)` → boolean | removes the shortcut and its record, answering whether either was there |
+| `Write(id, entry)` → string | writes `Directory/<id>.lnk` with `System.AppUserModel.ID` and answers its path |
 
 ### Dialog
 
@@ -3748,6 +3821,7 @@ Inherits `Control`. Own members:
 | `Extension(path)` → string | `js` — no dot, `""` when there is none |
 | `Hash(path, [algorithm], [cancellable])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
 | `Info(path, [cancellable])` → { Size, Modified, Type, Icon, IsDir } | `{ Size, Modified, Type, Icon, IsDir }`, or `null` |
+| `IsAbsolute(path)` → boolean | whether the path stands on its own, by the **platform's** rule and not by a leading slash |
 | `IsDir(path)` → boolean | whether it is a directory — the question to ask before [`Directory`](docs/reference/globals/Directory.md)'s three verbs, which throw on anything else |
 | `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
 | `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
@@ -3757,7 +3831,7 @@ Inherits `Control`. Own members:
 | `LoadXml(path)` | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
 | `Name(path)` → string | `/a/b/c.js` → `c.js` |
 | `Open(path)` | hands the file to whatever the desktop opens that kind with |
-| `Relative(path, root)` → string | `path` with `root` taken off; the path unchanged when there is no relative spelling, and `""` for the root itself |
+| `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file |
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` |
@@ -3837,10 +3911,10 @@ Inherits `Control`. Own members:
 
 ### Keyring
 
-| `Available` | whether this build has libsecret |
 | `Delete(service, key, cb)` | forgets it, and calls `cb(ok)` |
-| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the vault cannot be asked |
-| `Store(service, key, value, cb)` | puts `value` in the system's keyring under `service` and `key`, and calls `cb(ok)` when the vault answers -- `false` when it could not store it, which is what a machine with no secret service says |
+| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
+| `Provider` | which store this build uses |
+| `Store(service, key, value, cb)` | puts `value` in the provider's vault under `service` and `key`, and calls `cb(ok)` when it answers -- `false` when it could not store it |
 
 ### Locale
 
@@ -3902,7 +3976,7 @@ Inherits `Control`. Own members:
 ### Notification
 
 | `CanActivate` | whether this platform delivers a click |
-| `MaxButtons` | how many `Buttons` the platform shows: 3 on Linux, 1 on macOS and 0 on Windows |
+| `MaxButtons` | how many `Buttons` the platform shows: 3 on Linux and Windows, 1 on macOS |
 | `OnActivate` | assign `(id, action) => …`: a notification was clicked |
 | `Send(title, [body], [options])` → string | shows a desktop notification and answers its id |
 | `Withdraw(id)` | takes a notification back, by the id `Send` answered or was given |
@@ -4050,8 +4124,8 @@ Inherits `Control`. Own members:
 | `OnError` | assign `(err) => …` with `{ Message, Kind }` |
 | `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
 | `Open()` | open and configure the port |
-| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the platform's `CMSPAR` |
-| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux (and `COM3` on the Windows half when it arrives) |
+| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the driver's support |
+| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux, `COM3` (or `\\.\COM3`) on Windows |
 | `Speed` | the baud rate, 1 to 4000000 |
 | `StopBits` | `1` (the default) or `2` |
 | `Write(data)` | queue text (UTF-8) or `Bytes`; answers the port |
@@ -4204,7 +4278,7 @@ Inherits `Control`. Own members:
 | `Available` | whether this platform can show a tray icon now |
 | `CanMenu` | whether the platform can show the menu; false is a documented limit |
 | `Hide()` | remove the icon but keep the object, so `Show` is cheap |
-| `Icon` | a theme name, or a file path for the platforms that need one; set before or after `Show` |
+| `Icon` | a theme name, or a `.ico`/image path |
 | `Menu` | an array of `{ Text, Action, Enabled, Checked, Separator, Items }`; assigning it validates the whole tree and rebuilds the native menu |
 | `OnClick` | assign `() => …`: the primary click |
 | `OnMenu` | assign `(action) => …`: a menu item was chosen |
@@ -4483,8 +4557,8 @@ Inherits `Control`. Own members:
 | `OnError` | assign `(err) => …` with `{ Message, Kind }` |
 | `OnLine` | assign `(line) => …`: one complete line, without the separator, in `Line: true` mode |
 | `Open()` | open and configure the port |
-| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the platform's `CMSPAR` |
-| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux (and `COM3` on the Windows half when it arrives) |
+| `Parity` | `"None"` (the default), `"Even"`, `"Odd"`, `"Mark"` or `"Space"`; the last two need the driver's support |
+| `PortName` | the device path, `/dev/ttyUSB0` or `/dev/ttyACM0` on Linux, `COM3` (or `\\.\COM3`) on Windows |
 | `Speed` | the baud rate, 1 to 4000000 |
 | `StopBits` | `1` (the default) or `2` |
 | `Write(data)` | queue text (UTF-8) or `Bytes`; answers the port |
@@ -4539,7 +4613,7 @@ Inherits `Control`. Own members:
 | `Available` | whether this platform can show a tray icon now |
 | `CanMenu` | whether the platform can show the menu; false is a documented limit |
 | `Hide()` | remove the icon but keep the object, so `Show` is cheap |
-| `Icon` | a theme name, or a file path for the platforms that need one; set before or after `Show` |
+| `Icon` | a theme name, or a `.ico`/image path |
 | `Menu` | an array of `{ Text, Action, Enabled, Checked, Separator, Items }`; assigning it validates the whole tree and rebuilds the native menu |
 | `OnClick` | assign `() => …`: the primary click |
 | `OnMenu` | assign `(action) => …`: a menu item was chosen |

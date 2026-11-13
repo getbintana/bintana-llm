@@ -37,6 +37,14 @@ myapp/
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
 
+**On Windows the same `id` is the process's AppUserModelID**, set with
+`SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
+with its Start Menu shortcut and makes its toasts belong to it, so an
+application installed for the user does not show up as the runtime's own icon.
+`singleInstance` works there too: a local mutex and a named pipe hand the second
+run's arguments and directory to the first, instead of the session bus a Linux
+desktop has.
+
 ```sh
 bintana myapp              # run it
 bintana myapp --strict     # refuse a property the class or a Record's shape lacks, at the line

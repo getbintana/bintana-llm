@@ -48,3 +48,28 @@ Two things a packaged application changes, and both are the desktop's:
 - **The settings directory is per project**, `Application.ConfigDirectory`:
   `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
   application's own directory is written at runtime.
+
+## Windows: a Start Menu entry, and a setup
+
+The same three things have a Windows shape, and the runtime and `package` have
+the Windows halves:
+
+- **The menu entry is a `.lnk` in the user's Start Menu.** `Desktop.Shortcut`
+  writes it — `Available` is false on Linux, where `Desktop.Entries` is the
+  road: `Write(id, { Name, Project, Target, Arguments, Icon, AppId })` puts
+  `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Bintana\<id>.lnk` and records
+  the target, arguments, icon and `System.AppUserModel.ID`. The id is the one
+  from `project.btp`; it is what ties the shortcut, the process and its toasts
+  together. `Installed()`, `Read(id)` and `Remove(id)` are the other half.
+- **The installer is per-user.** `Nsis.Script(project, out)` writes the script
+  from the metainfo, `Nsis.Stage` copies the payload, `Nsis.Build(script, exe)`
+  compiles it with `makensis`, and `Nsis.Ico(png)` turns the project's PNG into
+  the `.ico` Windows wants. The result needs no administrator and installs into
+  the user's own directory.
+- **`Application.Id` is the AppUserModelID** on Windows — see
+  [01-project.md](01-project.md) — so the taskbar groups the running window with
+  the shortcut rather than showing the runtime's own icon.
+
+The long form is `docs/llm/package.md` in
+[bintana-docs](https://github.com/getbintana/bintana-docs), beside the
+freedesktop half above.

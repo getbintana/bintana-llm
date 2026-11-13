@@ -37,6 +37,13 @@ BINTANA=/other/bintana tests/try.sh myapp  # a build other than ./build/bintana
 does not do this** — the binary does not read that variable, so it opens a real
 window on somebody's desktop. Use the script.
 
+**Windows has no `xvfb`.** The runtime's `tests/win-desktop.c` creates a private
+Windows desktop and starts a program on it, and `tests/run.sh` builds and uses
+that helper for the suite; without it, run the project directly (with
+`--selftest` when it has one) and close the window yourself. `HEADLESS=` (empty)
+is the way back to the real screen on both platforms; it is a variable of the
+test runner, never of the binary.
+
 All three `tests/*.sh` scripts change to the repository root first, so a relative
 project path is resolved from there; an absolute one always works.
 

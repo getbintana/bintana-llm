@@ -14,7 +14,7 @@
 - [06. Data](guide/06-data.md): `Record`, `Field`, `Decimal`, `Table` and `Database.Sqlite`
 - [07. Text a person reads](guide/07-i18n.md): `po/`, `Locale.Text`, declared prose
 - [08. Libraries](guide/08-libraries.md): `uses`, the six that ship, and native plugins
-- [09. Packaging](guide/09-packaging.md): the id, the icon, the menu entry, Flatpak
+- [09. Packaging](guide/09-packaging.md): the id, the icon, the menu entry and the Flatpak or Windows setup
 - [10. Proving it works](guide/10-validation.md): running it with no screen, and what to report
 - [11. What bites](guide/11-traps.md): the traps that cost an afternoon each
 
