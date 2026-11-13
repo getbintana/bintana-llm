@@ -80,7 +80,8 @@ its timers, closes its connection and drops its client. **One `Connection` is
 one database; a `Model` is one record over one table**, so a form with two
 tables has two models and still one connection. `Record` names the `.record`
 and `TableName` the table; `Model.Table` creates the table from the shape on
-first use. A `Connection` is a sqlite file (`Path`) unless it says
+first use. A `Connection` is a sqlite file (`Path`, relative to the project or
+absolute for one outside it) unless it says
 `"Driver": "Odbc"`, and then it is a server (`ConnectionString`, `User`) -- whose
 **password is set in `Form_Open`** (`this.Db.Password = Environment.Get("…")`),
 never in the `.form`. A part is a `FormPart` and declares `static Properties` and

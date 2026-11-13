@@ -105,7 +105,8 @@ a `Decimal` goes in as its text and comes back the same. The driver is the machi
 `odbcinst` or the Windows ODBC administrator; a Flatpak sees none of the host's.
 
 A form's `Source` of `ventas.clientes` reads a table through `ventas.conn`, a
-file beside `project.btp`: `{ "kind": "sqlite", "path": "data/ventas.db" }`, or
+file beside `project.btp`: `{ "kind": "sqlite", "path": "data/ventas.db" }` --
+relative to the project, or an absolute path for a file outside it -- or
 `{ "kind": "odbc", "connection": "DSN=Ventas", "user": "facturacion",
 "password_env": "VENTAS_DB_PASSWORD" }` -- the variable's name, never the
 password.
