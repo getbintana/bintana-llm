@@ -1581,8 +1581,9 @@ returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.
 
 **A `Task`'s `Stop()` reaches a blocking call only if `Run` handed it the
-token.** `Exec.Wait`, `Http.*Wait`, the file verbs, `File.Hash`, `Gzip` and
-`ZipArchive.ExtractAll` take a `Cancellable` as their **last argument**, and the
+token.** `Exec.Wait`, `Http.*Wait`, the file verbs, `File.Hash`, `Gzip`,
+`Zlib` and `ZipArchive.ExtractAll` take a `Cancellable` as their **last
+argument**, and the
 one to hand them is `this.Cancellable`:
 `Http.GetWait(url, { Timeout: 0 }, this.Cancellable)`. Handed nothing, a call
 goes on after `Stop()` asks -- so a `Run` that sees `this.Stopping` can still
@@ -4452,6 +4453,11 @@ Inherits `Control`. Own members:
 
 | `Create(path)` → ZipWriter | starts an archive that will be at `path` **when `Finish()` says so** and not before: it is written to a temporary beside it, so a failure, an abort or a dropped writer leaves nothing and an existing file untouched |
 | `Open(path)` → ZipArchive | reads the archive's directory and answers a handle on it |
+
+### Zlib
+
+| `Compress(data, [{ Raw, Level }], [cancellable])` → Bytes | `data` (text as its UTF-8, or a `Bytes`) as one stream: zlib framing (RFC 1950) unless `Raw` is true, which writes raw DEFLATE (RFC 1951) |
+| `Decompress(bytes, [{ Raw, MaxSize }], [cancellable])` → Bytes | what `bytes` holds, **all of it** |
 
 ## Types no global holds
 

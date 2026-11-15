@@ -44,8 +44,9 @@ returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.
 
 **A `Task`'s `Stop()` reaches a blocking call only if `Run` handed it the
-token.** `Exec.Wait`, `Http.*Wait`, the file verbs, `File.Hash`, `Gzip` and
-`ZipArchive.ExtractAll` take a `Cancellable` as their **last argument**, and the
+token.** `Exec.Wait`, `Http.*Wait`, the file verbs, `File.Hash`, `Gzip`,
+`Zlib` and `ZipArchive.ExtractAll` take a `Cancellable` as their **last
+argument**, and the
 one to hand them is `this.Cancellable`:
 `Http.GetWait(url, { Timeout: 0 }, this.Cancellable)`. Handed nothing, a call
 goes on after `Stop()` asks -- so a `Run` that sees `this.Stopping` can still

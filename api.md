@@ -2788,6 +2788,11 @@ Inherits `Control`. Own members:
 | `Create(path)` → ZipWriter | starts an archive that will be at `path` **when `Finish()` says so** and not before: it is written to a temporary beside it, so a failure, an abort or a dropped writer leaves nothing and an existing file untouched |
 | `Open(path)` → ZipArchive | reads the archive's directory and answers a handle on it |
 
+### Zlib
+
+| `Compress(data, [{ Raw, Level }], [cancellable])` → Bytes | `data` (text as its UTF-8, or a `Bytes`) as one stream: zlib framing (RFC 1950) unless `Raw` is true, which writes raw DEFLATE (RFC 1951) |
+| `Decompress(bytes, [{ Raw, MaxSize }], [cancellable])` → Bytes | what `bytes` holds, **all of it** |
+
 ## Types no global holds
 
 ## Action
