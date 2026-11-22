@@ -1294,7 +1294,7 @@ Inherits `Editor`. Own members:
 | `Replace(text)` | the match the cursor is standing on |
 | `ReplaceAll(text)` | every match, and how many |
 | `Search(text, [{CaseSensitive, WholeWord, Regex}])` | how many there are, highlighting every one |
-| `ShowCompletion()` | opens the completion popup from code |
+| `ShowCompletion()` | asks the completion to show itself from code, and answers whether it was asked — `false` when the editor has no window yet, is not visible, does not have the focus, or has a selection, which are the states the library refuses in |
 | `ShowLineNumbers` | the gutter's numbers |
 | `ShowMap` | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll |
 | `ShowMarks` | the gutter's marks — see `Mark` |
@@ -1949,7 +1949,7 @@ Inherits `Control`. Own members:
 | `Radius` | rounded corners, one to four sizes in CSS order |
 | `Raise()` | to the top of the painting order, among its siblings on a surface |
 | `Remove()` | detaches it from its parent **without destroying it**, so it can be put somewhere else |
-| `Resize(width, height)` | sets `Width` and `Height` together |
+| `Resize(width, height)` | sets `Width` and `Height` together; on a shown `Form` it is the window's size, asked again for a few frames so that a configure for an earlier size cannot undo it |
 | `Serialize(parentIsFixed)` | this widget as a `.form` node |
 | `SetDesign(name, value)` | what the *designer* shows instead |
 | `SetFocus()` | gives it the keyboard focus |
@@ -2154,6 +2154,7 @@ Inherits `Control`. Own members:
 | `ConfigDirectory` | `$XDG_CONFIG_HOME`, or `~/.config` |
 | `DataDirectory` | `$XDG_DATA_HOME`, or `~/.local/share` when the desktop has not moved it |
 | `Entries` | the module below |
+| `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:` |
 | `Shortcut` | the Windows `.lnk` object below |
 
 ### Desktop.Entries
@@ -2899,6 +2900,7 @@ Inherits `Control`. Own members:
 | `Log` | `"none"` unless told |
 | `MaxConns` | how many connections at once, `10` unless told |
 | `MaxPerHost` | how many of those to one host, `2` unless told |
+| `MaxSize` | bytes an answer may hold in memory |
 | `Patch(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for part of one |
 | `PatchWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
 | `Post(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | `body` is text, [`Bytes`](docs/reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](docs/reference/globals/Http.md#uploads) |
@@ -2966,6 +2968,7 @@ Inherits `Control`. Own members:
 | `Name` | what the `.form` called it |
 | `PropertyNames()` → string[] | what a menu item has, asked of it the way a control is asked: it is not a widget, so nothing else can make one to ask |
 | `Value` | the tick of a `check` item, or the chosen index of a `radio` one |
+| `Visible` | whether it is in the menu at all |
 
 ## OdbcConnection
 
@@ -3187,6 +3190,22 @@ Inherits `Control`. Own members:
 | `Add(name, [data], [{ Store, Modified }])` → ZipWriter | puts an entry in the archive and answers the writer, so calls chain |
 | `AddFile(name, path, [{ Store, Modified }])` → ZipWriter | the same for a file, **streamed 64 KB at a time** rather than loaded; its size is written after its data, as a data descriptor, since it is not known before the last block |
 | `Finish()` → number | writes the directory and **only now puts the archive at its path**, replacing what was there, and answers how many entries it holds |
+
+## apps
+
+## Apps
+
+| Member | |
+|---|---|
+| `DefaultIcon(project, id)` | what the icon field starts on: the project's own drawing, or a theme name |
+| `Entry(project, fields)` | the entry as the platform's installer takes it: a `.desktop` shape, or a target and an argv |
+| `EntryId(appId, name)` | the name an entry is installed under |
+| `Files(id)` | the files one entry installed: its entry, and the `.ico` on Windows |
+| `IdFor(name)` | the id for a name -- letters, digits, `-`, `_` and `.` -- made from what was typed |
+| `Install(project, fields)` | writes the entry, replacing this project's old one under another id; answers its path |
+| `Installed(project)` | the entry that points at this project, or `null` |
+| `List()` | every entry this user has that the IDE installed, sorted by the name the menu shows |
+| `Uninstall(id)` | removes the entry, answering whether there was one |
 
 ## charts
 
@@ -3423,7 +3442,7 @@ Inherits `Component`. Own members:
 |---|---|
 | `Build(script, exe, options)` | compiles the script into the setup executable |
 | `Ico(pngPath)` | the PNG as a `.ico`, as `Bytes` |
-| `Script(project, out)` | writes the installer script from the metainfo, and answers where everything went |
+| `Script(project, out, options)` | writes the installer script from the metainfo, and answers where everything went |
 | `Stage(project, out, options)` | copies the payload the script installs into `<out>/payload` |
 
 ## Package
