@@ -235,6 +235,7 @@ get wrong.
 | `Date.now()` deltas | `new Stopwatch()` |
 | a date with no time | `Day` and `"YYYY-MM-DD"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#day) |
 | a time with no date | `Time` and `"HH:MM"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#time) |
+| `d.toLocaleString("…", { timeZone })`, the time in another city | `Zone.Day(id, d)`, `Zone.Time(id, d)`, `Zone.At(id, d)` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#zone); the option is ignored, not refused |
 | `new Uint8Array(...)` | `Bytes`, and `File.LoadBytes` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#bytes) |
 | `atob` / `btoa` | `Bytes.FromBase64(t)` / `bytes.ToBase64()` |
 | `a.localeCompare(b)` | `Locale.Compare(a, b)` — the first is refused |
@@ -305,6 +306,11 @@ answers `1.234.567,891` on a Spanish desktop, and `new Date(0).toLocaleString()`
 always the US spelling (`12/31/1969, 09:00:00 PM`) where `Locale.Date` follows the
 desktop. The same goes for `toLocaleDateString` and `toLocaleTimeString`. Use
 `Locale.Number`, `Locale.Currency` and `Locale.Date`; money is a `Decimal`.
+**And the `timeZone` option is ignored too**: `toLocaleString("en-US", { timeZone:
+"Asia/Tokyo" })` answers the local time without a word. The time in another place
+is [`Zone`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#zone):
+`Zone.Time("Asia/Tokyo", d)`, and `Locale.Date(Zone.Day("Asia/Tokyo", d), "Weekday")`
+for the day there in the reader's language.
 
 `for...in` forgives an absent bag: reciting `undefined` is zero turns.
 

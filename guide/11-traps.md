@@ -81,7 +81,8 @@ is `1, 10, 9` -- and `localeCompare` is a `TypeError` naming `Locale.Compare`,
 which is the one to use for text a person reads. **`toLocaleString()` is not
 refused and is wrong in silence**: it ignores the desktop's language
 (`1234567.891`, and the US date), so use `Locale.Number`, `Locale.Currency` and
-`Locale.Date`.
+`Locale.Date`. Its `timeZone` option is ignored the same way: the time in another
+place is `Zone.Time(id, when)`.
 
 **A library that polyfills `Object.prototype` changes every `for...in` in the
 program.** `Application.ProtectPrototype()` refuses every new name on it, before

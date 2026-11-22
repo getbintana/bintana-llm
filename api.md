@@ -2794,6 +2794,19 @@ Inherits `Control`. Own members:
 | `Compress(data, [{ Raw, Level }], [cancellable])` → Bytes | `data` (text as its UTF-8, or a `Bytes`) as one stream: zlib framing (RFC 1950) unless `Raw` is true, which writes raw DEFLATE (RFC 1951) |
 | `Decompress(bytes, [{ Raw, MaxSize }], [cancellable])` → Bytes | what `bytes` holds, **all of it** |
 
+### Zone
+
+| `At(id, when)` → { Offset, Abbreviation, Dst } | what the clock in `id` is doing at the instant `when` (a `Date`, or milliseconds) |
+| `Day(id, when)` → string | the date it is in `id` at the instant `when`, as a [`Day`](docs/llm/library.md#day) (`"YYYY-MM-DD"`) -- what `Locale.Date` writes in the reader's language |
+| `Directory` → string | where the time zone database is read from |
+| `Info(id)` → { Id, Country, CountryName, Latitude, Longitude, Comment } | where a zone is |
+| `Instant(id, day, [time])` → Date | the instant at which the clock in `id` reads `day` and `time` (`"YYYY-MM-DD"`, `"HH:MM"` or `"HH:MM:SS"`, midnight when left out), as a `Date` |
+| `List()` → string[] | every zone that is a place a person picks -- the rows of `zone.tab` and `zone1970.tab`, about four hundred, sorted |
+| `Local` → string | the zone this machine is set to, as an IANA id (`"America/Argentina/Buenos_Aires"`) |
+| `Next(id, when)` → { When, Before, After } | the next time the clocks in `id` move after `when` |
+| `Time(id, when)` → string | the time of day it is in `id` at the instant `when`, as a [`Time`](docs/llm/library.md#time) with seconds (`"21:03:58"`), the way `Time.Now` answers |
+| `Version` → string | which release of the IANA database is being read (`"2026f"`), from its `tzdata.zi` or `+VERSION` |
+
 ## Types no global holds
 
 ## Action
