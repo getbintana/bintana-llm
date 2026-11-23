@@ -2003,7 +2003,8 @@ Inherits `Control`. Own members:
 
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CheckSource(text)` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
-| `ConfigDirectory` | `~/.config/bintana/<name>`, **created at startup**, which is where anything the application remembers belongs. [`Settings`](docs/reference/globals/Settings.md) writes there; nothing of yours should go in the project directory, which is a thing people hand to each other |
+| `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
+| `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
@@ -2431,7 +2432,7 @@ Inherits `Control`. Own members:
 | `CurveTo(x1, y1, x2, y2, x, y)` | a cubic Bézier: two control points and the end |
 | `Dark` | whether the ground is dark, derived from the ink's luminance |
 | `Fill()` | fill the path, and clear it |
-| `Font` | a Pango description (`"Cantarell Bold 10"`) |
+| `Font` | a Pango description (`"Cantarell Bold 10"`), or a partial one said over the widget's |
 | `Foreground` | the colour this widget's text is drawn in, resolved — the theme's, or the control's own `Foreground` if a form set one |
 | `Image(source, x, y, [width], [height])` | a picture, put down with its top-left corner there |
 | `LineCap` | `Butt` `Round` `Square` |

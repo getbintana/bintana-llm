@@ -1,5 +1,6 @@
 {
   "name": "libraries",
+  "id": "io.github.getbintana.LibrariesLlm",
   "main": "Main",
   "uses": ["dialog"],
   "sources": ["Main.js"],

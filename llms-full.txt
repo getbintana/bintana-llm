@@ -95,16 +95,23 @@ myapp/
 
 | key | meaning |
 |---|---|
-| `name` | what a dialog says it is, and the folder of its settings |
-| `id` | the window's class, a reverse-DNS application id (`StartupWMClass`, Wayland's app id). Required when the project has a window and a desktop is going to start it; refused at load when it is not one |
+| `name` | what a dialog says it is |
+| `id` | **required**: a reverse-DNS application id. It names the folders the application keeps its settings and data in, and it is the window's class (`StartupWMClass`, Wayland's app id). A project with `startup` or `main` and no `id` does not start; one that is not an application id is refused at load. A library needs none |
 | `startup` | the class to open: the program draws |
 | `main` | **instead of `startup`**: a function to call, and the program never initialises GTK -- no window, and it ends when nothing is owed an answer. For a build step or a tool |
-| `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. Needs an `id`; refused at load without one |
+| `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. The instances find each other by the `id` |
 | `privileged` | project directories under this one that `Privilege.Run`/`Privilege.Wait` may run elevated. Each must be a `main` project; a window is refused |
 | `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
+
+**Every application declares an `id`, and the runtime will not start one
+without it**: the id is where its settings and its data are kept
+(`Application.ConfigDirectory` is `~/.config/<id>`, `Application.DataDirectory`
+is `~/.local/share/<id>`), and its window, its menu entry and its package are
+named after it. Without one, `bintana` exits `2` and says what to add; `bintana
+check` says it first.
 
 **On Windows the same `id` is the process's AppUserModelID**, set with
 `SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
@@ -217,7 +224,10 @@ one database; a `Model` is one record over one table**, so a form with two
 tables has two models and still one connection. `Record` names the `.record`
 and `TableName` the table; `Model.Table` creates the table from the shape on
 first use. A `Connection` is a sqlite file (`Path`, relative to the project or
-absolute for one outside it) unless it says
+absolute for one outside it; a database the application writes belongs in
+`Application.DataDirectory`, so set
+`this.Db.Path = File.Join(Application.DataDirectory, "pulse.db")` in `Form_Open`,
+before the first use) unless it says
 `"Driver": "Odbc"`, and then it is a server (`ConnectionString`, `User`) -- whose
 **password is set in `Form_Open`** (`this.Db.Password = Environment.Get("…")`),
 never in the `.form`. A part is a `FormPart` and declares `static Properties` and
@@ -854,7 +864,7 @@ class Client extends Record {
     static Fields = { Id: Field.Int({ key: true }), Name: Field.Text() };
 }
 
-const db = Database.Sqlite("clients.db");
+const db = Database.Sqlite(File.Join(Application.DataDirectory, "clients.db"));
 const clients = db.Table("clients", Client);
 clients.All();                     // every row, or clients.Where("balance > ?", 0)
 clients.Insert(client);
@@ -864,6 +874,10 @@ db.Close();
 ```
 
 `Connection` is the base class; `Database.Sqlite(path)` is the driver in C.
+**A database the application keeps goes in `Application.DataDirectory`**
+(`~/.local/share/<id>`, created at startup), never beside `project.btp`: the
+project directory is something people hand to each other, and an installed
+one is not writable.
 
 A `Query` runs SQL when a shape is the wrong tool, and `Transaction(fn)` makes a
 group of statements atomic. **In sqlite a `Decimal` column is `TEXT`**, so `SUM` over it
@@ -1082,9 +1096,13 @@ Two things a packaged application changes, and both are the desktop's:
   what it may reach, and `--filesystem=home` is wanted even with a working
   portal because the portal hands over one file at a time at a path that dies
   with the session.
-- **The settings directory is per project**, `Application.ConfigDirectory`:
-  `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
-  application's own directory is written at runtime.
+- **The application's own directories are named by its id.** Settings go in
+  `Application.ConfigDirectory`, `~/.config/<id>` -- `Settings.Get`/`Set` write
+  there; what the application makes and keeps -- a database, a saved document,
+  a download -- goes in `Application.DataDirectory`, `~/.local/share/<id>`. Both
+  are created at startup, both are `%LOCALAPPDATA%\<id>` on Windows, and in a
+  Flatpak both are the sandbox's own. Nothing in the application's own
+  directory is written at runtime.
 
 ## Windows: a Start Menu entry, and a setup
 
@@ -3676,7 +3694,8 @@ Inherits `Control`. Own members:
 
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CheckSource(text)` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
-| `ConfigDirectory` | `~/.config/bintana/<name>`, **created at startup**, which is where anything the application remembers belongs. [`Settings`](docs/reference/globals/Settings.md) writes there; nothing of yours should go in the project directory, which is a thing people hand to each other |
+| `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
+| `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
@@ -4104,7 +4123,7 @@ Inherits `Control`. Own members:
 | `CurveTo(x1, y1, x2, y2, x, y)` | a cubic Bézier: two control points and the end |
 | `Dark` | whether the ground is dark, derived from the ink's luminance |
 | `Fill()` | fill the path, and clear it |
-| `Font` | a Pango description (`"Cantarell Bold 10"`) |
+| `Font` | a Pango description (`"Cantarell Bold 10"`), or a partial one said over the widget's |
 | `Foreground` | the colour this widget's text is drawn in, resolved — the theme's, or the control's own `Foreground` if a form set one |
 | `Image(source, x, y, [width], [height])` | a picture, put down with its top-left corner there |
 | `LineCap` | `Butt` `Round` `Square` |

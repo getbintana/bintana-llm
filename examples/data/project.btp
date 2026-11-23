@@ -1,5 +1,6 @@
 {
   "name": "data",
+  "id": "io.github.getbintana.DataLlm",
   "main": "Main",
   "sources": ["Main.js"],
   "version": "1.0"

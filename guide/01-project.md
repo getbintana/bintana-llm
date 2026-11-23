@@ -27,16 +27,23 @@ myapp/
 
 | key | meaning |
 |---|---|
-| `name` | what a dialog says it is, and the folder of its settings |
-| `id` | the window's class, a reverse-DNS application id (`StartupWMClass`, Wayland's app id). Required when the project has a window and a desktop is going to start it; refused at load when it is not one |
+| `name` | what a dialog says it is |
+| `id` | **required**: a reverse-DNS application id. It names the folders the application keeps its settings and data in, and it is the window's class (`StartupWMClass`, Wayland's app id). A project with `startup` or `main` and no `id` does not start; one that is not an application id is refused at load. A library needs none |
 | `startup` | the class to open: the program draws |
 | `main` | **instead of `startup`**: a function to call, and the program never initialises GTK -- no window, and it ends when nothing is owed an answer. For a build step or a tool |
-| `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. Needs an `id`; refused at load without one |
+| `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. The instances find each other by the `id` |
 | `privileged` | project directories under this one that `Privilege.Run`/`Privilege.Wait` may run elevated. Each must be a `main` project; a window is refused |
 | `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
+
+**Every application declares an `id`, and the runtime will not start one
+without it**: the id is where its settings and its data are kept
+(`Application.ConfigDirectory` is `~/.config/<id>`, `Application.DataDirectory`
+is `~/.local/share/<id>`), and its window, its menu entry and its package are
+named after it. Without one, `bintana` exits `2` and says what to add; `bintana
+check` says it first.
 
 **On Windows the same `id` is the process's AppUserModelID**, set with
 `SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window

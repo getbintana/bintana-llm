@@ -61,7 +61,7 @@ class Client extends Record {
     static Fields = { Id: Field.Int({ key: true }), Name: Field.Text() };
 }
 
-const db = Database.Sqlite("clients.db");
+const db = Database.Sqlite(File.Join(Application.DataDirectory, "clients.db"));
 const clients = db.Table("clients", Client);
 clients.All();                     // every row, or clients.Where("balance > ?", 0)
 clients.Insert(client);
@@ -71,6 +71,10 @@ db.Close();
 ```
 
 `Connection` is the base class; `Database.Sqlite(path)` is the driver in C.
+**A database the application keeps goes in `Application.DataDirectory`**
+(`~/.local/share/<id>`, created at startup), never beside `project.btp`: the
+project directory is something people hand to each other, and an installed
+one is not writable.
 
 A `Query` runs SQL when a shape is the wrong tool, and `Transaction(fn)` makes a
 group of statements atomic. **In sqlite a `Decimal` column is `TEXT`**, so `SUM` over it

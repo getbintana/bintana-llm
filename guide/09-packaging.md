@@ -45,9 +45,13 @@ Two things a packaged application changes, and both are the desktop's:
   what it may reach, and `--filesystem=home` is wanted even with a working
   portal because the portal hands over one file at a time at a path that dies
   with the session.
-- **The settings directory is per project**, `Application.ConfigDirectory`:
-  `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
-  application's own directory is written at runtime.
+- **The application's own directories are named by its id.** Settings go in
+  `Application.ConfigDirectory`, `~/.config/<id>` -- `Settings.Get`/`Set` write
+  there; what the application makes and keeps -- a database, a saved document,
+  a download -- goes in `Application.DataDirectory`, `~/.local/share/<id>`. Both
+  are created at startup, both are `%LOCALAPPDATA%\<id>` on Windows, and in a
+  Flatpak both are the sandbox's own. Nothing in the application's own
+  directory is written at runtime.
 
 ## Windows: a Start Menu entry, and a setup
 
