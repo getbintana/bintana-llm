@@ -2431,7 +2431,7 @@ Inherits `Control`. Own members:
 | `CurveTo(x1, y1, x2, y2, x, y)` | a cubic Bézier: two control points and the end |
 | `Dark` | whether the ground is dark, derived from the ink's luminance |
 | `Fill()` | fill the path, and clear it |
-| `Font` | a Pango description (`"Cantarell Bold 10"`) |
+| `Font` | a Pango description (`"Cantarell Bold 10"`), or a partial one said over the widget's |
 | `Foreground` | the colour this widget's text is drawn in, resolved — the theme's, or the control's own `Foreground` if a form set one |
 | `Image(source, x, y, [width], [height])` | a picture, put down with its top-left corner there |
 | `LineCap` | `Butt` `Round` `Square` |
