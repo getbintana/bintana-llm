@@ -45,6 +45,14 @@ is `~/.local/share/<id>`), and its window, its menu entry and its package are
 named after it. Without one, `bintana` exits `2` and says what to add; `bintana
 check` says it first.
 
+**A library is not an application.** It declares neither `startup` nor `main`,
+has no window, settings or package of its own, and needs no `id`; `bintana
+check` warns when one declares it. Its tests still run: `bintana test <library>`
+uses the test host's identity, `io.github.getbintana.Test`, with that id and
+its directories, while `Application.Directory` stays the library's. A library
+with a display half runs them in the graphical host; one without, in the
+console.
+
 **On Windows the same `id` is the process's AppUserModelID**, set with
 `SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
 with its Start Menu shortcut and makes its toasts belong to it, so an

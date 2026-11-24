@@ -37,6 +37,14 @@ one header `bta_plugin.h` and loaded before its `.js`. The contract, the
 callback table and the worked example are `docs/plugins.md` in
 [bintana](https://github.com/getbintana/bintana/blob/main/docs/plugins.md).
 
+**A library is not an application.** It has no `id`, no window and no package;
+a project loads it with `uses`. Its own tests still run: `bintana test <library>`
+uses the test host's identity, `io.github.getbintana.Test`, so inside them
+`Application.Id` and the config, data and cache directories are real, while
+`Application.Directory` is the library's. A library with a display half runs
+them in the graphical host; one without, in the console. An `id` in a library's
+`project.btp` is a `bintana check` warning -- only an application uses one.
+
 One rule the runtime does not enforce and a project must: **two libraries may
 not declare the same top-level name.** They share the one global scope the
 project runs in, so a `const DETAIL` in two of them is a `SyntaxError` at

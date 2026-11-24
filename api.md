@@ -2198,8 +2198,8 @@ Inherits `Control`. Own members:
 ### Directory
 
 | `Copy(from, to, [cancellable])` | a whole tree |
-| `Delete(path)` | an **empty** directory, as [`File.Delete`](docs/reference/globals/File.md) is |
-| `DeleteTree(path, [cancellable])` | it and everything under it — the one to be careful with, and the reason it has a name of its own rather than a flag |
+| `Delete(path, [recursive], [cancellable])` | an **empty** directory, or with `recursive` true it and everything under it — the shape of .NET's `Directory.Delete(path, recursive)` |
+| `DeleteTree(path, [cancellable])` | it and everything under it — the force one, and the reason it has a name of its own rather than a flag |
 | `Files(path, [options], [cancellable])` → string[] | the **full paths** of the files, sorted |
 | `Folders(path, [options], [cancellable])` → string[] | the same for the directories |
 | `List(path, [pattern], [cancellable])` → string[] | the **names**, sorted, with no `.` or `..` — what a tree of one folder shows |

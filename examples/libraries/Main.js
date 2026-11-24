@@ -1,17 +1,17 @@
 /*
  * Guide 08: a library is found by name, from the runtime's own six places, and
- * `uses: ["dialog"]` loads its `.js` before this file. `Application.Libraries`
- * is what a machine offers; this project needs a window to use `Confirm` or
- * `AskText`, and a console project has none -- so what it proves is the
- * lookup.
+ * `uses: ["package"]` loads its classes before this file. `Application.Libraries`
+ * is what a machine offers. A console project names a library the console host
+ * can load -- `dialog` and the other display libraries need a window -- so what
+ * this proves is the lookup and the load, not a dialog.
  */
 function Main() {
     const all = Application.Libraries();
     print("libraries: " + all.join(", "));
 
-    const dialog = Application.LibraryPath("dialog");
-    print("dialog at: " + dialog);
+    const pkg = Application.LibraryPath("package");
+    print("package at: " + pkg);
 
-    const ok = all.includes("dialog") && dialog !== "";
+    const ok = all.includes("package") && pkg !== "" && typeof Package === "function";
     Application.Quit(ok ? 0 : 1);
 }

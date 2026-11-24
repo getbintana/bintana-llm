@@ -2,7 +2,7 @@
   "name": "libraries",
   "id": "io.github.getbintana.LibrariesLlm",
   "main": "Main",
-  "uses": ["dialog"],
+  "uses": ["package"],
   "sources": ["Main.js"],
   "version": "1.0"
 }

@@ -113,6 +113,14 @@ is `~/.local/share/<id>`), and its window, its menu entry and its package are
 named after it. Without one, `bintana` exits `2` and says what to add; `bintana
 check` says it first.
 
+**A library is not an application.** It declares neither `startup` nor `main`,
+has no window, settings or package of its own, and needs no `id`; `bintana
+check` warns when one declares it. Its tests still run: `bintana test <library>`
+uses the test host's identity, `io.github.getbintana.Test`, with that id and
+its directories, while `Application.Directory` stays the library's. A library
+with a display half runs them in the graphical host; one without, in the
+console.
+
 **On Windows the same `id` is the process's AppUserModelID**, set with
 `SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
 with its Start Menu shortcut and makes its toasts belong to it, so an
@@ -1062,6 +1070,14 @@ A library may also carry native code: `<name>/<name>.so`, written against the
 one header `bta_plugin.h` and loaded before its `.js`. The contract, the
 callback table and the worked example are `docs/plugins.md` in
 [bintana](https://github.com/getbintana/bintana/blob/main/docs/plugins.md).
+
+**A library is not an application.** It has no `id`, no window and no package;
+a project loads it with `uses`. Its own tests still run: `bintana test <library>`
+uses the test host's identity, `io.github.getbintana.Test`, so inside them
+`Application.Id` and the config, data and cache directories are real, while
+`Application.Directory` is the library's. A library with a display half runs
+them in the graphical host; one without, in the console. An `id` in a library's
+`project.btp` is a `bintana check` warning -- only an application uses one.
 
 One rule the runtime does not enforce and a project must: **two libraries may
 not declare the same top-level name.** They share the one global scope the
@@ -3923,8 +3939,8 @@ Inherits `Control`. Own members:
 ### Directory
 
 | `Copy(from, to, [cancellable])` | a whole tree |
-| `Delete(path)` | an **empty** directory, as [`File.Delete`](docs/reference/globals/File.md) is |
-| `DeleteTree(path, [cancellable])` | it and everything under it — the one to be careful with, and the reason it has a name of its own rather than a flag |
+| `Delete(path, [recursive], [cancellable])` | an **empty** directory, or with `recursive` true it and everything under it — the shape of .NET's `Directory.Delete(path, recursive)` |
+| `DeleteTree(path, [cancellable])` | it and everything under it — the force one, and the reason it has a name of its own rather than a flag |
 | `Files(path, [options], [cancellable])` → string[] | the **full paths** of the files, sorted |
 | `Folders(path, [options], [cancellable])` → string[] | the same for the directories |
 | `List(path, [pattern], [cancellable])` → string[] | the **names**, sorted, with no `.` or `..` — what a tree of one folder shows |
