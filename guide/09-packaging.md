@@ -55,6 +55,11 @@ Two things a packaged application changes, and both are the desktop's:
   `Cache` inside it, and in a Flatpak all are the sandbox's own. A new id starts
   with none of what the old one kept: nothing moves the folders. Nothing in the application's own
   directory is written at runtime.
+- **Everything in the project folder travels**, hidden entries aside -- a
+  database included. The packagers name each one they carry (`carries:` from
+  `tools/pack`, a line in the IDE's installer message), since one may ship on
+  purpose and one a Run left there looks the same. How to ship one is in
+  [06-data.md](06-data.md).
 
 ## Windows: a Start Menu entry, and a setup
 

@@ -879,6 +879,30 @@ db.Close();
 project directory is something people hand to each other, and an installed
 one is not writable.
 
+**Never a bare relative path**: `Database.Sqlite("clients.db")` resolves
+against the folder the program was started from -- the project folder under
+the IDE's Run (so the file is then packaged with the program), the
+installation folder from a Windows Start Menu entry (replaced by an update,
+deleted by the uninstaller), usually the home folder from a Linux menu entry.
+
+**A database the project ships on purpose** lives in the project, in a folder
+of its own. Reference data the program only reads is opened in place, so an
+update brings the new one; a starting copy the program changes is copied to
+`DataDirectory` the first time, and the copy is what it writes:
+
+```js
+const prices = Database.Sqlite(File.Join(Application.Directory, "data", "prices.db"));
+
+const mine = File.Join(Application.DataDirectory, "clients.db");
+if (!File.Exists(mine))
+    File.Copy(File.Join(Application.Directory, "data", "clients.db"), mine);
+const db = Database.Sqlite(mine);
+```
+
+The Windows installer and `tools/pack` name every database they carry
+(`Package.dataFiles`), which is how one a Run left in the project is seen
+before it ships.
+
 A `Query` runs SQL when a shape is the wrong tool, and `Transaction(fn)` makes a
 group of statements atomic. **In sqlite a `Decimal` column is `TEXT`**, so `SUM` over it
 comes back a `REAL` and loses the scale: a total is computed in the program, or
@@ -1106,6 +1130,11 @@ Two things a packaged application changes, and both are the desktop's:
   `Cache` inside it, and in a Flatpak all are the sandbox's own. A new id starts
   with none of what the old one kept: nothing moves the folders. Nothing in the application's own
   directory is written at runtime.
+- **Everything in the project folder travels**, hidden entries aside -- a
+  database included. The packagers name each one they carry (`carries:` from
+  `tools/pack`, a line in the IDE's installer message), since one may ship on
+  purpose and one a Run left there looks the same. How to ship one is in
+  [06-data.md](06-data.md).
 
 ## Windows: a Start Menu entry, and a setup
 
@@ -5159,7 +5188,7 @@ Inherits `Component`. Own members:
 
 | Member | |
 |---|---|
-| `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went |
+| `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went, and in `Data` the database files the copy carries (`dataFiles`) |
 
 ## pdfview
 
