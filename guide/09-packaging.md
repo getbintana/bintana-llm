@@ -45,9 +45,21 @@ Two things a packaged application changes, and both are the desktop's:
   what it may reach, and `--filesystem=home` is wanted even with a working
   portal because the portal hands over one file at a time at a path that dies
   with the session.
-- **The settings directory is per project**, `Application.ConfigDirectory`:
-  `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
-  application's own directory is written at runtime.
+- **The application's own directories are named by its id.** Settings go in
+  `Application.ConfigDirectory`, `~/.config/<id>` -- `Settings.Get`/`Set` write
+  there; what the application makes and keeps -- a database, a saved document,
+  a download -- goes in `Application.DataDirectory`, `~/.local/share/<id>`; and
+  what can be thrown away and made again -- thumbnails, a cached download --
+  in `Application.CacheDirectory`, `~/.cache/<id>`. All three are created at
+  startup; on Windows the first two are `%LOCALAPPDATA%\<id>` and the cache is
+  `Cache` inside it, and in a Flatpak all are the sandbox's own. A new id starts
+  with none of what the old one kept: nothing moves the folders. Nothing in the application's own
+  directory is written at runtime.
+- **Everything in the project folder travels**, hidden entries aside -- a
+  database included. The packagers name each one they carry (`carries:` from
+  `tools/pack`, a line in the IDE's installer message), since one may ship on
+  purpose and one a Run left there looks the same. How to ship one is in
+  [06-data.md](06-data.md).
 
 ## Windows: a Start Menu entry, and a setup
 
@@ -65,7 +77,9 @@ the Windows halves:
   from the metainfo, `Nsis.Stage` copies the payload, `Nsis.Build(script, exe)`
   compiles it with `makensis`, and `Nsis.Ico(png)` turns the project's PNG into
   the `.ico` Windows wants. The result needs no administrator and installs into
-  the user's own directory.
+  the user's own directory. It is named after the application,
+  `<Name>-<version>-setup.exe` (`Setup` in what `Nsis.Script` answers), so a new
+  project's -- which starts at `version` 0.1.0 -- is `MyApp-0.1.0-setup.exe`.
 - **`Application.Id` is the AppUserModelID** on Windows — see
   [01-project.md](01-project.md) — so the taskbar groups the running window with
   the shortcut rather than showing the runtime's own icon.

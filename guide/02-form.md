@@ -81,7 +81,10 @@ one database; a `Model` is one record over one table**, so a form with two
 tables has two models and still one connection. `Record` names the `.record`
 and `TableName` the table; `Model.Table` creates the table from the shape on
 first use. A `Connection` is a sqlite file (`Path`, relative to the project or
-absolute for one outside it) unless it says
+absolute for one outside it; a database the application writes belongs in
+`Application.DataDirectory`, so set
+`this.Db.Path = File.Join(Application.DataDirectory, "pulse.db")` in `Form_Open`,
+before the first use) unless it says
 `"Driver": "Odbc"`, and then it is a server (`ConnectionString`, `User`) -- whose
 **password is set in `Form_Open`** (`this.Db.Password = Environment.Get("…")`),
 never in the `.form`. A part is a `FormPart` and declares `static Properties` and

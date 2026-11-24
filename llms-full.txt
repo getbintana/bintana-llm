@@ -95,16 +95,23 @@ myapp/
 
 | key | meaning |
 |---|---|
-| `name` | what a dialog says it is, and the folder of its settings |
-| `id` | the window's class, a reverse-DNS application id (`StartupWMClass`, Wayland's app id). Required when the project has a window and a desktop is going to start it; refused at load when it is not one |
+| `name` | what a dialog says it is |
+| `id` | **required**: a reverse-DNS application id. It names the folders the application keeps its settings and data in, and it is the window's class (`StartupWMClass`, Wayland's app id). A project with `startup` or `main` and no `id` does not start; one that is not an application id is refused at load. A library needs none |
 | `startup` | the class to open: the program draws |
 | `main` | **instead of `startup`**: a function to call, and the program never initialises GTK -- no window, and it ends when nothing is owed an answer. For a build step or a tool |
-| `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. Needs an `id`; refused at load without one |
+| `singleInstance` | `true`: a second run hands its arguments to the first (`Application.OnSecondInstance(args, directory)`) and exits, and the first's window comes forward. The instances find each other by the `id` |
 | `privileged` | project directories under this one that `Privilege.Run`/`Privilege.Wait` may run elevated. Each must be a `main` project; a window is refused |
 | `sources` | the `.js` files, **in load order**: a class that another extends or uses in a `static` field has to come first |
 | `uses` | libraries of shared classes, by name: `["charts"]`. See [08-libraries.md](08-libraries.md) |
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
+
+**Every application declares an `id`, and the runtime will not start one
+without it**: the id is where its settings and its data are kept
+(`Application.ConfigDirectory` is `~/.config/<id>`, `Application.DataDirectory`
+is `~/.local/share/<id>`), and its window, its menu entry and its package are
+named after it. Without one, `bintana` exits `2` and says what to add; `bintana
+check` says it first.
 
 **On Windows the same `id` is the process's AppUserModelID**, set with
 `SetCurrentProcessExplicitAppUserModelID`: it is what groups the running window
@@ -217,7 +224,10 @@ one database; a `Model` is one record over one table**, so a form with two
 tables has two models and still one connection. `Record` names the `.record`
 and `TableName` the table; `Model.Table` creates the table from the shape on
 first use. A `Connection` is a sqlite file (`Path`, relative to the project or
-absolute for one outside it) unless it says
+absolute for one outside it; a database the application writes belongs in
+`Application.DataDirectory`, so set
+`this.Db.Path = File.Join(Application.DataDirectory, "pulse.db")` in `Form_Open`,
+before the first use) unless it says
 `"Driver": "Odbc"`, and then it is a server (`ConnectionString`, `User`) -- whose
 **password is set in `Form_Open`** (`this.Db.Password = Environment.Get("…")`),
 never in the `.form`. A part is a `FormPart` and declares `static Properties` and
@@ -854,7 +864,7 @@ class Client extends Record {
     static Fields = { Id: Field.Int({ key: true }), Name: Field.Text() };
 }
 
-const db = Database.Sqlite("clients.db");
+const db = Database.Sqlite(File.Join(Application.DataDirectory, "clients.db"));
 const clients = db.Table("clients", Client);
 clients.All();                     // every row, or clients.Where("balance > ?", 0)
 clients.Insert(client);
@@ -864,6 +874,34 @@ db.Close();
 ```
 
 `Connection` is the base class; `Database.Sqlite(path)` is the driver in C.
+**A database the application keeps goes in `Application.DataDirectory`**
+(`~/.local/share/<id>`, created at startup), never beside `project.btp`: the
+project directory is something people hand to each other, and an installed
+one is not writable.
+
+**Never a bare relative path**: `Database.Sqlite("clients.db")` resolves
+against the folder the program was started from -- the project folder under
+the IDE's Run (so the file is then packaged with the program), the
+installation folder from a Windows Start Menu entry (replaced by an update,
+deleted by the uninstaller), usually the home folder from a Linux menu entry.
+
+**A database the project ships on purpose** lives in the project, in a folder
+of its own. Reference data the program only reads is opened in place, so an
+update brings the new one; a starting copy the program changes is copied to
+`DataDirectory` the first time, and the copy is what it writes:
+
+```js
+const prices = Database.Sqlite(File.Join(Application.Directory, "data", "prices.db"));
+
+const mine = File.Join(Application.DataDirectory, "clients.db");
+if (!File.Exists(mine))
+    File.Copy(File.Join(Application.Directory, "data", "clients.db"), mine);
+const db = Database.Sqlite(mine);
+```
+
+The Windows installer and `tools/pack` name every database they carry
+(`Package.dataFiles`), which is how one a Run left in the project is seen
+before it ships.
 
 A `Query` runs SQL when a shape is the wrong tool, and `Transaction(fn)` makes a
 group of statements atomic. **In sqlite a `Decimal` column is `TEXT`**, so `SUM` over it
@@ -1082,9 +1120,21 @@ Two things a packaged application changes, and both are the desktop's:
   what it may reach, and `--filesystem=home` is wanted even with a working
   portal because the portal hands over one file at a time at a path that dies
   with the session.
-- **The settings directory is per project**, `Application.ConfigDirectory`:
-  `~/.config/bintana/<name>`. `Settings.Get`/`Set` write there; nothing in the
-  application's own directory is written at runtime.
+- **The application's own directories are named by its id.** Settings go in
+  `Application.ConfigDirectory`, `~/.config/<id>` -- `Settings.Get`/`Set` write
+  there; what the application makes and keeps -- a database, a saved document,
+  a download -- goes in `Application.DataDirectory`, `~/.local/share/<id>`; and
+  what can be thrown away and made again -- thumbnails, a cached download --
+  in `Application.CacheDirectory`, `~/.cache/<id>`. All three are created at
+  startup; on Windows the first two are `%LOCALAPPDATA%\<id>` and the cache is
+  `Cache` inside it, and in a Flatpak all are the sandbox's own. A new id starts
+  with none of what the old one kept: nothing moves the folders. Nothing in the application's own
+  directory is written at runtime.
+- **Everything in the project folder travels**, hidden entries aside -- a
+  database included. The packagers name each one they carry (`carries:` from
+  `tools/pack`, a line in the IDE's installer message), since one may ship on
+  purpose and one a Run left there looks the same. How to ship one is in
+  [06-data.md](06-data.md).
 
 ## Windows: a Start Menu entry, and a setup
 
@@ -1102,7 +1152,9 @@ the Windows halves:
   from the metainfo, `Nsis.Stage` copies the payload, `Nsis.Build(script, exe)`
   compiles it with `makensis`, and `Nsis.Ico(png)` turns the project's PNG into
   the `.ico` Windows wants. The result needs no administrator and installs into
-  the user's own directory.
+  the user's own directory. It is named after the application,
+  `<Name>-<version>-setup.exe` (`Setup` in what `Nsis.Script` answers), so a new
+  project's -- which starts at `version` 0.1.0 -- is `MyApp-0.1.0-setup.exe`.
 - **`Application.Id` is the AppUserModelID** on Windows — see
   [01-project.md](01-project.md) — so the taskbar groups the running window with
   the shortcut rather than showing the runtime's own icon.
@@ -3675,8 +3727,10 @@ Inherits `Control`. Own members:
 ### Application
 
 | `Arguments` | whatever followed the project directory on the command line, as an array |
+| `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
 | `CheckSource(text)` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
-| `ConfigDirectory` | `~/.config/bintana/<name>`, **created at startup**, which is where anything the application remembers belongs. [`Settings`](docs/reference/globals/Settings.md) writes there; nothing of yours should go in the project directory, which is a thing people hand to each other |
+| `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
+| `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
@@ -4890,6 +4944,7 @@ Inherits `Control`. Own members:
 | `IdFor(name)` | the id for a name -- letters, digits, `-`, `_` and `.` -- made from what was typed |
 | `Install(project, fields)` | writes the entry, replacing this project's old one under another id; answers its path |
 | `Installed(project)` | the entry that points at this project, or `null` |
+| `Kept(id)` | the folders an uninstall leaves behind: the application's config, data and cache, those that exist |
 | `List()` | every entry this user has that the IDE installed, sorted by the name the menu shows |
 | `Uninstall(id)` | removes the entry, answering whether there was one |
 
@@ -5135,7 +5190,7 @@ Inherits `Component`. Own members:
 
 | Member | |
 |---|---|
-| `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went |
+| `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went, and in `Data` the database files the copy carries (`dataFiles`) |
 
 ## pdfview
 

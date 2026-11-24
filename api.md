@@ -2002,8 +2002,10 @@ Inherits `Control`. Own members:
 ### Application
 
 | `Arguments` | whatever followed the project directory on the command line, as an array |
+| `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
 | `CheckSource(text)` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
-| `ConfigDirectory` | `~/.config/bintana/<name>`, **created at startup**, which is where anything the application remembers belongs. [`Settings`](docs/reference/globals/Settings.md) writes there; nothing of yours should go in the project directory, which is a thing people hand to each other |
+| `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
+| `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
@@ -3217,6 +3219,7 @@ Inherits `Control`. Own members:
 | `IdFor(name)` | the id for a name -- letters, digits, `-`, `_` and `.` -- made from what was typed |
 | `Install(project, fields)` | writes the entry, replacing this project's old one under another id; answers its path |
 | `Installed(project)` | the entry that points at this project, or `null` |
+| `Kept(id)` | the folders an uninstall leaves behind: the application's config, data and cache, those that exist |
 | `List()` | every entry this user has that the IDE installed, sorted by the name the menu shows |
 | `Uninstall(id)` | removes the entry, answering whether there was one |
 
@@ -3462,7 +3465,7 @@ Inherits `Component`. Own members:
 
 | Member | |
 |---|---|
-| `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went |
+| `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went, and in `Data` the database files the copy carries (`dataFiles`) |
 
 ## pdfview
 

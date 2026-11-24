@@ -61,7 +61,7 @@ class Client extends Record {
     static Fields = { Id: Field.Int({ key: true }), Name: Field.Text() };
 }
 
-const db = Database.Sqlite("clients.db");
+const db = Database.Sqlite(File.Join(Application.DataDirectory, "clients.db"));
 const clients = db.Table("clients", Client);
 clients.All();                     // every row, or clients.Where("balance > ?", 0)
 clients.Insert(client);
@@ -71,6 +71,34 @@ db.Close();
 ```
 
 `Connection` is the base class; `Database.Sqlite(path)` is the driver in C.
+**A database the application keeps goes in `Application.DataDirectory`**
+(`~/.local/share/<id>`, created at startup), never beside `project.btp`: the
+project directory is something people hand to each other, and an installed
+one is not writable.
+
+**Never a bare relative path**: `Database.Sqlite("clients.db")` resolves
+against the folder the program was started from -- the project folder under
+the IDE's Run (so the file is then packaged with the program), the
+installation folder from a Windows Start Menu entry (replaced by an update,
+deleted by the uninstaller), usually the home folder from a Linux menu entry.
+
+**A database the project ships on purpose** lives in the project, in a folder
+of its own. Reference data the program only reads is opened in place, so an
+update brings the new one; a starting copy the program changes is copied to
+`DataDirectory` the first time, and the copy is what it writes:
+
+```js
+const prices = Database.Sqlite(File.Join(Application.Directory, "data", "prices.db"));
+
+const mine = File.Join(Application.DataDirectory, "clients.db");
+if (!File.Exists(mine))
+    File.Copy(File.Join(Application.Directory, "data", "clients.db"), mine);
+const db = Database.Sqlite(mine);
+```
+
+The Windows installer and `tools/pack` name every database they carry
+(`Package.dataFiles`), which is how one a Run left in the project is seen
+before it ships.
 
 A `Query` runs SQL when a shape is the wrong tool, and `Transaction(fn)` makes a
 group of statements atomic. **In sqlite a `Decimal` column is `TEXT`**, so `SUM` over it

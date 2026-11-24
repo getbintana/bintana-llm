@@ -1,5 +1,6 @@
 {
   "name": "llms",
+  "id": "io.github.getbintana.llm.Llms",
   "main": "Main",
   "version": "1.0",
   "description": "Concatenates the guide and the generated API into llms-full.txt, one file for one fetch",
