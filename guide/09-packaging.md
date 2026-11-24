@@ -77,7 +77,9 @@ the Windows halves:
   from the metainfo, `Nsis.Stage` copies the payload, `Nsis.Build(script, exe)`
   compiles it with `makensis`, and `Nsis.Ico(png)` turns the project's PNG into
   the `.ico` Windows wants. The result needs no administrator and installs into
-  the user's own directory.
+  the user's own directory. It is named after the application,
+  `<Name>-<version>-setup.exe` (`Setup` in what `Nsis.Script` answers), so a new
+  project's -- which starts at `version` 0.1.0 -- is `MyApp-0.1.0-setup.exe`.
 - **`Application.Id` is the AppUserModelID** on Windows — see
   [01-project.md](01-project.md) — so the taskbar groups the running window with
   the shortcut rather than showing the runtime's own icon.
