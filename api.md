@@ -1161,6 +1161,7 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
+| `FollowFocus` | whether the view scrolls to show a control inside it that takes the focus -- Tab to a field below the fold and it comes into view |
 | `ScrollMaxX` | the largest `ScrollX` that still shows content: the content's width minus one view |
 | `ScrollMaxY` | the same downwards |
 | `ScrollX` | how far across it is scrolled, in pixels |
@@ -2393,9 +2394,9 @@ Inherits `Control`. Own members:
 
 ### Message
 
-| `Error(text, ...args)` | something failed; the same as `Info` in every other respect |
-| `Info(text, ...args)` | something happened |
-| `Warning(text, ...args)` | something is not right; the same as `Info` in every other respect |
+| `Error(text, ...args, [done])` | something failed; the same as `Info` in every other respect |
+| `Info(text, ...args, [done])` | something happened |
+| `Warning(text, ...args, [done])` | something is not right; the same as `Info` in every other respect |
 
 ### Multipart
 

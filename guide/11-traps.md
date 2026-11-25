@@ -43,6 +43,11 @@ otherwise close the file it was just told to read.
 returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.
 
+**A `Message` returns at once, so what comes after it does not wait.**
+`Message.Error("Cannot open {0}", path); Application.Quit(1);` quits before
+the error is read. A function last is `done`, run once the message is closed:
+`Message.Error("Cannot open {0}", path, () => Application.Quit(1))`.
+
 **A `Task`'s `Stop()` reaches a blocking call only if `Run` handed it the
 token.** `Exec.Wait`, `Http.*Wait`, the file verbs, `File.Hash`, `Gzip`,
 `Zlib` and `ZipArchive.ExtractAll` take a `Cancellable` as their **last

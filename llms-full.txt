@@ -1654,6 +1654,11 @@ otherwise close the file it was just told to read.
 returns an answer. A question is a form and the answer is a callback; a
 sequence is written as callbacks. `async` is refused at the word, on purpose.
 
+**A `Message` returns at once, so what comes after it does not wait.**
+`Message.Error("Cannot open {0}", path); Application.Quit(1);` quits before
+the error is read. A function last is `done`, run once the message is closed:
+`Message.Error("Cannot open {0}", path, () => Application.Quit(1))`.
+
 **A `Task`'s `Stop()` reaches a blocking call only if `Run` handed it the
 token.** `Exec.Wait`, `Http.*Wait`, the file verbs, `File.Hash`, `Gzip`,
 `Zlib` and `ZipArchive.ExtractAll` take a `Cancellable` as their **last
@@ -2902,6 +2907,7 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
+| `FollowFocus` | whether the view scrolls to show a control inside it that takes the focus -- Tab to a field below the fold and it comes into view |
 | `ScrollMaxX` | the largest `ScrollX` that still shows content: the content's width minus one view |
 | `ScrollMaxY` | the same downwards |
 | `ScrollX` | how far across it is scrolled, in pixels |
@@ -4134,9 +4140,9 @@ Inherits `Control`. Own members:
 
 ### Message
 
-| `Error(text, ...args)` | something failed; the same as `Info` in every other respect |
-| `Info(text, ...args)` | something happened |
-| `Warning(text, ...args)` | something is not right; the same as `Info` in every other respect |
+| `Error(text, ...args, [done])` | something failed; the same as `Info` in every other respect |
+| `Info(text, ...args, [done])` | something happened |
+| `Warning(text, ...args, [done])` | something is not right; the same as `Info` in every other respect |
 
 ### Multipart
 
