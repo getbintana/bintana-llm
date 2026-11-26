@@ -223,13 +223,14 @@ the form's own keys. So do the two that talk to the outside world, a
 
 ```js
 Clock_Tick() { LblTime.Text = Time.Now; }
-this.Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
-this.Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
+Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
+Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
 ```
 
-The form reaches each as `this.Clock`, `this.Db`, `this.Checks` and
-`this.Api` -- a part is not a control and is not in the bare-name scope -- and
-a Timer's event is the same `<Name>_<Event>` a control uses.
+The form reaches each as `Clock`, `Db`, `Checks` and `Api` in its methods
+(`this.Clock` anywhere else) -- a part is not a control, but it is in the
+bare-name scope too -- and a Timer's event is the same `<Name>_<Event>` a
+control uses.
 `Enabled: true` starts a Timer when the form loads, a form that closes stops
 its timers, closes its connection and drops its client. **One `Connection` is
 one database; a `Model` is one record over one table**, so a form with two
@@ -526,10 +527,11 @@ class MainForm extends Form {
 }
 ```
 
-- A control in `children` is a name. `TxtName` and `this.TxtName` are the same
-  control; `this.` reaches it too, and is the way around a local of that name.
-  It is also how the form itself, its fields and methods, a menu item, a part
-  and a control made in code are reached -- those are not in the bare scope.
+- A control in `children` and a part in `components` are names. `TxtName` and
+  `this.TxtName` are the same control, and so are `Clock` and `this.Clock`;
+  `this.` reaches it too, and is the way around a local of that name. It is
+  also how the form itself, its fields and methods, a menu item and a control
+  made in code are reached -- those are not in the bare scope.
 - **A control's name is read-only.** `TxtName = …`, `TxtName++`,
   `delete TxtName` and `for (TxtName of …)` are refused when the file is
   compiled -- the name is the form's, not the method's. Its properties are
@@ -539,8 +541,7 @@ class MainForm extends Form {
   the control when one does.
 - Not in scope: the constructor, `static` methods and class field
   initializers, where there is no instance or no form yet; a **menu item**
-  (`this.MnuSave`); a **part** (`this.Clock`, `this.Db`); and a control the
-  code makes.
+  (`this.MnuSave`); and a control the code makes.
 - A control may not take a name the program already has -- a class, a
   function, an `import`, an export or a top-level variable of the project, or
   a runtime global. A form that declares one refuses to load and the project

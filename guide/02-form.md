@@ -72,13 +72,14 @@ the form's own keys. So do the two that talk to the outside world, a
 
 ```js
 Clock_Tick() { LblTime.Text = Time.Now; }
-this.Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
-this.Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
+Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
+Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
 ```
 
-The form reaches each as `this.Clock`, `this.Db`, `this.Checks` and
-`this.Api` -- a part is not a control and is not in the bare-name scope -- and
-a Timer's event is the same `<Name>_<Event>` a control uses.
+The form reaches each as `Clock`, `Db`, `Checks` and `Api` in its methods
+(`this.Clock` anywhere else) -- a part is not a control, but it is in the
+bare-name scope too -- and a Timer's event is the same `<Name>_<Event>` a
+control uses.
 `Enabled: true` starts a Timer when the form loads, a form that closes stops
 its timers, closes its connection and drops its client. **One `Connection` is
 one database; a `Model` is one record over one table**, so a form with two

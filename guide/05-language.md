@@ -134,10 +134,11 @@ class MainForm extends Form {
 }
 ```
 
-- A control in `children` is a name. `TxtName` and `this.TxtName` are the same
-  control; `this.` reaches it too, and is the way around a local of that name.
-  It is also how the form itself, its fields and methods, a menu item, a part
-  and a control made in code are reached -- those are not in the bare scope.
+- A control in `children` and a part in `components` are names. `TxtName` and
+  `this.TxtName` are the same control, and so are `Clock` and `this.Clock`;
+  `this.` reaches it too, and is the way around a local of that name. It is
+  also how the form itself, its fields and methods, a menu item and a control
+  made in code are reached -- those are not in the bare scope.
 - **A control's name is read-only.** `TxtName = …`, `TxtName++`,
   `delete TxtName` and `for (TxtName of …)` are refused when the file is
   compiled -- the name is the form's, not the method's. Its properties are
@@ -147,8 +148,7 @@ class MainForm extends Form {
   the control when one does.
 - Not in scope: the constructor, `static` methods and class field
   initializers, where there is no instance or no form yet; a **menu item**
-  (`this.MnuSave`); a **part** (`this.Clock`, `this.Db`); and a control the
-  code makes.
+  (`this.MnuSave`); and a control the code makes.
 - A control may not take a name the program already has -- a class, a
   function, an `import`, an export or a top-level variable of the project, or
   a runtime global. A form that declares one refuses to load and the project
