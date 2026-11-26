@@ -193,10 +193,13 @@ Every control has `Name`, `X`, `Y`, `Width`, `Height`, `MinWidth`, `MinHeight`,
 [bintana-docs](https://github.com/getbintana/bintana-docs), and `Widget`
 inherits them all.
 
-A control named `TextBox1` is `this.TextBox1` in the class beside the file,
-and `TextBox1_Change` is its change handler -- see [03-events.md](03-events.md).
+A control named `TextBox1` is `TextBox1` in the class beside the file, and
+`TextBox1_Change` is its change handler -- see [03-events.md](03-events.md).
+What that scope is, and what is not in it, is in
+[05-language.md](05-language.md#the-forms-controls-are-names).
 Naming a control `Actions`, `Menus`, `Controls`, `DefaultButton` or
-`CancelButton` is refused, with a sentence: those are the form's own.
+`CancelButton` is refused, with a sentence: those are the form's own. So is a
+name the project or the runtime declares at top level.
 
 ### Parts: what has no rectangle
 
@@ -219,13 +222,14 @@ the form's own keys. So do the two that talk to the outside world, a
 ```
 
 ```js
-Clock_Tick() { this.LblTime.Text = Time.Now; }
+Clock_Tick() { LblTime.Text = Time.Now; }
 this.Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
-this.Api.Get("/status", {}, (res) => this.Lbl.Text = res.Body.ToText());
+this.Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
 ```
 
 The form reaches each as `this.Clock`, `this.Db`, `this.Checks` and
-`this.Api`, and a Timer's event is the same `<Name>_<Event>` a control uses.
+`this.Api` -- a part is not a control and is not in the bare-name scope -- and
+a Timer's event is the same `<Name>_<Event>` a control uses.
 `Enabled: true` starts a Timer when the form loads, a form that closes stops
 its timers, closes its connection and drops its client. **One `Connection` is
 one database; a `Model` is one record over one table**, so a form with two
@@ -259,16 +263,16 @@ is registered, nothing is connected, there is no `addEventListener`.
 class MainForm extends Form {
 
     Form_Open() {
-        this.TextBox1.SetFocus();       // the window is built; it is not shown yet
+        TextBox1.SetFocus();            // the window is built; it is not shown yet
     }
 
     Button1_Click() {
-        const name = this.TextBox1.Text.trim();
+        const name = TextBox1.Text.trim();
         if (name) Message.Info("Hello {0}!", name);
     }
 
     TextBox1_Change() {
-        this.BtnOk.Enabled = this.TextBox1.Text.trim() !== "";
+        BtnOk.Enabled = TextBox1.Text.trim() !== "";
     }
 
     Form_KeyPress(key) {
@@ -408,7 +412,7 @@ function money(n) { return Locale.Currency(n, 2); }
 
 /* MainForm.js — no import of any kind */
 class MainForm extends Form {
-    Form_Open() { this.Lbl.Text = money(19.9); }
+    Form_Open() { Lbl.Text = money(19.9); }
 }
 ```
 
@@ -504,6 +508,44 @@ Widgets.Stepper = class Stepper extends Component { … };
 
 A namespace is an ordinary object. `Namespace("A.B")` creates both levels.
 
+## The form's controls are names
+
+In the class a `.form` names, the controls declared in it are in scope in every
+instance method, at any depth:
+
+```js
+class MainForm extends Form {
+    Form_Open() {
+        TxtName.SetFocus();
+        Ok.Enabled = TxtName.Text.trim() !== "";
+    }
+
+    Ok_Click() { this.greet(TxtName.Text); }
+
+    greet(who) { Hello.Text = `Hello, ${who}`; }
+}
+```
+
+- A control in `children` is a name. `TxtName` and `this.TxtName` are the same
+  control; `this.` reaches it too, and is the way around a local of that name.
+  It is also how the form itself, its fields and methods, a menu item, a part
+  and a control made in code are reached -- those are not in the bare scope.
+- **A control's name is read-only.** `TxtName = …`, `TxtName++`,
+  `delete TxtName` and `for (TxtName of …)` are refused when the file is
+  compiled -- the name is the form's, not the method's. Its properties are
+  ordinary: `TxtName.Text = …`, `delete TxtName.Tag`.
+- **It is a scope, not a rewrite.** A parameter, a local or a nested function
+  of the same name wins, as in any JavaScript; write `this.TxtName` to reach
+  the control when one does.
+- Not in scope: the constructor, `static` methods and class field
+  initializers, where there is no instance or no form yet; a **menu item**
+  (`this.MnuSave`); a **part** (`this.Clock`, `this.Db`); and a control the
+  code makes.
+- A control may not take a name the program already has -- a class, a
+  function, an `import`, an export or a top-level variable of the project, or
+  a runtime global. A form that declares one refuses to load and the project
+  check reports it; rename the control.
+
 ## What is not installed
 
 Not present at all, and referencing one is a `ReferenceError`:
@@ -530,7 +572,7 @@ the person gets the hint, not only the terminal:
 
 ```js
 try { setTimeout(tick, 0); }
-catch (e) { this.Status.Text = e.message; }
+catch (e) { Status.Text = e.message; }
 // setTimeout is not defined: use Timer.After(delay, tick) — the delay comes first
 ```
 
@@ -742,7 +784,7 @@ async Btn_Click() { const path = await Dialog.OpenFile("Open"); }
 /* right */
 Btn_Click() {
     Dialog.OpenFile("Open", { Filters: [["Notes", "*.txt"]] },
-        (path) => { this.Editor.Text = File.Load(path); this.path = path; });
+        (path) => { Editor.Text = File.Load(path); this.path = path; });
 }
 ```
 
@@ -750,11 +792,11 @@ A sequence is a chain, and the state it carries lives on the form:
 
 ```js
 BtnBuild_Click() {
-    this.BtnBuild.Enabled = false;
+    BtnBuild.Enabled = false;
     Exec(["make", "-j4"], { Directory: this.dir },
-         (line) => this.Log.Append(line + "\n"),
+         (line) => Log.Append(line + "\n"),
          (code) => {
-             this.BtnBuild.Enabled = true;
+             BtnBuild.Enabled = true;
              if (code === 0) this.deploy();          /* then this */
              else Message.Error("Build failed ({0})", code);
          });
@@ -794,7 +836,7 @@ keeping anyway, because it says out loud what the file is and it survives being
 read outside this runtime.
 
 **And it is what makes `bintana --strict` possible.** Under that switch a control
-or a `Record` is non-extensible, so `this.Lbl.Txt = "x"` -- a property no `Label`
+or a `Record` is non-extensible, so `Lbl.Txt = "x"` -- a property no `Label`
 has -- or `row.Nmae = "x"` -- a field the shape does not declare -- throws where
 it is written instead of creating an own property and doing nothing forever. In
 sloppy mode that refusal would be silent, which would make the whole switch
@@ -1300,7 +1342,7 @@ to learn.
 `"../MainForm.js"` in `sources` evaluates the class, and that is all it does:
 a `.form` is looked for **under the project being run**, and
 `Application.Directory` is that project's too. So the class loads, its handlers
-run, and every `this.<control>` is `undefined` — silently, because a form with no
+run, and every control it names is `undefined` — silently, because a form with no
 `.form` is legal and built from code. Symlink or copy what it needs:
 
 ```
@@ -3684,7 +3726,7 @@ Inherits `Control`. Own members:
 | `Move(x, y)` | `X` and `Y` together, because that reads better in a loop |
 | `MoveBackward()` | one place toward the back, where `Lower` goes all the way |
 | `MoveForward()` | **one place** toward the front, among its siblings -- `Raise` takes it all the way |
-| `Name` | how the form reaches it — `this.BtnSave` — and the prefix its handlers carry |
+| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry |
 | `New(type)` → Widget | makes one |
 | `On(event, fn)` | installs **this control's own** handler for an event, for a control built in code: no name, and nothing left on the form to delete |
 | `Opacity` | `0`…`1`, where `1` is *nothing said* |
@@ -3750,12 +3792,13 @@ Inherits `Control`. Own members:
 
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
-| `CheckSource(text)` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
+| `CheckSource(text, [class], [names])` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
+| `FormUses(text, class, names)` → { Name, Line, Column }[] | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in |
 | `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
 | `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm` |
 | `HasCommand(name)` | whether that program is on the PATH |

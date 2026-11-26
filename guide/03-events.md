@@ -7,16 +7,16 @@ is registered, nothing is connected, there is no `addEventListener`.
 class MainForm extends Form {
 
     Form_Open() {
-        this.TextBox1.SetFocus();       // the window is built; it is not shown yet
+        TextBox1.SetFocus();            // the window is built; it is not shown yet
     }
 
     Button1_Click() {
-        const name = this.TextBox1.Text.trim();
+        const name = TextBox1.Text.trim();
         if (name) Message.Info("Hello {0}!", name);
     }
 
     TextBox1_Change() {
-        this.BtnOk.Enabled = this.TextBox1.Text.trim() !== "";
+        BtnOk.Enabled = TextBox1.Text.trim() !== "";
     }
 
     Form_KeyPress(key) {

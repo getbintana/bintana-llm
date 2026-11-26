@@ -66,7 +66,7 @@ to learn.
 `"../MainForm.js"` in `sources` evaluates the class, and that is all it does:
 a `.form` is looked for **under the project being run**, and
 `Application.Directory` is that project's too. So the class loads, its handlers
-run, and every `this.<control>` is `undefined` — silently, because a form with no
+run, and every control it names is `undefined` — silently, because a form with no
 `.form` is legal and built from code. Symlink or copy what it needs:
 
 ```

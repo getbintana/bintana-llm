@@ -20,7 +20,7 @@ function money(n) { return Locale.Currency(n, 2); }
 
 /* MainForm.js — no import of any kind */
 class MainForm extends Form {
-    Form_Open() { this.Lbl.Text = money(19.9); }
+    Form_Open() { Lbl.Text = money(19.9); }
 }
 ```
 
@@ -116,6 +116,44 @@ Widgets.Stepper = class Stepper extends Component { … };
 
 A namespace is an ordinary object. `Namespace("A.B")` creates both levels.
 
+## The form's controls are names
+
+In the class a `.form` names, the controls declared in it are in scope in every
+instance method, at any depth:
+
+```js
+class MainForm extends Form {
+    Form_Open() {
+        TxtName.SetFocus();
+        Ok.Enabled = TxtName.Text.trim() !== "";
+    }
+
+    Ok_Click() { this.greet(TxtName.Text); }
+
+    greet(who) { Hello.Text = `Hello, ${who}`; }
+}
+```
+
+- A control in `children` is a name. `TxtName` and `this.TxtName` are the same
+  control; `this.` reaches it too, and is the way around a local of that name.
+  It is also how the form itself, its fields and methods, a menu item, a part
+  and a control made in code are reached -- those are not in the bare scope.
+- **A control's name is read-only.** `TxtName = …`, `TxtName++`,
+  `delete TxtName` and `for (TxtName of …)` are refused when the file is
+  compiled -- the name is the form's, not the method's. Its properties are
+  ordinary: `TxtName.Text = …`, `delete TxtName.Tag`.
+- **It is a scope, not a rewrite.** A parameter, a local or a nested function
+  of the same name wins, as in any JavaScript; write `this.TxtName` to reach
+  the control when one does.
+- Not in scope: the constructor, `static` methods and class field
+  initializers, where there is no instance or no form yet; a **menu item**
+  (`this.MnuSave`); a **part** (`this.Clock`, `this.Db`); and a control the
+  code makes.
+- A control may not take a name the program already has -- a class, a
+  function, an `import`, an export or a top-level variable of the project, or
+  a runtime global. A form that declares one refuses to load and the project
+  check reports it; rename the control.
+
 ## What is not installed
 
 Not present at all, and referencing one is a `ReferenceError`:
@@ -142,7 +180,7 @@ the person gets the hint, not only the terminal:
 
 ```js
 try { setTimeout(tick, 0); }
-catch (e) { this.Status.Text = e.message; }
+catch (e) { Status.Text = e.message; }
 // setTimeout is not defined: use Timer.After(delay, tick) — the delay comes first
 ```
 
@@ -354,7 +392,7 @@ async Btn_Click() { const path = await Dialog.OpenFile("Open"); }
 /* right */
 Btn_Click() {
     Dialog.OpenFile("Open", { Filters: [["Notes", "*.txt"]] },
-        (path) => { this.Editor.Text = File.Load(path); this.path = path; });
+        (path) => { Editor.Text = File.Load(path); this.path = path; });
 }
 ```
 
@@ -362,11 +400,11 @@ A sequence is a chain, and the state it carries lives on the form:
 
 ```js
 BtnBuild_Click() {
-    this.BtnBuild.Enabled = false;
+    BtnBuild.Enabled = false;
     Exec(["make", "-j4"], { Directory: this.dir },
-         (line) => this.Log.Append(line + "\n"),
+         (line) => Log.Append(line + "\n"),
          (code) => {
-             this.BtnBuild.Enabled = true;
+             BtnBuild.Enabled = true;
              if (code === 0) this.deploy();          /* then this */
              else Message.Error("Build failed ({0})", code);
          });
@@ -406,7 +444,7 @@ keeping anyway, because it says out loud what the file is and it survives being
 read outside this runtime.
 
 **And it is what makes `bintana --strict` possible.** Under that switch a control
-or a `Record` is non-extensible, so `this.Lbl.Txt = "x"` -- a property no `Label`
+or a `Record` is non-extensible, so `Lbl.Txt = "x"` -- a property no `Label`
 has -- or `row.Nmae = "x"` -- a field the shape does not declare -- throws where
 it is written instead of creating an own property and doing nothing forever. In
 sloppy mode that refusal would be silent, which would make the whole switch

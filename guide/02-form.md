@@ -42,10 +42,13 @@ Every control has `Name`, `X`, `Y`, `Width`, `Height`, `MinWidth`, `MinHeight`,
 [bintana-docs](https://github.com/getbintana/bintana-docs), and `Widget`
 inherits them all.
 
-A control named `TextBox1` is `this.TextBox1` in the class beside the file,
-and `TextBox1_Change` is its change handler -- see [03-events.md](03-events.md).
+A control named `TextBox1` is `TextBox1` in the class beside the file, and
+`TextBox1_Change` is its change handler -- see [03-events.md](03-events.md).
+What that scope is, and what is not in it, is in
+[05-language.md](05-language.md#the-forms-controls-are-names).
 Naming a control `Actions`, `Menus`, `Controls`, `DefaultButton` or
-`CancelButton` is refused, with a sentence: those are the form's own.
+`CancelButton` is refused, with a sentence: those are the form's own. So is a
+name the project or the runtime declares at top level.
 
 ### Parts: what has no rectangle
 
@@ -68,13 +71,14 @@ the form's own keys. So do the two that talk to the outside world, a
 ```
 
 ```js
-Clock_Tick() { this.LblTime.Text = Time.Now; }
+Clock_Tick() { LblTime.Text = Time.Now; }
 this.Checks.Insert(new Check({ At: Time.Now, Site: "api", Url: "/health" }));
-this.Api.Get("/status", {}, (res) => this.Lbl.Text = res.Body.ToText());
+this.Api.Get("/status", {}, (res) => Lbl.Text = res.Body.ToText());
 ```
 
 The form reaches each as `this.Clock`, `this.Db`, `this.Checks` and
-`this.Api`, and a Timer's event is the same `<Name>_<Event>` a control uses.
+`this.Api` -- a part is not a control and is not in the bare-name scope -- and
+a Timer's event is the same `<Name>_<Event>` a control uses.
 `Enabled: true` starts a Timer when the form loads, a form that closes stops
 its timers, closes its connection and drops its client. **One `Connection` is
 one database; a `Model` is one record over one table**, so a form with two

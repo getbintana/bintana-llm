@@ -1938,7 +1938,7 @@ Inherits `Control`. Own members:
 | `Move(x, y)` | `X` and `Y` together, because that reads better in a loop |
 | `MoveBackward()` | one place toward the back, where `Lower` goes all the way |
 | `MoveForward()` | **one place** toward the front, among its siblings -- `Raise` takes it all the way |
-| `Name` | how the form reaches it — `this.BtnSave` — and the prefix its handlers carry |
+| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry |
 | `New(type)` → Widget | makes one |
 | `On(event, fn)` | installs **this control's own** handler for an event, for a control built in code: no name, and nothing left on the form to delete |
 | `Opacity` | `0`…`1`, where `1` is *nothing said* |
@@ -2004,12 +2004,13 @@ Inherits `Control`. Own members:
 
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
-| `CheckSource(text)` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
+| `CheckSource(text, [class], [names])` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
+| `FormUses(text, class, names)` → { Name, Line, Column }[] | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in |
 | `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
 | `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm` |
 | `HasCommand(name)` | whether that program is on the PATH |
