@@ -97,5 +97,11 @@ never in the `.form`. A part is a `FormPart` and declares `static Properties` an
 `ServerSocket`, `UdpSocket`, `WebSocket` and `SmtpClient` are the built-ins.
 The designer puts them in a component tray, not on the canvas.
 
+**The record binding is a separate ladder**: `examples/bound` is the smallest
+(a `.record`, a control per field with `DataField`, and `Record` + `Source` in
+the form), `examples/clients` is the same over a table with the loop written
+by hand, and `examples/uptime` is the `Connection`/`Model` version. Read the
+one that looks like the screen you are writing.
+
 The `format` key is checked, and an unknown control `type` is refused by name;
 a type of the project or of a library it declares is found the same way.
