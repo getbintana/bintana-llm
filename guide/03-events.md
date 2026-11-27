@@ -63,6 +63,34 @@ Three things that are the whole of the event system:
 it open**, and returning anything else lets it go. `Close()` goes through the
 same question, so Cancel, Escape and the frame's button are one road.
 
+## Telling the person something
+
+A handler's answer often needs to be seen without taking the window:
+
+```js
+Button1_Click() {
+    this.save();
+    Toast.New("Saved").Show();
+    Toast.New("Card deleted")
+         .Action(Locale.Text("Undo"), () => this.restore())
+         .Show();
+}
+```
+
+`Toast.New` takes a msgid with `{0}` holes and translates it; `Action`,
+`Duration`, `Error` and `Position` configure the toast, each answering it so
+the calls chain; `Show()` shows it. **The form is implicit**: a toast shown in
+a handler lands in that form, `Form_Open` included, because the runtime knows
+which form is running (`Application.CurrentForm()`). A timer callback has no
+handler, so `Show()` falls back to `Application.ActiveForm()`; `Show(form)`
+names one for a background window.
+
+A toast takes no focus, blocks nothing and leaves on its own — three seconds,
+six after `Error()`, or `Duration(0)` until closed. A second toast in the same
+form replaces the first. That is the right answer for *Saved* and *Copied*; a
+`Message` is the window that waits to be read, and `Notification.Send` is the
+one that leaves the window for the desktop.
+
 The events every control raises, and what each one carries, are the
 `**event**` rows of `docs/llm/controls.md` in
 [bintana-docs](https://github.com/getbintana/bintana-docs).

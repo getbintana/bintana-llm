@@ -2002,10 +2002,12 @@ Inherits `Control`. Own members:
 
 ### Application
 
+| `ActiveForm()` → Form|null | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind) |
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
 | `CheckSource(text, [class], [names])` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
+| `CurrentForm()` → Form|null | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later) |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
@@ -2722,6 +2724,17 @@ Inherits `Control`. Own members:
 | `Start(delay)` | starts it, after `delay` when one is given, else after its own `Delay`; answers the timer |
 | `Stop()` | stops it; answers the timer |
 | `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
+
+### Toast
+
+| `Action(label, handler)` | the one button the toast carries |
+| `Current(form)` | the panel showing in `form` (or in the current/active form), or `null` when there is none |
+| `Dismiss(form)` | take the toast out of `form` (or the current/active one) now; answers the panel it took out, or `null` |
+| `Duration(seconds)` | how long it stays, in seconds |
+| `Error()` | an error: red words and six seconds instead of three; answers the toast |
+| `New(text, ...args)` | the toast this builder describes |
+| `Position(where)` | where it sits |
+| `Show(form)` | show it in `form`, or in the form whose event is running, or in the active window's |
 
 ### Tray
 
