@@ -5,7 +5,7 @@
 class MainForm extends Form {
 
     Form_Open() {
-        this.TextBox1.SetFocus();
+        TextBox1.SetFocus();
 
         /* The examples are what CI runs: `--selftest` makes it quit instead of
          * waiting for a person. An application would not have this. */
@@ -14,14 +14,14 @@ class MainForm extends Form {
     }
 
     Button1_Click() {
-        const name = this.TextBox1.Text.trim();
+        const name = TextBox1.Text.trim();
         if (!name) {
             Message.Warning("Type a name first.");
             return;
         }
-        this.Label1.Text = Locale.Text("Hello {0}!", name);
-        this.TextBox1.Text = "";
-        this.TextBox1.SetFocus();
+        Label1.Text = Locale.Text("Hello {0}!", name);
+        TextBox1.Text = "";
+        TextBox1.SetFocus();
     }
 
     TextBox1_Activate() {

@@ -7,11 +7,11 @@
 class MainForm extends Form {
 
     Form_Open() {
-        this.Label2.Text = Locale.Text("Hello {0}!", "world");
+        Label2.Text = Locale.Text("Hello {0}!", "world");
 
         /* The two lines, so CI can read what the catalogue did. */
-        print("label1: " + this.Label1.Text);
-        print("label2: " + this.Label2.Text);
+        print("label1: " + Label1.Text);
+        print("label2: " + Label2.Text);
 
         if (Application.Arguments.includes("--selftest"))
             Timer.After(600, () => Application.Quit(0));
