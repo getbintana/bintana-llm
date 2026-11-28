@@ -17,8 +17,10 @@ A `Panel`, a `Frame` or a `Form` lays its children out by `X`, `Y`, `Width` and
 
 `Anchored: false` turns that off entirely, so the child sits at its coordinates
 whatever happens. `Resize(w, h)` sets both at once and `Move(x, y)` both
-coordinates; `Bounds()` answers what GTK *really* allocated, so a label declared
-120 wide that stretched its window reads 433.
+coordinates; `Bounds()` answers what GTK *really* allocated -- the face the control
+draws, border and padding included -- so a label declared 120 wide that stretched
+its window reads 433. `ClientBounds()` is the room *inside* a container, where its
+children's `X`/`Y` are measured.
 
 **A `Width` is a minimum**, except on an axis whose alignment is `Fill`, where
 it is the floor of a size that follows. A control whose natural size exceeds

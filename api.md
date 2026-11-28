@@ -1892,7 +1892,8 @@ Inherits `Control`. Own members:
 | `Available(type)` | whether **this machine** can run one |
 | `Background` | any CSS colour — a value, not a reference |
 | `Border` | width, style and colour in one string |
-| `Bounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: what GTK really allocated, in window coordinates or in the coordinates of the container you pass |
+| `Bounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass |
+| `ClientBounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in |
 | `ColumnSpan` | how many columns of a `Grid` it runs under |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
 | `Cursor` | what the pointer looks like over it |
