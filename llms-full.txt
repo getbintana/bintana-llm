@@ -3845,6 +3845,7 @@ Inherits `Control`. Own members:
 | `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm` |
 | `HasCommand(name)` | whether that program is on the PATH |
 | `HasIcon(name)` → string | whether that icon will actually **draw** something |
+| `IconFolders` | folders of icons added to the theme after the project's own `icons/` and its libraries' |
 | `Icons([contains])` → string[] | every icon name available, sorted, narrowed by substring — what an icon picker is built from |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App` |
 | `Inhibit(reason, [what])` → object | keep the session from doing something while work runs — a backup, an export, a long download |
@@ -4559,7 +4560,7 @@ Inherits `Control`. Own members:
 | `Current(form)` | the panel showing in `form` (or in the current/active form), or `null` when there is none |
 | `Dismiss(form)` | take the toast out of `form` (or the current/active one) now; answers the panel it took out, or `null` |
 | `Duration(seconds)` | how long it stays, in seconds |
-| `Error()` | an error: red words and six seconds instead of three; answers the toast |
+| `Error()` | an error: an error icon before the words, and six seconds instead of three; answers the toast |
 | `New(text, ...args)` | the toast this builder describes |
 | `Position(where)` | where it sits |
 | `Show(form)` | show it in `form`, or in the form whose event is running, or in the active window's |
@@ -5412,6 +5413,7 @@ Inherits `Component`. Own members:
 |---|---|
 | `Data` | the rows: an array of plain objects |
 | `DesignLayout(sample)` → Object | the bands as a designer stacks them: one page wide, in reading order, with every element's box |
+| `Directory(...)` | the folder an `Image` element's relative `File` is read from, for every report |
 | `Margins` | the gutter around the content, in points: one number for all four edges, or `{ Top, Right, Bottom, Left }` |
 | `Orientation` | `Portrait` `Landscape` |
 | `PageCount` | how many pages the data and the sections make |
