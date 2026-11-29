@@ -2516,6 +2516,7 @@ Inherits `Control`. Own members:
 ### Probe
 
 | `Image(path)` → { Width, Height } | the picture's pixels, from its header |
+| `Media(path)` → { Duration, Seekable, Bitrate, Container, Title, Artist, Album, Audio, Video, Tags } | what an audio or video file is, without playing it |
 | `Pdf(path)` → { Pages, Width, Height, Title, Author, Encrypted } | what a PDF is, without keeping it: how many pages, the first one's size in **points**, and what it says it is called and by whom |
 
 ### Profile
