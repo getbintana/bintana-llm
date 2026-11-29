@@ -1873,6 +1873,7 @@ Inherits `Control`. Own members:
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
 | `Click()` | presses it from code: the handler runs exactly as if the user had, once per call |
 | `Default` | Enter on this form presses it |
+| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
 | `Icon` | an icon name from the theme |
 | `Text` | the caption |
 | **event** `Click()` | it was pressed — by the mouse, by the keyboard, by its `Shortcut`, by an `Action`, or by `Click()` |
@@ -3570,6 +3571,7 @@ Inherits `Control`. Own members:
 |---|---|
 | `Active` | whether it is in |
 | `Click()` | presses it from code: toggles `Active` and runs the handler |
+| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
 | `Icon` | an icon from the theme |
 | `Text` | the caption |
 | **event** `Click()` | it was pressed — or assigned |
