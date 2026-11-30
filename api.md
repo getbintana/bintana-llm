@@ -2871,7 +2871,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `On(type, handler)` → Bus | one of nine messages, named as GStreamer spells them |
+| `On(type, handler)` → Bus | one of ten messages, named as GStreamer spells them |
 
 ## Connection
 
@@ -2907,11 +2907,13 @@ Inherits `Control`. Own members:
 |---|---|
 | `Add(child)` → Element | puts a child into this bin or pipeline and answers the child, so a call chains into its own configuration |
 | `Bus` → Bus or null | the bus of the pipeline this element is in -- a child answers its pipeline's, not the internal one `gst_element_get_bus` would -- and `null` for an element in no pipeline |
+| `Duration` → number | how long the stream is, in seconds, asked of the graph now |
 | `Eos()` | asks the graph to finish: the end-of-stream event reaches every sink, writers flush and close their file, and the bus answers `eos` when it is done |
 | `Get(name)` → number, string or boolean | the property in the spellings `Set` takes -- built from the class and not from GStreamer's serialised form, so caps answer as `video/x-raw, format=(string)RGB` and flags as `tcp+udp` |
 | `Link(other, [from], [to])` → Element | links this element to `other` and answers `other`, so a chain walks a graph |
 | `On(signal, handler)` → Element | subscribes to a GObject signal, named as `gst-inspect-1.0` prints it (`pad-added`, `source-setup`); the handler is called with the signal's arguments after the emitter, and `null` takes it off |
 | `Pad(name)` → Pad or null | the named pad if it exists *now* -- `src`, `sink`, or a dynamic name like `stream_0` once it has appeared -- and `null` when it does not |
+| `Position` → number | where the stream is, in seconds, asked of the graph now -- a progress bar's value beside `Duration` |
 | `Seek(seconds)` | moves the graph to that time, **exactly**: what was on its way is flushed, and the next buffer every sink gets is the one at `seconds`, not the keyframe before it -- which costs decoding from that keyframe, and is what a thumbnail at 10 s needs |
 | `Set(name, value)` | an element's property, by the name `gst-inspect-1.0` prints |
 | `State` → string | which state was asked for |
