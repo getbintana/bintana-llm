@@ -24,7 +24,10 @@ project with a server does not exit on its own; `Stop()` is how it ends.
 
 `Request` runs first for every request, including an upgrade. Answer it — `401`,
 `404`, the page — or **return without answering** and an `Upgrade: websocket`
-goes to the `WebSocket` handler. Any other unanswered request is a `500`.
+goes to the `WebSocket` handler. Any other unanswered request is a `500`. A
+Bintana client refused that way gets `OnError` with `Kind: "Handshake"` and the
+answer in `Status` (`401`, `404`…), so it can tell a gate from a server that is
+not there (`"Refused"`, `Status` `0`).
 
 ```js
 const srv = Http.Server({ Host: "local", Port: 0 });

@@ -2789,7 +2789,7 @@ Inherits `Control`. Own members:
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
-| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
+| `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
@@ -3169,7 +3169,7 @@ Inherits `Control`. Own members:
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
-| `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
+| `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
