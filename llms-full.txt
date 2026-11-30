@@ -4341,7 +4341,7 @@ Inherits `Control`. Own members:
 ### Probe
 
 | `Image(path)` → { Width, Height } | the picture's pixels, from its header |
-| `Media(path)` → { Duration, Seekable, Bitrate, Container, Title, Artist, Album, Audio, Video, Tags } | what an audio or video file is, without playing it |
+| `Media(path)` → { Duration, Seekable, Bitrate, Container, Title, Artist, Album, Cover, CoverType, Audio, Video, Tags } | what an audio or video file is, without playing it |
 | `Pdf(path)` → { Pages, Width, Height, Title, Author, Encrypted } | what a PDF is, without keeping it: how many pages, the first one's size in **points**, and what it says it is called and by whom |
 
 ### Profile
@@ -5299,6 +5299,7 @@ Inherits `Component`. Own members:
 |---|---|
 | `Encoder(extension)` | the GStreamer encoder this machine would use for an extension (`"lamemp3enc"` for `"mp3"`), or `null` when it has none of the ones that format takes, or the extension is not one of `Formats()` |
 | `Formats()` | the extensions an output may have -- `["mp3", "ogg", "opus", "flac", "wav", "m4a"]` -- whether or not this machine has their encoders; ask `Encoder` for that |
+| `Input` | what the input is, as `Probe.Media` answered it before converting: its length (`Input.Duration`, the total a progress bar needs from the start), its streams, its title and cover |
 | `Output` | the file being written |
 | `Running` | whether it is still converting: from `Start` until `OnDone`, `OnError` or `Stop` |
 | `Start(input, output, options)` | starts turning `input` into `output`, whose extension says the format, and answers the running `Transcode` |
