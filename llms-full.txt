@@ -693,7 +693,8 @@ get wrong.
 | `Object.entries(o)` | `Dictionary.Entries(o)` |
 | `Object.values(o)` | `Dictionary.Values(o)` |
 | `Object.assign(a, b)` | `{ ...a, ...b }` |
-| `console.log` / `console.error` | `Logger.Info` / `Logger.Error`, or `print` |
+| `console.log` | `print` for the program's output, `Logger.Info` for what it did |
+| `console.error` | `Console.Error` for a line a person reads, `Logger.Error` for a diagnosis |
 | `new RegExp(p, "gi")` | `new Regex(p, { IgnoreCase: true })` |
 | `new RegExp(p, "u")` | `new Regex(p, { Unicode: true })` |
 | `s.replace(/x/g, y)` | `new Regex("x").Replace(s, y)` |
@@ -731,6 +732,15 @@ a test reports with, where `Logger` is what an application says something *at a
 level* with. And `BTA_VERSION` is the runtime's own release as text, which is
 **not** `Application.Version`: that one is what the project calls itself. Both
 exist inside a `Task` as well.
+
+**The rest of the terminal is `Console`**: `Console.ReadLine()` and
+`Console.ReadAll()` read stdin (a filter, a question), `Console.Error(...)` is a
+line on stderr with no level in front of it (a command's usage, *no such
+file*), `Console.Write(...)` is stdout without a newline, and
+`Console.Status(...)` is a progress line on stderr, rewritten in place and drawn
+only when somebody is looking. `Console.IsTerminal` says whether the output is a
+person or a pipe. So: the answer is `print`, the diagnosis is `Logger`, and
+talking to the person at the terminal is `Console`.
 
 **`Logger` has a destination.** `Logger.Target` is `"Terminal"` by default,
 a **file path** for a log of the application's own, or the platform's log:
@@ -4069,6 +4079,21 @@ Inherits `Control`. Own members:
 | `Tables` → string[] | the tables and views, ordered |
 | `Transaction(fn)` | everything in `fn` or nothing |
 
+### Console
+
+| `Colors` → boolean | whether `Style` draws: stdout and stderr are both terminals, `NO_COLOR` is not set and the terminal is not `dumb` |
+| `Error(...values)` | one line to stderr, **with no level and no prefix**: the usage of a command, *no such file* |
+| `ErrorIsTerminal` → boolean | whether stderr is a terminal, which is where `Status` draws |
+| `InputIsTerminal` → boolean | whether stdin is a terminal -- somebody to ask -- rather than a pipe or a file to read |
+| `IsTerminal` → boolean | whether stdout is a terminal: a person reading, rather than a pipe or a file |
+| `ReadAll()` → string | everything stdin will ever send, as text -- what a filter reads (`cat data.csv \| bintana tool`) |
+| `ReadLine()` → string | the next line of stdin, without its line ending, or `null` when the input is over |
+| `ReadSecret([prompt])` → string | a line typed **without being shown** |
+| `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width |
+| `Style(text, style)` → string | `text` with `style` -- words among `bold` `dim` `italic` `underline` and `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`, as `"bold red"` -- when `Colors` is true, and `text` as it was when not |
+| `Width` → number | the terminal's columns, asked each time (a window can be resized), or `0` when no stream is a terminal |
+| `Write(...values)` | the values, joined by a space as `print` joins them, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces |
+
 ### Csv
 
 | `Format(rows, options)` | rows (arrays of values) as CSV text |
@@ -4156,7 +4181,7 @@ Inherits `Control`. Own members:
 
 ### Directory
 
-| `Copy(from, to, [cancellable])` | a whole tree |
+| `Copy(from, to, [options], [cancellable])` | a whole tree |
 | `Delete(path, [recursive], [cancellable])` | an **empty** directory, or with `recursive` true it and everything under it — the shape of .NET's `Directory.Delete(path, recursive)` |
 | `DeleteTree(path, [cancellable])` | it and everything under it — the force one, and the reason it has a name of its own rather than a flag |
 | `Files(path, [options], [cancellable])` → string[] | the **full paths** of the files, sorted |

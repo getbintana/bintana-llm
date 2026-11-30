@@ -264,7 +264,8 @@ get wrong.
 | `Object.entries(o)` | `Dictionary.Entries(o)` |
 | `Object.values(o)` | `Dictionary.Values(o)` |
 | `Object.assign(a, b)` | `{ ...a, ...b }` |
-| `console.log` / `console.error` | `Logger.Info` / `Logger.Error`, or `print` |
+| `console.log` | `print` for the program's output, `Logger.Info` for what it did |
+| `console.error` | `Console.Error` for a line a person reads, `Logger.Error` for a diagnosis |
 | `new RegExp(p, "gi")` | `new Regex(p, { IgnoreCase: true })` |
 | `new RegExp(p, "u")` | `new Regex(p, { Unicode: true })` |
 | `s.replace(/x/g, y)` | `new Regex("x").Replace(s, y)` |
@@ -302,6 +303,15 @@ a test reports with, where `Logger` is what an application says something *at a
 level* with. And `BTA_VERSION` is the runtime's own release as text, which is
 **not** `Application.Version`: that one is what the project calls itself. Both
 exist inside a `Task` as well.
+
+**The rest of the terminal is `Console`**: `Console.ReadLine()` and
+`Console.ReadAll()` read stdin (a filter, a question), `Console.Error(...)` is a
+line on stderr with no level in front of it (a command's usage, *no such
+file*), `Console.Write(...)` is stdout without a newline, and
+`Console.Status(...)` is a progress line on stderr, rewritten in place and drawn
+only when somebody is looking. `Console.IsTerminal` says whether the output is a
+person or a pipe. So: the answer is `print`, the diagnosis is `Logger`, and
+talking to the person at the terminal is `Console`.
 
 **`Logger` has a destination.** `Logger.Target` is `"Terminal"` by default,
 a **file path** for a log of the application's own, or the platform's log:
