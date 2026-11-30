@@ -2952,6 +2952,7 @@ Inherits `Control`. Own members:
 | `PutWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
 | `Request(method, url, [body], [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
 | `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
+| `SocketPath` | a Unix socket every connection goes to instead of the URL's host and port, or `""`: an `Http.Server` with a `SocketPath`, Docker's `/var/run/docker.sock` |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 | `Timeout` | ms before a request is given up on |
 | `Tls` | `{ Ca, Cert, ClientCert }`, or nothing |

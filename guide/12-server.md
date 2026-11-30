@@ -91,8 +91,19 @@ srv.Tls = { Cert: "certs/server.crt", Key: "certs/server.key",
 ```
 
 `SocketPath` listens on a Unix socket instead of `Host`/`Port`, and `Url` reads
-`unix:<path>`; `Stop` removes the file. It is Unix only: `Start` refuses it on
-Windows. A `Socket` with the same path is how a Bintana client talks to it.
+`unix:<path>`; `Stop` removes the file, and a file a crash left behind is
+cleared at the next `Start` (a live server's socket, or a file that is not a
+socket, is refused). It is Unix only: `Start` refuses it on Windows. A client
+reaches it with the same option — the URL still names the request:
+
+```js
+const local = Http.Client({ SocketPath: "/run/myapp/http.sock" });
+local.Get("http://localhost/health", (r) => print(r.Status));
+```
+
+The same client speaks to any HTTP service on a socket, Docker's
+`/var/run/docker.sock` among them. A path is at most 107 bytes; a longer one
+is refused rather than cut.
 
 ## What this server is not
 

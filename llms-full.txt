@@ -1916,8 +1916,19 @@ srv.Tls = { Cert: "certs/server.crt", Key: "certs/server.key",
 ```
 
 `SocketPath` listens on a Unix socket instead of `Host`/`Port`, and `Url` reads
-`unix:<path>`; `Stop` removes the file. It is Unix only: `Start` refuses it on
-Windows. A `Socket` with the same path is how a Bintana client talks to it.
+`unix:<path>`; `Stop` removes the file, and a file a crash left behind is
+cleared at the next `Start` (a live server's socket, or a file that is not a
+socket, is refused). It is Unix only: `Start` refuses it on Windows. A client
+reaches it with the same option — the URL still names the request:
+
+```js
+const local = Http.Client({ SocketPath: "/run/myapp/http.sock" });
+local.Get("http://localhost/health", (r) => print(r.Status));
+```
+
+The same client speaks to any HTTP service on a socket, Docker's
+`/var/run/docker.sock` among them. A path is at most 107 bytes; a longer one
+is refused rather than cut.
 
 ## What this server is not
 
@@ -4892,6 +4903,7 @@ Inherits `Control`. Own members:
 | `PutWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
 | `Request(method, url, [body], [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
 | `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
+| `SocketPath` | a Unix socket every connection goes to instead of the URL's host and port, or `""`: an `Http.Server` with a `SocketPath`, Docker's `/var/run/docker.sock` |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 | `Timeout` | ms before a request is given up on |
 | `Tls` | `{ Ca, Cert, ClientCert }`, or nothing |
