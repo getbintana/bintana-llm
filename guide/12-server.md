@@ -1,0 +1,104 @@
+# 12. A server, on the loop the app already runs
+
+`Http.Server` is a listener in the process: a form can be open while it answers,
+and a console project stays alive while one is running. It is for a local API, a
+webhook receiver, a small dashboard — not for being the public face of a service
+(that is Caddy's job, below).
+
+```js
+const srv = Http.Server({ Host: "local", Port: 0 });  // 0 is ephemeral
+srv.Request = (req) => {
+    if (req.Path === "/health") { req.Answer(200, "ok"); return; }
+    req.Answer(404, "not here");
+};
+srv.Start();
+print(srv.Url);        // http://127.0.0.1:<port>/
+```
+
+`Port: 0` asks the system for one; read `Url` (or `Port`) back after `Start`.
+`Host: "local"` is loopback only and the default; `"any"` is an explicit word,
+because opening a port to the network is something somebody typed. A console
+project with a server does not exit on its own; `Stop()` is how it ends.
+
+## A page and a live socket on one port
+
+`Request` runs first for every request, including an upgrade. Answer it — `401`,
+`404`, the page — or **return without answering** and an `Upgrade: websocket`
+goes to the `WebSocket` handler. Any other unanswered request is a `500`.
+
+```js
+const srv = Http.Server({ Host: "local", Port: 0 });
+const TOKEN = Random.Bytes(16).ToHex();
+
+srv.Request = (req) => {
+    if (String(req.Headers["upgrade"] || "").toLowerCase().includes("websocket")) {
+        if (req.Path.indexOf("/live/") === 0) return;   // hand it to WebSocket
+        req.Answer(404, "no socket here");
+        return;
+    }
+    if (req.Path === "/") { req.Answer(200, page, { ContentType: "text/html" }); return; }
+    req.Answer(404, "not here");
+};
+
+srv.WebSocket = (ws) => {
+    if (!ws.Url.endsWith("/" + TOKEN)) { ws.Close(1008, "forbidden"); return; }
+    ws.OnMessage = (bytes, isText) => ws.Send(bytes, isText);
+};
+srv.Start();
+```
+
+Only the `websocket` token is handed off. `h2c` and custom upgrades are ordinary
+requests this server cannot switch; answer them or let the `Request` handler
+refuse them. A browser's `WebSocket` constructor cannot set an `Authorization`
+header, so a token in the path is the simplest credential. On the server side
+the socket also carries the handshake's `Headers`, `Query` and `Origin`, and
+`Protocol` is the selected subprotocol:
+
+```js
+srv.WebSocketOrigin = "https://dash.example.com";   // read at Start
+srv.WebSocketProtocols = ["chat"];                  // read at Start
+srv.WebSocketKeepalive = 30;                        // seconds, 0 off
+srv.WebSocket = (ws) => {
+    if (ws.Query.token !== TOKEN && ws.Headers["x-token"] !== TOKEN) {
+        ws.Close(1008, "forbidden");
+        return;
+    }
+    ws.OnMessage = (bytes, isText) => ws.Send(bytes, isText);
+};
+```
+
+`WebSocketOrigin` and `WebSocketProtocols` are fixed at `Start`; assigning them
+while running is refused. `WebSocketKeepalive` applies to connections made after
+the assignment and keeps a quiet dashboard alive through a proxy.
+
+## TLS, client certificates, and a Unix socket
+
+`Tls: { Cert, Key }` turns the server into `https`/`wss`. `ClientCA` asks for a
+client certificate and verifies its chain against that CA;
+`RequireClientCert` makes one mandatory and needs the CA. The Bintana client
+presents one with `Tls: { ClientCert }` — a PEM with the certificate **and its
+private key**; `Ca`/`Cert` remain what the server is trusted against.
+
+```js
+srv.Tls = { Cert: "certs/server.crt", Key: "certs/server.key",
+            ClientCA: "certs/clients.crt", RequireClientCert: true };
+```
+
+`SocketPath` listens on a Unix socket instead of `Host`/`Port`, and `Url` reads
+`unix:<path>`; `Stop` removes the file. It is Unix only: `Start` refuses it on
+Windows. A `Socket` with the same path is how a Bintana client talks to it.
+
+## What this server is not
+
+It is HTTP/1.1 and WebSocket over it. For a public origin, HTTP/2 and HTTP/3,
+compression, rate limits, static files, or a protocol upgrade this server does
+not implement, put Caddy or nginx in front and bind the app to loopback. The
+proxy terminates TLS and the new protocols; the app keeps answering h1 and the
+socket. A single JS loop is what it is: keep handlers short, use `req.Hold()`
+for something that has to wait, and do not put a slow `…Wait` inside a handler —
+it freezes the loop the server answers on.
+
+`Allow` takes exact addresses or CIDR blocks; `Auth` is Basic over the whole
+server; `MaxBody` is the request ceiling (1 MiB unless told). Those are the
+edges of the embedded server; the application still owns its routes, its
+tokens and its permissions.

@@ -2787,13 +2787,16 @@ Inherits `Control`. Own members:
 ### WebSocket
 
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
 | `Opened` | whether it can `Send` now |
+| `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
+| `Query` | the query parameters the upgrade arrived with, on a server-side connection |
 | `Send(data, [text])` | one message: text or `Bytes` |
 | `State` | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
 | `Url` | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |
@@ -2951,7 +2954,7 @@ Inherits `Control`. Own members:
 | `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 | `Timeout` | ms before a request is given up on |
-| `Tls` | `{ Ca, Cert }`, or nothing |
+| `Tls` | `{ Ca, Cert, ClientCert }`, or nothing |
 | `UserAgent` | sent as-is |
 
 ## HttpRequest
@@ -2966,7 +2969,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Allow` | a list of **exact** IPs, or nothing (open) |
+| `Allow` | a list of **exact IPs or CIDR blocks**, or nothing (open) |
 | `Auth` | `{ Realm, Users }` |
 | `Host` | `"local"` is loopback only and the default |
 | `MaxBody` | bytes of request body accepted |
@@ -2974,11 +2977,15 @@ Inherits `Control`. Own members:
 | `Request` | assign `(req) => …` |
 | `Running` | `Port` is declared until `Start`, actual after |
 | `ServerName` | the `Server:` header |
+| `SocketPath` | a Unix socket path, or `""` |
 | `Start()` | listens; throws naming the reason (a busy port says which one) |
 | `Stop()` → boolean | `true` while something was listening, `false` after — like signalling a reaped child |
-| `Tls` | `{ Cert, Key }` files, or nothing |
+| `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing |
 | `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` |
-| `WebSocket` | assign `(socket) => …`: a `WebSocket` already open, for the upgrade path `/` |
+| `WebSocket` | assign `(socket) => …`: a `WebSocket` already open, for the upgrade path `/` (which matches every path) |
+| `WebSocketKeepalive` | seconds between keepalive pings, `0` (the default) off |
+| `WebSocketOrigin` | the only `Origin` a WebSocket handshake may come from |
+| `WebSocketProtocols` | the subprotocols the server selects from |
 
 ## Key
 
@@ -3160,13 +3167,16 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
 | `Opened` | whether it can `Send` now |
+| `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
+| `Query` | the query parameters the upgrade arrived with, on a server-side connection |
 | `Send(data, [text])` | one message: text or `Bytes` |
 | `State` | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
 | `Url` | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |

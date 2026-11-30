@@ -20,7 +20,7 @@ assuming a desktop.
 |---|---|
 | [llm.txt](llm.txt) | the index, `llms.txt`-style |
 | [llms-full.txt](llms-full.txt) | the whole guide and the API, one file, for one fetch |
-| [guide/](guide/) | 01 project · 02 `.form` · 03 events · 04 layout · 05 language · 06 data · 07 i18n · 08 libraries · 09 packaging · 10 validation · 11 traps |
+| [guide/](guide/) | 01 project · 02 `.form` · 03 events · 04 layout · 05 language · 06 data · 07 i18n · 08 libraries · 09 packaging · 10 validation · 11 traps · 12 server |
 | [api.md](api.md) | **generated**: every class, global and library component with its members, out of `api.json` |
 | [examples/](examples/) | small applications that start and exit green, one per guide step that has code |
 

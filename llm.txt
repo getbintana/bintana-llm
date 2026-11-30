@@ -17,6 +17,7 @@
 - [09. Packaging](guide/09-packaging.md): the id, the icon, the menu entry and the Flatpak or Windows setup
 - [10. Proving it works](guide/10-validation.md): running it with no screen, and what to report
 - [11. What bites](guide/11-traps.md): the traps that cost an afternoon each
+- [12. A server](guide/12-server.md): `Http.Server`, one port for a page and a WebSocket, TLS and client certificates, a Unix socket, and what goes in front
 
 ## The API
 

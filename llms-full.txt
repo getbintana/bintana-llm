@@ -30,7 +30,7 @@ assuming a desktop.
 |---|---|
 | [llm.txt](llm.txt) | the index, `llms.txt`-style |
 | [llms-full.txt](llms-full.txt) | the whole guide and the API, one file, for one fetch |
-| [guide/](guide/) | 01 project · 02 `.form` · 03 events · 04 layout · 05 language · 06 data · 07 i18n · 08 libraries · 09 packaging · 10 validation · 11 traps |
+| [guide/](guide/) | 01 project · 02 `.form` · 03 events · 04 layout · 05 language · 06 data · 07 i18n · 08 libraries · 09 packaging · 10 validation · 11 traps · 12 server |
 | [api.md](api.md) | **generated**: every class, global and library component with its members, out of `api.json` |
 | [examples/](examples/) | small applications that start and exit green, one per guide step that has code |
 
@@ -1818,6 +1818,115 @@ environment variable that holds it (`password_env`). A connection string with a
 
 The full trap list, including the ones about changing the runtime itself, is
 [`AGENTS.md`](https://github.com/getbintana/bintana/blob/main/AGENTS.md).
+
+---
+
+# guide/12-server.md
+
+# 12. A server, on the loop the app already runs
+
+`Http.Server` is a listener in the process: a form can be open while it answers,
+and a console project stays alive while one is running. It is for a local API, a
+webhook receiver, a small dashboard — not for being the public face of a service
+(that is Caddy's job, below).
+
+```js
+const srv = Http.Server({ Host: "local", Port: 0 });  // 0 is ephemeral
+srv.Request = (req) => {
+    if (req.Path === "/health") { req.Answer(200, "ok"); return; }
+    req.Answer(404, "not here");
+};
+srv.Start();
+print(srv.Url);        // http://127.0.0.1:<port>/
+```
+
+`Port: 0` asks the system for one; read `Url` (or `Port`) back after `Start`.
+`Host: "local"` is loopback only and the default; `"any"` is an explicit word,
+because opening a port to the network is something somebody typed. A console
+project with a server does not exit on its own; `Stop()` is how it ends.
+
+## A page and a live socket on one port
+
+`Request` runs first for every request, including an upgrade. Answer it — `401`,
+`404`, the page — or **return without answering** and an `Upgrade: websocket`
+goes to the `WebSocket` handler. Any other unanswered request is a `500`.
+
+```js
+const srv = Http.Server({ Host: "local", Port: 0 });
+const TOKEN = Random.Bytes(16).ToHex();
+
+srv.Request = (req) => {
+    if (String(req.Headers["upgrade"] || "").toLowerCase().includes("websocket")) {
+        if (req.Path.indexOf("/live/") === 0) return;   // hand it to WebSocket
+        req.Answer(404, "no socket here");
+        return;
+    }
+    if (req.Path === "/") { req.Answer(200, page, { ContentType: "text/html" }); return; }
+    req.Answer(404, "not here");
+};
+
+srv.WebSocket = (ws) => {
+    if (!ws.Url.endsWith("/" + TOKEN)) { ws.Close(1008, "forbidden"); return; }
+    ws.OnMessage = (bytes, isText) => ws.Send(bytes, isText);
+};
+srv.Start();
+```
+
+Only the `websocket` token is handed off. `h2c` and custom upgrades are ordinary
+requests this server cannot switch; answer them or let the `Request` handler
+refuse them. A browser's `WebSocket` constructor cannot set an `Authorization`
+header, so a token in the path is the simplest credential. On the server side
+the socket also carries the handshake's `Headers`, `Query` and `Origin`, and
+`Protocol` is the selected subprotocol:
+
+```js
+srv.WebSocketOrigin = "https://dash.example.com";   // read at Start
+srv.WebSocketProtocols = ["chat"];                  // read at Start
+srv.WebSocketKeepalive = 30;                        // seconds, 0 off
+srv.WebSocket = (ws) => {
+    if (ws.Query.token !== TOKEN && ws.Headers["x-token"] !== TOKEN) {
+        ws.Close(1008, "forbidden");
+        return;
+    }
+    ws.OnMessage = (bytes, isText) => ws.Send(bytes, isText);
+};
+```
+
+`WebSocketOrigin` and `WebSocketProtocols` are fixed at `Start`; assigning them
+while running is refused. `WebSocketKeepalive` applies to connections made after
+the assignment and keeps a quiet dashboard alive through a proxy.
+
+## TLS, client certificates, and a Unix socket
+
+`Tls: { Cert, Key }` turns the server into `https`/`wss`. `ClientCA` asks for a
+client certificate and verifies its chain against that CA;
+`RequireClientCert` makes one mandatory and needs the CA. The Bintana client
+presents one with `Tls: { ClientCert }` — a PEM with the certificate **and its
+private key**; `Ca`/`Cert` remain what the server is trusted against.
+
+```js
+srv.Tls = { Cert: "certs/server.crt", Key: "certs/server.key",
+            ClientCA: "certs/clients.crt", RequireClientCert: true };
+```
+
+`SocketPath` listens on a Unix socket instead of `Host`/`Port`, and `Url` reads
+`unix:<path>`; `Stop` removes the file. It is Unix only: `Start` refuses it on
+Windows. A `Socket` with the same path is how a Bintana client talks to it.
+
+## What this server is not
+
+It is HTTP/1.1 and WebSocket over it. For a public origin, HTTP/2 and HTTP/3,
+compression, rate limits, static files, or a protocol upgrade this server does
+not implement, put Caddy or nginx in front and bind the app to loopback. The
+proxy terminates TLS and the new protocols; the app keeps answering h1 and the
+socket. A single JS loop is what it is: keep handlers short, use `req.Hold()`
+for something that has to wait, and do not put a slow `…Wait` inside a handler —
+it freezes the loop the server answers on.
+
+`Allow` takes exact addresses or CIDR blocks; `Auth` is Basic over the whole
+server; `MaxBody` is the request ceiling (1 MiB unless told). Those are the
+edges of the embedded server; the application still owns its routes, its
+tokens and its permissions.
 
 ---
 
@@ -4612,13 +4721,16 @@ Inherits `Control`. Own members:
 ### WebSocket
 
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
 | `Opened` | whether it can `Send` now |
+| `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
+| `Query` | the query parameters the upgrade arrived with, on a server-side connection |
 | `Send(data, [text])` | one message: text or `Bytes` |
 | `State` | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
 | `Url` | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |
@@ -4776,7 +4888,7 @@ Inherits `Control`. Own members:
 | `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
 | `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 | `Timeout` | ms before a request is given up on |
-| `Tls` | `{ Ca, Cert }`, or nothing |
+| `Tls` | `{ Ca, Cert, ClientCert }`, or nothing |
 | `UserAgent` | sent as-is |
 
 ## HttpRequest
@@ -4791,7 +4903,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Allow` | a list of **exact** IPs, or nothing (open) |
+| `Allow` | a list of **exact IPs or CIDR blocks**, or nothing (open) |
 | `Auth` | `{ Realm, Users }` |
 | `Host` | `"local"` is loopback only and the default |
 | `MaxBody` | bytes of request body accepted |
@@ -4799,11 +4911,15 @@ Inherits `Control`. Own members:
 | `Request` | assign `(req) => …` |
 | `Running` | `Port` is declared until `Start`, actual after |
 | `ServerName` | the `Server:` header |
+| `SocketPath` | a Unix socket path, or `""` |
 | `Start()` | listens; throws naming the reason (a busy port says which one) |
 | `Stop()` → boolean | `true` while something was listening, `false` after — like signalling a reaped child |
-| `Tls` | `{ Cert, Key }` files, or nothing |
+| `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing |
 | `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` |
-| `WebSocket` | assign `(socket) => …`: a `WebSocket` already open, for the upgrade path `/` |
+| `WebSocket` | assign `(socket) => …`: a `WebSocket` already open, for the upgrade path `/` (which matches every path) |
+| `WebSocketKeepalive` | seconds between keepalive pings, `0` (the default) off |
+| `WebSocketOrigin` | the only `Origin` a WebSocket handshake may come from |
+| `WebSocketProtocols` | the subprotocols the server selects from |
 
 ## Key
 
@@ -4985,13 +5101,16 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
+| `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
 | `Opened` | whether it can `Send` now |
+| `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
+| `Query` | the query parameters the upgrade arrived with, on a server-side connection |
 | `Send(data, [text])` | one message: text or `Bytes` |
 | `State` | `"Connecting"`, `"Open"`, `"Closing"` or `"Closed"` |
 | `Url` | the `ws://` or `wss://` address the client opens; a server-side connection answers the path it arrived on |

@@ -1,6 +1,6 @@
 /*
  * tools/llms: `llms-full.txt`, the guide and the API in one file for an agent
- * that would rather read once than fetch thirteen times.
+ * that would rather read once than fetch the files one by one.
  *
  *   tools/llms.sh            write it
  *   tools/llms.sh --check    say whether it is what this would write
@@ -22,6 +22,7 @@ const LLMS_PARTS = [
     "guide/09-packaging.md",
     "guide/10-validation.md",
     "guide/11-traps.md",
+    "guide/12-server.md",
     "api.md",
 ];
 
