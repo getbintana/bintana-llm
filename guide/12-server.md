@@ -56,9 +56,8 @@ refuse them. A browser's `WebSocket` constructor cannot set an `Authorization`
 header, so the token goes in the path, written into the page: another site's
 page cannot read ours, so it cannot open the socket. **It is not a login** —
 whoever can load the page has it; put `Auth` on the server, or a proxy in
-front, for that. On the server side
-the socket also carries the handshake's `Headers`, `Query` and `Origin`, and
-`Protocol` is the selected subprotocol:
+front, for that. On the server side the socket also carries the handshake's
+`Headers`, `Query` and `Origin`, and `Protocol` is the selected subprotocol:
 
 ```js
 srv.WebSocketOrigin = "https://dash.example.com";   // read at Start
