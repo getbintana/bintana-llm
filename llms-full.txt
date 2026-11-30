@@ -1875,7 +1875,10 @@ srv.Start();
 Only the `websocket` token is handed off. `h2c` and custom upgrades are ordinary
 requests this server cannot switch; answer them or let the `Request` handler
 refuse them. A browser's `WebSocket` constructor cannot set an `Authorization`
-header, so a token in the path is the simplest credential. On the server side
+header, so the token goes in the path, written into the page: another site's
+page cannot read ours, so it cannot open the socket. **It is not a login** —
+whoever can load the page has it; put `Auth` on the server, or a proxy in
+front, for that. On the server side
 the socket also carries the handshake's `Headers`, `Query` and `Origin`, and
 `Protocol` is the selected subprotocol:
 
