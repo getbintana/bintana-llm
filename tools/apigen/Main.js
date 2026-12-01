@@ -171,7 +171,7 @@ function Main() {
     try {
         api = File.LoadJson(apiJsonPath(root));
     } catch (e) {
-        print(`api: ${e.message}`);
+        Console.WriteLine(`api: ${e.message}`);
         Application.Quit(2);
         return;
     }
@@ -188,8 +188,8 @@ function Main() {
         File.Save(path, want);
     }
 
-    for (const p of problems) print(`  ${p}`);
-    print(problems.length
+    for (const p of problems) Console.WriteLine(`  ${p}`);
+    Console.WriteLine(problems.length
         ? `apigen: ${problems.length} wrong, of ${cited} symbols cited`
         : `apigen: api.md is what api.json says, and ${cited} cited symbols are real`);
     Application.Quit(problems.length ? 1 : 0);

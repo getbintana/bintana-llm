@@ -117,8 +117,8 @@ class TestForm extends Form {
         try { this.runAll(); }
         catch (e) { failures.push(`uncaught: ${e.message}\n${e.stack || ""}`); }
 
-        for (const f of failures) print(`  FAIL  ${f}`);
-        print(`mytest: ${passed} passed, ${failures.length} failed`);
+        for (const f of failures) Console.WriteLine(`  FAIL  ${f}`);
+        Console.WriteLine(`mytest: ${passed} passed, ${failures.length} failed`);
         Application.Quit(failures.length ? 1 : 0);
     }
 
@@ -214,12 +214,12 @@ function Main() {
             const name = m.Group(1);
             if (names.has(name)) continue;
             if (built.has(name)) { inCode++; continue; }
-            print(`${File.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
+            Console.WriteLine(`${File.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
             dead++;
         }
     }
     const tail = inCode ? `  (${inCode} handler(s) for controls named in code, skipped)` : "";
-    print(dead ? `${dead} dead handler(s) in ${checked} form(s)${tail}`
+    Console.WriteLine(dead ? `${dead} dead handler(s) in ${checked} form(s)${tail}`
                : `${checked} form(s): every handler names a real control${tail}`);
     Application.Quit(dead ? 1 : 0);
 }

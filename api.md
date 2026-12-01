@@ -2132,7 +2132,8 @@ Inherits `Control`. Own members:
 | `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width |
 | `Style(text, style)` → string | `text` with `style` -- words among `bold` `dim` `italic` `underline` and `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`, as `"bold red"` -- when `Colors` is true, and `text` as it was when not |
 | `Width` → number | the terminal's columns, asked each time (a window can be resized), or `0` when no stream is a terminal |
-| `Write(...values)` | the values, joined by a space as `print` joins them, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces |
+| `Write(...values)` | the values, joined by a space, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces |
+| `WriteLine(...values)` | the values, joined by a space, as **one line of the program's output** on stdout -- the answer it was run for |
 
 ### Csv
 

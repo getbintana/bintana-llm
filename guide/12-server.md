@@ -12,7 +12,7 @@ srv.Request = (req) => {
     req.Answer(404, "not here");
 };
 srv.Start();
-print(srv.Url);        // http://127.0.0.1:<port>/
+Console.WriteLine(srv.Url);        // http://127.0.0.1:<port>/
 ```
 
 `Port: 0` asks the system for one; read `Url` (or `Port`) back after `Start`.
@@ -97,7 +97,7 @@ reaches it with the same option — the URL still names the request:
 
 ```js
 const local = Http.Client({ SocketPath: "/run/myapp/http.sock" });
-local.Get("http://localhost/health", (r) => print(r.Status));
+local.Get("http://localhost/health", (r) => Console.WriteLine(r.Status));
 ```
 
 The same client speaks to any HTTP service on a socket, Docker's

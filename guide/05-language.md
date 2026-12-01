@@ -264,7 +264,8 @@ get wrong.
 | `Object.entries(o)` | `Dictionary.Entries(o)` |
 | `Object.values(o)` | `Dictionary.Values(o)` |
 | `Object.assign(a, b)` | `{ ...a, ...b }` |
-| `console.log` | `print` for the program's output, `Logger.Info` for what it did |
+| `console.log` | `Console.WriteLine` for the program's output, `Logger.Info` for what it did |
+| `print(x)` | `Console.WriteLine(x)` -- the bare `print` is gone |
 | `console.error` | `Console.Error` for a line a person reads, `Logger.Error` for a diagnosis |
 | `new RegExp(p, "gi")` | `new Regex(p, { IgnoreCase: true })` |
 | `new RegExp(p, "u")` | `new Regex(p, { Unicode: true })` |
@@ -297,21 +298,23 @@ row here that stops matching it is this page being wrong. `""` in that table is
 not a gap: it means this language has no word for that thing, which is more use
 than being pointed at a neighbour that does another job.
 
-**Two bare globals**, which is all of them: `print(...)` writes a line to
-stdout, joining its arguments with a space — what a console tool writes and what
-a test reports with, where `Logger` is what an application says something *at a
-level* with. And `BTA_VERSION` is the runtime's own release as text, which is
-**not** `Application.Version`: that one is what the project calls itself. Both
-exist inside a `Task` as well.
+**One bare global**, `BTA_VERSION`: the runtime's own release as text, which is
+**not** `Application.Version` -- that one is what the project calls itself.
+There is no `print`: it was this runtime's first line writer, and a call to it
+stops with `ReferenceError: print is not defined: use Console.WriteLine(...)`.
 
-**The rest of the terminal is `Console`**: `Console.ReadLine()` and
+**The terminal is `Console`.** `Console.WriteLine(...)` writes a line to
+stdout, joining its arguments with a space -- what a console tool answers with
+and what a test reports with. `Console.ReadLine()` and
 `Console.ReadAll()` read stdin (a filter, a question), `Console.Error(...)` is a
 line on stderr with no level in front of it (a command's usage, *no such
 file*), `Console.Write(...)` is stdout without a newline, and
 `Console.Status(...)` is a progress line on stderr, rewritten in place and drawn
 only when somebody is looking. `Console.IsTerminal` says whether the output is a
-person or a pipe. So: the answer is `print`, the diagnosis is `Logger`, and
-talking to the person at the terminal is `Console`.
+person or a pipe. Inside a `Task`, `Console` has its writing half (`WriteLine`,
+`Write`, `Error`); reading and the status line are the main thread's. So: the
+program talking to the terminal is `Console`, and the diagnosis -- at a level,
+to a journal or a file -- is `Logger`.
 
 **`Logger` has a destination.** `Logger.Target` is `"Terminal"` by default,
 a **file path** for a log of the application's own, or the platform's log:

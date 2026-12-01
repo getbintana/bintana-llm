@@ -10,8 +10,8 @@ class MainForm extends Form {
         Label2.Text = Locale.Text("Hello {0}!", "world");
 
         /* The two lines, so CI can read what the catalogue did. */
-        print("label1: " + Label1.Text);
-        print("label2: " + Label2.Text);
+        Console.WriteLine("label1: " + Label1.Text);
+        Console.WriteLine("label2: " + Label2.Text);
 
         if (Application.Arguments.includes("--selftest"))
             Timer.After(600, () => Application.Quit(0));

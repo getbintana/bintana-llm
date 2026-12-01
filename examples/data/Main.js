@@ -17,15 +17,15 @@ function Main() {
     c.Name = "Ana María";
 
     const text = JSON.stringify(c.Serialize());
-    print(text);
+    Console.WriteLine(text);
 
     const again = Client.Load(JSON.parse(text));
     const problems = again.Problems.concat(again.Validate());
-    print("problems: " + JSON.stringify(problems));
+    Console.WriteLine("problems: " + JSON.stringify(problems));
 
     const total   = new Decimal("19.90") * 3 + new Decimal("0.30");
     const rounded = total.Round(2);
-    print("total: " + total + ", rounded: " + rounded);
+    Console.WriteLine("total: " + total + ", rounded: " + rounded);
 
     const ok = again.Name === "Ana María" && problems.length === 0 &&
                rounded.Number() === 60;

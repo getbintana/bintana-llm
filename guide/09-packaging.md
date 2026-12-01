@@ -116,7 +116,7 @@ export function Main() {
 
     const who = Privilege.Invoker;   // the person at the desktop, not root
     // ... write /usr/share/... or HKLM ...
-    print(JSON.stringify({ Ok: true, User: who.Name }));
+    Console.WriteLine(JSON.stringify({ Ok: true, User: who.Name }));
 }
 ```
 

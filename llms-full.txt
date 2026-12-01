@@ -693,7 +693,8 @@ get wrong.
 | `Object.entries(o)` | `Dictionary.Entries(o)` |
 | `Object.values(o)` | `Dictionary.Values(o)` |
 | `Object.assign(a, b)` | `{ ...a, ...b }` |
-| `console.log` | `print` for the program's output, `Logger.Info` for what it did |
+| `console.log` | `Console.WriteLine` for the program's output, `Logger.Info` for what it did |
+| `print(x)` | `Console.WriteLine(x)` -- the bare `print` is gone |
 | `console.error` | `Console.Error` for a line a person reads, `Logger.Error` for a diagnosis |
 | `new RegExp(p, "gi")` | `new Regex(p, { IgnoreCase: true })` |
 | `new RegExp(p, "u")` | `new Regex(p, { Unicode: true })` |
@@ -726,21 +727,23 @@ row here that stops matching it is this page being wrong. `""` in that table is
 not a gap: it means this language has no word for that thing, which is more use
 than being pointed at a neighbour that does another job.
 
-**Two bare globals**, which is all of them: `print(...)` writes a line to
-stdout, joining its arguments with a space — what a console tool writes and what
-a test reports with, where `Logger` is what an application says something *at a
-level* with. And `BTA_VERSION` is the runtime's own release as text, which is
-**not** `Application.Version`: that one is what the project calls itself. Both
-exist inside a `Task` as well.
+**One bare global**, `BTA_VERSION`: the runtime's own release as text, which is
+**not** `Application.Version` -- that one is what the project calls itself.
+There is no `print`: it was this runtime's first line writer, and a call to it
+stops with `ReferenceError: print is not defined: use Console.WriteLine(...)`.
 
-**The rest of the terminal is `Console`**: `Console.ReadLine()` and
+**The terminal is `Console`.** `Console.WriteLine(...)` writes a line to
+stdout, joining its arguments with a space -- what a console tool answers with
+and what a test reports with. `Console.ReadLine()` and
 `Console.ReadAll()` read stdin (a filter, a question), `Console.Error(...)` is a
 line on stderr with no level in front of it (a command's usage, *no such
 file*), `Console.Write(...)` is stdout without a newline, and
 `Console.Status(...)` is a progress line on stderr, rewritten in place and drawn
 only when somebody is looking. `Console.IsTerminal` says whether the output is a
-person or a pipe. So: the answer is `print`, the diagnosis is `Logger`, and
-talking to the person at the terminal is `Console`.
+person or a pipe. Inside a `Task`, `Console` has its writing half (`WriteLine`,
+`Write`, `Error`); reading and the status line are the main thread's. So: the
+program talking to the terminal is `Console`, and the diagnosis -- at a level,
+to a journal or a file -- is `Logger`.
 
 **`Logger` has a destination.** `Logger.Target` is `"Terminal"` by default,
 a **file path** for a log of the application's own, or the platform's log:
@@ -1296,7 +1299,7 @@ export function Main() {
 
     const who = Privilege.Invoker;   // the person at the desktop, not root
     // ... write /usr/share/... or HKLM ...
-    print(JSON.stringify({ Ok: true, User: who.Name }));
+    Console.WriteLine(JSON.stringify({ Ok: true, User: who.Name }));
 }
 ```
 
@@ -1440,8 +1443,8 @@ class TestForm extends Form {
         try { this.runAll(); }
         catch (e) { failures.push(`uncaught: ${e.message}\n${e.stack || ""}`); }
 
-        for (const f of failures) print(`  FAIL  ${f}`);
-        print(`mytest: ${passed} passed, ${failures.length} failed`);
+        for (const f of failures) Console.WriteLine(`  FAIL  ${f}`);
+        Console.WriteLine(`mytest: ${passed} passed, ${failures.length} failed`);
         Application.Quit(failures.length ? 1 : 0);
     }
 
@@ -1537,12 +1540,12 @@ function Main() {
             const name = m.Group(1);
             if (names.has(name)) continue;
             if (built.has(name)) { inCode++; continue; }
-            print(`${File.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
+            Console.WriteLine(`${File.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
             dead++;
         }
     }
     const tail = inCode ? `  (${inCode} handler(s) for controls named in code, skipped)` : "";
-    print(dead ? `${dead} dead handler(s) in ${checked} form(s)${tail}`
+    Console.WriteLine(dead ? `${dead} dead handler(s) in ${checked} form(s)${tail}`
                : `${checked} form(s): every handler names a real control${tail}`);
     Application.Quit(dead ? 1 : 0);
 }
@@ -1847,7 +1850,7 @@ srv.Request = (req) => {
     req.Answer(404, "not here");
 };
 srv.Start();
-print(srv.Url);        // http://127.0.0.1:<port>/
+Console.WriteLine(srv.Url);        // http://127.0.0.1:<port>/
 ```
 
 `Port: 0` asks the system for one; read `Url` (or `Port`) back after `Start`.
@@ -1932,7 +1935,7 @@ reaches it with the same option — the URL still names the request:
 
 ```js
 const local = Http.Client({ SocketPath: "/run/myapp/http.sock" });
-local.Get("http://localhost/health", (r) => print(r.Status));
+local.Get("http://localhost/health", (r) => Console.WriteLine(r.Status));
 ```
 
 The same client speaks to any HTTP service on a socket, Docker's
@@ -4092,7 +4095,8 @@ Inherits `Control`. Own members:
 | `Status([...values])` | one line on stderr that is **rewritten in place** -- progress, a count -- cut to the terminal's width |
 | `Style(text, style)` → string | `text` with `style` -- words among `bold` `dim` `italic` `underline` and `black` `red` `green` `yellow` `blue` `magenta` `cyan` `white`, as `"bold red"` -- when `Colors` is true, and `text` as it was when not |
 | `Width` → number | the terminal's columns, asked each time (a window can be resized), or `0` when no stream is a terminal |
-| `Write(...values)` | the values, joined by a space as `print` joins them, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces |
+| `Write(...values)` | the values, joined by a space, to stdout **with no newline**: a prompt before `ReadLine`, or a line built in pieces |
+| `WriteLine(...values)` | the values, joined by a space, as **one line of the program's output** on stdout -- the answer it was run for |
 
 ### Csv
 

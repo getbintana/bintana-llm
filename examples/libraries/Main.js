@@ -7,10 +7,10 @@
  */
 function Main() {
     const all = Application.Libraries();
-    print("libraries: " + all.join(", "));
+    Console.WriteLine("libraries: " + all.join(", "));
 
     const pkg = Application.LibraryPath("package");
-    print("package at: " + pkg);
+    Console.WriteLine("package at: " + pkg);
 
     const ok = all.includes("package") && pkg !== "" && typeof Package === "function";
     Application.Quit(ok ? 0 : 1);
