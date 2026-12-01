@@ -89,10 +89,13 @@ refused too**, naming what to use: with no `Intl` it wrote the engine's format
 `Locale.Date`; and its `timeZone` option went with it -- the time in another
 place is `Zone.Time(id, when)`.
 
-**A library that polyfills `Object.prototype` changes every `for...in` in the
-program.** `Application.ProtectPrototype()` refuses every new name on it, before
-loading code you did not write. Existing names can still be replaced, and there
-is no way back -- which is why it is the host's call and not the runtime's.
+**`==`, `!=`, `__proto__` and `using` do not compile.** Write `===` and
+`!==` -- the loose pair converted first, so `0 == ""` was true and two equal
+`Decimal`s were `!=` -- and close a resource with `Close()`. A library cannot
+change every `for...in` in the program either: `Object.prototype` is closed to
+new names before any code runs, so a polyfill throws where it is written.
+**`isNaN` and `isFinite` are `Number.isNaN` and `Number.isFinite`**, which do
+not turn `"x"` or `" "` into a number before answering.
 
 **`KeyPress` never hears an editor's Tab, Enter or letters.** It bubbles, and the
 editor has taken them by then. A key an editor would take is `KeyPreview(key, ctrl,

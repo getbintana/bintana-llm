@@ -2030,7 +2030,6 @@ Inherits `Control`. Own members:
 | `OnError` | assign `(message, stack) => …` to take over uncaught errors — **two strings, not the `Error`** |
 | `OnSecondInstance` | assign `(args, directory) => …`: called in the **first** instance of a project that declares `"singleInstance": true` when it is started again |
 | `Parts()` → { Name, File, Ready, Error }[] | the runtime's own parts this host can have -- `media` (GStreamer |
-| `ProtectPrototype()` → boolean | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program |
 | `Quit(code)` | quit with that exit status |
 | `Replacements()` → object | every name this language takes away, and what to write instead |
 | `RuntimeVersion` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares |

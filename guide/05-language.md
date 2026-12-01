@@ -200,8 +200,17 @@ Removed once the runtime has booted, so they are gone before your code runs:
 `eval`, `Function` (and `Function.prototype.constructor`, and the generator
 function constructor), `globalThis`, `Symbol`, `RegExp` (and
 `RegExp.prototype.constructor`), `setTimeout`, `setInterval`, `clearTimeout`,
-`clearInterval`, `queueMicrotask`, `escape`, `unescape`, `monotonic`, and
-`Array.fromAsync`.
+`clearInterval`, `queueMicrotask`, `escape`, `unescape`, `monotonic`,
+`Array.fromAsync`, `DisposableStack`, `AsyncDisposableStack`,
+`SuppressedError`, and the global number readers `isNaN`, `isFinite`,
+`parseInt` and `parseFloat`.
+
+**Use `Number.isNaN`, `Number.isFinite`, `Number.parseInt` and
+`Number.parseFloat`.** The global `isNaN("x")` and `isFinite(" ")` answered
+`true` — they converted the text first — while the `Number` versions answer
+about the value they are given. `Number.parseInt` is the same function the
+global was (`Number.parseInt("12px")` is still `12`), so that pair lost a
+spelling, not a behaviour.
 
 `Array.fromAsync` is an async function, and there are no promises here: the
 engine built it the first time it was read, never collected it, and a program
@@ -225,7 +234,7 @@ went. It is also where the two flags only the constructor could give you are:
 spacing, which `RegExp` never had at all.
 
 **Installed and worth knowing about**, though nothing here needs them: `BigInt`,
-`WeakMap`, `WeakSet`, `Iterator` and `DisposableStack`. `WeakMap` is the one to
+`WeakMap`, `WeakSet` and `Iterator`. `WeakMap` is the one to
 know: it is how `forms.js` keeps a note *about* a widget without putting a
 property *on* it, which is the pattern to copy when you need per-object state
 that no serialiser, `for...in` or `Dictionary.Keys` should ever see.
@@ -236,9 +245,25 @@ affects `Application.CheckSource`, which takes its own reading.
 **`Object` is empty.** Every static is gone: `keys`, `values`, `entries`,
 `assign`, `create`, `freeze`, `defineProperty`, `getPrototypeOf`, `hasOwn`,
 `fromEntries`, `is`, `groupBy` — all of them. So is `__proto__` and the four
-`__defineGetter__`-family hatches. `Object.prototype` stays, and the members
-that *ask* about an object rather than rewrite it: `hasOwnProperty`,
-`isPrototypeOf`, `propertyIsEnumerable`, `toString`, `valueOf`.
+`__defineGetter__`-family hatches. `Object.prototype` stays, with `toString`,
+`valueOf` and `constructor`; `hasOwnProperty`, `isPrototypeOf` and
+`propertyIsEnumerable` are gone — `Dictionary.Has(bag, key)` and
+`value instanceof Class` are the words — and a plain object's
+`toLocaleString` is refused with its family. **`Object.prototype` is closed to
+new names before your code runs**: `Object.prototype.x = 1` throws.
+
+**Refused by the compiler**, a `SyntaxError` on the word, beside `async`,
+`await` and `import()`:
+
+- **`==` and `!=`.** They convert before comparing (`0 == ""` is `true`). Write
+  `===` and `!==`; the message says so.
+- **`__proto__`**, as a literal's key (`{ __proto__: p }` set the object's
+  prototype) and as a member (`o.__proto__`). There is no prototype to choose:
+  a class declares it with `extends`. `JSON.parse` and a computed
+  `["__proto__"]` key make an ordinary key.
+- **`using`**, the declaration. Nothing the runtime hands out is disposable;
+  close a resource with its `Close()`, in a `finally` when it must close on a
+  throw. `using` as a variable name is still a name.
 
 `String.prototype.localeCompare` **is refused**, and the refusal says why and
 what to use. It was installed and was a trap: with no `Intl` it compares code
@@ -368,21 +393,16 @@ for the day there in the reader's language.
 
 `for...in` forgives an absent bag: reciting `undefined` is zero turns.
 
-**And it does not recite what an object inherits — because those members are
-non-enumerable, which is the engine's doing and not this language's.**
-`toString`, `valueOf`, `hasOwnProperty` and `constructor` are all reachable on
-any plain object (`"toString" in {}` is `true`), and `for...in` walks past every
-one of them. That is worth knowing the right way round: emptying `Object`
-changed nothing here, so the safety survives whatever else is curated.
-
-What it does **not** survive is your own side putting something enumerable on
-`Object.prototype` — an ordinary assignment, which still works, and after which
-`for...in` recites it over every bag in the program. Nothing can stop that:
-`freeze`, `seal`, `preventExtensions` and `isExtensible` are all gone with the
-rest of `Object`'s statics, so a program can neither lock the prototype nor ask
-whether somebody already wrote to it. An import reaches only the project and
-its libraries, so the only code that can do it is the project's own and the
-libraries it named in `uses` — which makes it a thing to *not write* rather than a thing to defend against.
+**And it does not recite what an object inherits — for two reasons.** What
+every object inherits is non-enumerable, which is the engine's doing:
+`toString`, `valueOf` and `constructor` are reachable on any plain object
+(`"toString" in {}` is `true`, so ask `Dictionary.Has`, never `in`), and
+`for...in` walks past them. And nothing can be added to what it inherits:
+`Object.prototype` is closed before your code runs, so
+`Object.prototype.x = 1` — which used to work, after which `for...in` recited
+`x` over every bag in the program — throws a `TypeError` where it is written.
+Nothing chooses a plain object's prototype either: `Object.create` and
+`setPrototypeOf` are gone and the compiler refuses `__proto__`.
 
 **`Dictionary` is immune either way**, and that is the better reason to reach
 for it: `Dictionary.Keys({ a: 1 })` answers `["a"]` whatever is on the
