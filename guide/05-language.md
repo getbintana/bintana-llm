@@ -252,11 +252,13 @@ affects `Application.CheckSource`, which takes its own reading.
 `toLocaleString` is refused with its family. **`Object.prototype` is closed to
 new names before your code runs**: `Object.prototype.x = 1` throws.
 
+**`==` and `!=` are `===` and `!==`**: they do not convert before comparing.
+`0 == ""`, `1 == "1"` and `null == undefined` are all `false` — so `x == null`
+does **not** catch `undefined`; write `x === null || x === undefined`.
+
 **Refused by the compiler**, a `SyntaxError` on the word, beside `async`,
 `await` and `import()`:
 
-- **`==` and `!=`.** They convert before comparing (`0 == ""` is `true`). Write
-  `===` and `!==`; the message says so.
 - **`__proto__`**, as a literal's key (`{ __proto__: p }` set the object's
   prototype) and as a member (`o.__proto__`). There is no prototype to choose:
   a class declares it with `extends`. `JSON.parse` and a computed

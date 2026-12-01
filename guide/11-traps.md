@@ -89,9 +89,10 @@ refused too**, naming what to use: with no `Intl` it wrote the engine's format
 `Locale.Date`; and its `timeZone` option went with it -- the time in another
 place is `Zone.Time(id, when)`.
 
-**`==`, `!=`, `__proto__` and `using` do not compile.** Write `===` and
-`!==` -- the loose pair converted first, so `0 == ""` was true and two equal
-`Decimal`s were `!=` -- and close a resource with `Close()`. A library cannot
+**`==` is `===` here, and `!=` is `!==`.** Nothing is converted before the
+comparison, so `x == null` is false for `undefined` -- ask for both -- and
+`new Decimal("1") == 1` is false: `Equals` compares decimals. **`__proto__` and
+`using` do not compile**; close a resource with `Close()`. A library cannot
 change every `for...in` in the program either: `Object.prototype` is closed to
 new names before any code runs, so a polyfill throws where it is written.
 **`isNaN` and `isFinite` are `Number.isNaN` and `Number.isFinite`**, which do
