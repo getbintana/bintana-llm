@@ -2504,7 +2504,7 @@ Inherits `Control`. Own members:
 | `Path` → string | the file it was opened from |
 | `Producer` → string | the program that wrote the PDF |
 | `Sign(path, { Key, Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid |
-| `Signatures` → object[] | the signatures in it, **verified** |
+| `Signatures()` → object[] | the signatures in it, **verified**, and verified again at every call (a method, since it checks the bytes and the certificates) |
 | `Subject` → string | the file's own subject line |
 | `Text(page)` → string | the text on that page, in reading order, as the library reads it -- what a search or an index is built from |
 | `Title` → string | what the file says it is called |
@@ -2517,8 +2517,8 @@ Inherits `Control`. Own members:
 
 ### Printer
 
-| `Default` | the one it would use |
-| `Names` | the printers this session can reach |
+| `Default()` → string | the one it would use |
+| `Names()` → string[] | the printers this session can reach |
 | `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in whole **points** -- the standard sizes, the same table in every host, so a document with no display lays itself out on the sheet a print context hands the handler here |
 | `Preview(area, [setup], [cb])` → Form | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` |
 | `Send(area, [setup], cb)` | the print dialog, then a printer |
@@ -3087,7 +3087,7 @@ Inherits `Control`. Own members:
 | `Path` → string | the file it was opened from |
 | `Producer` → string | the program that wrote the PDF |
 | `Sign(path, { Key, Certificate, Signer, Field, Rect, Reason, Location, Name })` | this document **signed** into `path`, as an incremental update, so an earlier signature stays valid |
-| `Signatures` → object[] | the signatures in it, **verified** |
+| `Signatures()` → object[] | the signatures in it, **verified**, and verified again at every call (a method, since it checks the bytes and the certificates) |
 | `Subject` → string | the file's own subject line |
 | `Text(page)` → string | the text on that page, in reading order, as the library reads it -- what a search or an index is built from |
 | `Title` → string | what the file says it is called |
