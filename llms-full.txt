@@ -3889,7 +3889,6 @@ Inherits `Control`. Own members:
 | `Border` | width, style and colour in one string |
 | `Bounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass |
 | `ClientBounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in |
-| `ColumnSpan` | how many columns of a `Grid` it runs under |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
 | `Cursor` | what the pointer looks like over it |
 | `Dark` | whether it is drawn on a dark ground, derived from the ink its text uses |
@@ -3916,6 +3915,7 @@ Inherits `Control`. Own members:
 | `Foreground` | likewise, for the text |
 | `Gestures` | listens for two-finger gestures and flicks |
 | `GridColumn` | which column of a `Grid` it sits in |
+| `GridColumnSpan` | how many columns of a `Grid` it runs under |
 | `GridRow` | which row of a `Grid` it sits in |
 | `GridRowSpan` | how many rows of a `Grid` it runs down |
 | `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
@@ -4104,7 +4104,7 @@ Inherits `Control`. Own members:
 | `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
-| `Open` → boolean | whether it still is |
+| `IsOpen` → boolean | whether it still is |
 | `Path` → string | the file this connection is |
 | `Query(sql, [params])` → any[] | the rows a statement answers, as **plain objects** — for the report, the `GROUP BY`, the join that is not one shape |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
@@ -4269,10 +4269,8 @@ Inherits `Control`. Own members:
 
 | `Absolute(path)` → string | the path resolved against the working directory |
 | `Append(path, text)` | adds `text` to the end, and creates the file when it is not there |
-| `BaseName(path)` → string | `/a/b/c.js` → `c` |
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber |
 | `Delete(path)` | a file, or an **empty** directory |
-| `Directory(path)` → string | `/a/b/c.js` → `/a/b` |
 | `Exists(path)` → boolean | `false` for anything that is not a string, rather than asking about a file called `undefined` |
 | `Extension(path)` → string | `js` — no dot, `""` when there is none |
 | `Hash(path, [algorithm], [cancellable])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
@@ -4287,6 +4285,7 @@ Inherits `Control`. Own members:
 | `LoadJson(path)` → any | the file, parsed |
 | `LoadXml(path)` → XmlDocument | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
 | `Name(path)` → string | `/a/b/c.js` → `c.js` |
+| `Parent(path)` → string | `/a/b/c.js` → `/a/b`: the folder the path is in |
 | `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file |
@@ -4294,6 +4293,7 @@ Inherits `Control`. Own members:
 | `SaveCsv(path, rows, options)` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` |
 | `SaveJson(path, value)` | one canonical shape: indented by two, one trailing newline |
 | `SaveXml(path, node)` | the canonical XML shape, atomically, honouring neither locale nor encoding guesses |
+| `Stem(path)` → string | `/a/b/c.js` → `c`: the name without its extension |
 | `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder |
 | `Watch(path, cb)` → { Stop } | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` |
 | `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
@@ -4360,8 +4360,8 @@ Inherits `Control`. Own members:
 | `Bits` → number | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
 | `Certificate` → Bytes | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does |
 | `Close()` | let it go: the token's session, the key in memory and the PIN, wiped |
+| `IsOpen` → boolean | whether it still is |
 | `Load(source, [pin])` → Key | a private key, from a `pkcs11:` URI -- a smart card, a USB token, a software token, as `Tokens()` or `p11tool --list-all` names it -- or from a file |
-| `Open` → boolean | whether it still is |
 | `Sign(digest, [algorithm])` → Bytes | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"` |
 | `Source` → string | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
 | `Subject` → string | the common name on its certificate -- who signs |
@@ -4378,13 +4378,13 @@ Inherits `Control`. Own members:
 
 | `Available` | the catalogue names this project ships, sorted — what a language menu is built from |
 | `Compare(a, b)` → number | `-1`, `0` or `1`, in the order this desktop puts names in |
+| `Contains(text, needle)` → boolean | whether `text` contains every word of `needle`, in any order, **accents and case folded** -- whether a search for `needle` should find `text` |
 | `Context(ctxt, msgid, ...args)` → string | gettext's `msgctxt`, for the word that is not translated the same way twice — *Open* the verb on a button and *Open* the state of a file |
 | `Currency(value, [options])` → string | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others |
 | `Current` | which catalogue is in use, `""` for none |
 | `Date(when, [format])` → string | `"Date"` `"Time"` `"DateTime"` `"ISO"` `"Weekday"` `"Month"` |
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back |
 | `Duration(seconds, options)` → string | a length of time as a clock shows it |
-| `Matches(text, needle)` → boolean | whether a search for `needle` should find `text`, **accents folded** |
 | `Number(value, [options])` → string | grouped, with this desktop's separators |
 | `Parse(text, [options])` → Decimal or null | a [`Decimal`](docs/reference/globals/Decimal.md), or `null` when the text is not a number |
 | `Plural(one, many, n, ...args)` → string | the form `n` takes **by the catalogue's own rule** — which is not *one or many* in every language, and is why this is not an `if` you write yourself |
@@ -4489,10 +4489,10 @@ Inherits `Control`. Own members:
 | `Creator` → string | the program that made the document |
 | `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions |
 | `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256 |
+| `IsOpen` → boolean | whether it still is |
 | `Keywords` → string | the file's keywords, as it wrote them |
 | `Load(path, [password])` → PdfDocument | a PDF, opened -- `Load` as `Bitmap.Load`, since `Open` is what an opened one answers (whether it still is) |
 | `Modified` → Date | when the file says it was last changed, a `Date` |
-| `Open` → boolean | whether it still is |
 | `PageSize(page)` → { Width, Height } | that page's size in **points**, 72 to the inch; pages need not all be one size |
 | `Pages` → number | how many pages, numbered from 1 as `DrawPage` numbers them |
 | `Path` → string | the file it was opened from |
@@ -4688,7 +4688,7 @@ Inherits `Control`. Own members:
 
 ### Task
 
-| `Max([limit])` → number | the most tasks alive at once, `0` (the default) for no limit |
+| `Limit(...)` | the most tasks alive at once, `0` (the default) for no limit |
 | `Report(value)` | the worker's voice, called from `Run`; arrives as `Progress` |
 | `Start(data, [options], [cancellable])` | serialises the message, loads the class's file in a fresh runtime on a fresh thread, builds the class, and calls `Run(msg)` |
 | `Stop([options])` | **asks** it to end, and enforces `KillAfter` ms later (5000 by default, 0 = at once) |
@@ -4805,12 +4805,12 @@ Inherits `Control`. Own members:
 
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
+| `IsOpen` | whether it can `Send` now |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
-| `Opened` | whether it can `Send` now |
 | `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
 | `Query` | the query parameters the upgrade arrived with, on a server-side connection |
@@ -4903,7 +4903,7 @@ Inherits `Control`. Own members:
 | `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
-| `Open` → boolean | whether it still is |
+| `IsOpen` → boolean | whether it still is |
 | `Path` → string | the file this connection is |
 | `Query(sql, [params])` → any[] | the rows a statement answers, as **plain objects** — for the report, the `GROUP BY`, the join that is not one shape |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
@@ -5014,8 +5014,8 @@ Inherits `Control`. Own members:
 | `Bits` → number | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
 | `Certificate` → Bytes | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does |
 | `Close()` | let it go: the token's session, the key in memory and the PIN, wiped |
+| `IsOpen` → boolean | whether it still is |
 | `Load(source, [pin])` → Key | a private key, from a `pkcs11:` URI -- a smart card, a USB token, a software token, as `Tokens()` or `p11tool --list-all` names it -- or from a file |
-| `Open` → boolean | whether it still is |
 | `Sign(digest, [algorithm])` → Bytes | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"` |
 | `Source` → string | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
 | `Subject` → string | the common name on its certificate -- who signs |
@@ -5046,7 +5046,7 @@ Inherits `Control`. Own members:
 | `Driver` → string | the driver's own file name |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes } | **one** statement, answering `{ Changes }` -- the rows it touched, `-1` when the driver cannot say |
-| `Open` → boolean | whether it still is |
+| `IsOpen` → boolean | whether it still is |
 | `Query(sql, [params])` → any[] | the rows of the first result that has any, as **plain objects** |
 | `Script(sql)` | several statements and **no parameters**, as the driver runs a batch: psqlODBC takes one, sqliteodbc refuses a second statement |
 | `Tables()` → string[] | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out |
@@ -5073,10 +5073,10 @@ Inherits `Control`. Own members:
 | `Creator` → string | the program that made the document |
 | `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions |
 | `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256 |
+| `IsOpen` → boolean | whether it still is |
 | `Keywords` → string | the file's keywords, as it wrote them |
 | `Load(path, [password])` → PdfDocument | a PDF, opened -- `Load` as `Bitmap.Load`, since `Open` is what an opened one answers (whether it still is) |
 | `Modified` → Date | when the file says it was last changed, a `Date` |
-| `Open` → boolean | whether it still is |
 | `PageSize(page)` → { Width, Height } | that page's size in **points**, 72 to the inch; pages need not all be one size |
 | `Pages` → number | how many pages, numbered from 1 as `DrawPage` numbers them |
 | `Path` → string | the file it was opened from |
@@ -5186,12 +5186,12 @@ Inherits `Control`. Own members:
 |---|---|
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
+| `IsOpen` | whether it can `Send` now |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
-| `Opened` | whether it can `Send` now |
 | `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
 | `Query` | the query parameters the upgrade arrived with, on a server-side connection |
