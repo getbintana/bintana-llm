@@ -83,10 +83,10 @@ one, extracts nothing and matches no catalogue ever.
 taken away: `Dictionary.Keys`, `Dictionary.Values`, `Dictionary.Entries`. A
 `sort()` with no comparator is UTF-16 code units -- text, so `[10, 9, 1].sort()`
 is `1, 10, 9` -- and `localeCompare` is a `TypeError` naming `Locale.Compare`,
-which is the one to use for text a person reads. **`toLocaleString()` is not
-refused and is wrong in silence**: it ignores the desktop's language
+which is the one to use for text a person reads. **`toLocaleString()` is
+refused too**, naming what to use: with no `Intl` it wrote the engine's format
 (`1234567.891`, and the US date), so use `Locale.Number`, `Locale.Currency` and
-`Locale.Date`. Its `timeZone` option is ignored the same way: the time in another
+`Locale.Date`; and its `timeZone` option went with it -- the time in another
 place is `Zone.Time(id, when)`.
 
 **A library that polyfills `Object.prototype` changes every `for...in` in the

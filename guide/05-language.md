@@ -275,13 +275,13 @@ get wrong.
 | `Date.now()` deltas | `new Stopwatch()` |
 | a date with no time | `Day` and `"YYYY-MM-DD"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#day) |
 | a time with no date | `Time` and `"HH:MM"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#time) |
-| `d.toLocaleString("…", { timeZone })`, the time in another city | `Zone.Day(id, d)`, `Zone.Time(id, d)`, `Zone.At(id, d)` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#zone); the option is ignored, not refused |
+| `d.toLocaleString("…", { timeZone })`, the time in another city | `Zone.Day(id, d)`, `Zone.Time(id, d)`, `Zone.At(id, d)` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#zone); `toLocaleString` is refused, and its option went with it |
 | `new Uint8Array(...)` | `Bytes`, and `File.LoadBytes` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#bytes) |
 | `atob` / `btoa` | `Bytes.FromBase64(t)` / `bytes.ToBase64()` |
 | `a.localeCompare(b)` | `Locale.Compare(a, b)` — the first is refused |
 | `names.sort()`, or `a < b`, over text a person reads | `names.sort(Locale.Compare)` |
-| `numbers.sort()` | `numbers.sort((a, b) => a - b)` â the bare one compares text, `10` before `9` |
-| `n.toLocaleString()`, `d.toLocaleDateString()` | `Locale.Number(n)`, `Locale.Currency(n)`, `Locale.Date(d)` â the first ignore the desktop's language and are not refused |
+| `numbers.sort()` | `numbers.sort((a, b) => a - b)` — the bare one compares text, `10` before `9` |
+| `n.toLocaleString()`, `d.toLocaleDateString()` | `Locale.Number(n)`, `Locale.Currency(n)`, `Locale.Date(d)` — the first are refused: with no `Intl` they wrote the engine's format whatever the desktop |
 | money in a `Number` | `new Decimal("19.99")` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#decimal) |
 | a bag of unchecked keys | a `Record` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#record-and-field) |
 | `element.style.color = …` | `Style`, and `app.css` — see [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#styles) |
@@ -350,15 +350,18 @@ want `sort((a, b) => a - b)`. And `Locale.Compare` is a collator, not a *natural
 order: `["a10", "a9", "a1"]` comes out `a1, a10, a9`, so a list of names with
 numbers in them needs a comparator of your own.
 
-**`toLocaleString()` is the other silent one, and it is not refused.** There is no
-`Intl`, so it ignores the desktop's language: `(1234567.891).toLocaleString()`
-answers `1234567.891` where [`Locale.Number`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#locale)
-answers `1.234.567,891` on a Spanish desktop, and `new Date(0).toLocaleString()` is
+**`toLocaleString()` is refused, like `localeCompare`, and the refusal names what
+to use.** There is no `Intl`, so it wrote the engine's format whatever the
+desktop: `(1234567.891).toLocaleString()` was `1234567.891` where
+[`Locale.Number`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#locale)
+writes `1.234.567,891` on a Spanish desktop, and `new Date(0).toLocaleString()` was
 always the US spelling (`12/31/1969, 09:00:00 PM`) where `Locale.Date` follows the
-desktop. The same goes for `toLocaleDateString` and `toLocaleTimeString`. Use
-`Locale.Number`, `Locale.Currency` and `Locale.Date`; money is a `Decimal`.
-**And the `timeZone` option is ignored too**: `toLocaleString("en-US", { timeZone:
-"Asia/Tokyo" })` answers the local time without a word. The time in another place
+desktop. The same goes for `toLocaleDateString` and `toLocaleTimeString`, and for
+an array's or a BigInt's. Use `Locale.Number`, `Locale.Currency` and
+`Locale.Date`; money is a `Decimal`. `toLocaleUpperCase` and `toLocaleLowerCase`
+stay: they answer right.
+**Its `timeZone` option went with it**: `toLocaleString("en-US", { timeZone:
+"Asia/Tokyo" })` used to answer the local time without a word. The time in another place
 is [`Zone`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#zone):
 `Zone.Time("Asia/Tokyo", d)`, and `Locale.Date(Zone.Day("Asia/Tokyo", d), "Weekday")`
 for the day there in the reader's language.
