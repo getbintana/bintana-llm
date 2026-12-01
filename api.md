@@ -2574,6 +2574,7 @@ Inherits `Control`. Own members:
 
 | `Escape(text)` → string | the text as a **literal** inside a pattern |
 | `IsMatch(text)` → boolean | whether it matches at all |
+| `IsMatchAt(text, index)` → boolean | whether it matches starting exactly at `index` -- the text is not copied, and what must come before is a lookbehind |
 | `Match(text, [start])` → { Value, Index, Length, Groups } or null | the first match at or after `start`, or `null` |
 | `Matches(text)` → { Value, Index, Length, Groups }[] | every match, for a `for…of` |
 | `Pattern` | the pattern, as it was written |
