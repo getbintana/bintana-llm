@@ -78,7 +78,7 @@ Button1_Click() {
 ```
 
 `Toast.New` takes a msgid with `{0}` holes and translates it; `Action`,
-`Duration`, `Error` and `Position` configure the toast, each answering it so
+`Duration`, `AsError` and `Position` configure the toast, each answering it so
 the calls chain; `Show()` shows it. **The form is implicit**: a toast shown in
 a handler lands in that form, `Form_Open` included, because the runtime knows
 which form is running (`Application.CurrentForm()`). A timer callback has no

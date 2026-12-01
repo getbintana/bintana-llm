@@ -286,10 +286,11 @@ w.Serialize()                         // this widget as a .form node
 w.Dump()                             // the whole subtree, with real geometry
 ```
 
-`w.Dump()` is what to reach for instead of a screenshot: it prints the tree with
-the sizes and positions GTK really allocated. `Bounds([container])` is the same
+`w.Dump()` is what to reach for instead of a screenshot: it answers the tree,
+as text, with the sizes and positions GTK really allocated --
+`Console.WriteLine(w.Dump())` shows it. `Bounds([container])` is the same
 numbers for one widget, as `{ X, Y, Width, Height }`. If you were about to ask for a
-screenshot to check a layout, print this instead.
+screenshot to check a layout, write this out instead.
 
 `Application.CheckSource(text)` answers whether a text is valid JavaScript
 without running it — `null`, or `{ Message, Line, Column }`. That is the only

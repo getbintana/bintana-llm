@@ -415,7 +415,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Dump()` | the last frame as text, one call per line — empty until something has been drawn |
+| `Dump()` → string | the last frame as text, one call per line — empty until something has been drawn |
 | `Redraw()` | the drawing may have changed: ask again |
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG |
 | `SavePdf(path, width, height, [pages], [before])` | the same `Draw`, once per page, into one **PDF** |
@@ -1552,7 +1552,7 @@ Inherits `Control`. Own members:
 | `RemoveRow(index)` | takes that row out |
 | `Reorderable` | lets the person drag a heading to another place |
 | `Reveal(index)` | brings that visible row into view with the least scrolling it takes, and answers whether there was one |
-| `Row(index)` | that row's values, as the array it was given — including any it was given beyond the columns declared |
+| `Row(index)` → object | that row's values, as the array it was given — including any it was given beyond the columns declared |
 | `RowHeight` | how tall one row is, as GTK measured it |
 | `RowLines` | rules between the rows |
 | `ScrollMaxX` | the largest `ScrollX`: the columns' width less one view |
@@ -1907,7 +1907,7 @@ Inherits `Control`. Own members:
 | `DesignValue(name)` | the value `SetDesign` gave that property, or `undefined` |
 | `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's |
 | `DragData` | the string that travels when this control is dragged |
-| `Dump()` | prints the whole subtree with the geometry GTK really allocated |
+| `Dump()` | the whole subtree with the geometry GTK really allocated, as text -- one control per line, indented by depth |
 | `Emit(event, ...args)` | raises an event that arrives by name on the host form |
 | `Enabled` | answers the mouse and the keyboard |
 | `Error` | the sentence of the last refusal on this control, or `""` |
@@ -1949,7 +1949,7 @@ Inherits `Control`. Own members:
 | `Padding` | room **inside** it, one to four sizes |
 | `PopupMenu(x, y)` | opens that menu at a point in this control's own coordinates — how a button that drops a menu is built |
 | `PropertyNames()` | every settable property, found along the prototype chain — including the ones a component of your own declares |
-| `PropertyOptions(name)` | the exact strings that property accepts, or an empty list |
+| `PropertyOptions(name)` → string[] | the exact strings that property accepts, or an empty list |
 | `Radius` | rounded corners, one to four sizes in CSS order |
 | `Raise()` | to the top of the painting order, among its siblings on a surface |
 | `Remove()` | detaches it from its parent **without destroying it**, so it can be put somewhere else |
@@ -2017,9 +2017,9 @@ Inherits `Control`. Own members:
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
 | `FormUses(text, class, names)` → { Name, Line, Column }[] | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in |
 | `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
-| `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `Confirm` |
-| `HasCommand(name)` | whether that program is on the PATH |
-| `HasIcon(name)` → string | whether that icon will actually **draw** something |
+| `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` |
+| `HasCommand(name)` → boolean | whether that program is on the PATH |
+| `HasIcon(name)` → boolean | whether that icon will actually **draw** something |
 | `IconFolders` | folders of icons added to the theme after the project's own `icons/` and its libraries' |
 | `Icons([contains])` → string[] | every icon name available, sorted, narrowed by substring — what an icon picker is built from |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App` |
@@ -2030,9 +2030,10 @@ Inherits `Control`. Own members:
 | `OnError` | assign `(message, stack) => …` to take over uncaught errors — **two strings, not the `Error`** |
 | `OnSecondInstance` | assign `(args, directory) => …`: called in the **first** instance of a project that declares `"singleInstance": true` when it is started again |
 | `Parts()` → { Name, File, Ready, Error }[] | the runtime's own parts this host can have -- `media` (GStreamer |
-| `ProtectPrototype()` | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program |
+| `ProtectPrototype()` → boolean | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program |
 | `Quit(code)` | quit with that exit status |
-| `Replacements()` | every name this language takes away, and what to write instead |
+| `Replacements()` → object | every name this language takes away, and what to write instead |
+| `RuntimeVersion` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares |
 | `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 | `Theme` | `"dark"` or `"light"` to draw the whole application in that variant of the theme whatever the desktop prefers, `""` (the default) to follow it |
 | `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
@@ -2107,7 +2108,7 @@ Inherits `Control`. Own members:
 
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Cursor(sql, params, options)` | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
+| `Cursor(sql, params, options)` → Cursor | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
 | `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
@@ -2115,8 +2116,8 @@ Inherits `Control`. Own members:
 | `Path` → string | the file this connection is |
 | `Query(sql, [params])` → any[] | the rows a statement answers, as **plain objects** — for the report, the `GROUP BY`, the join that is not one shape |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
-| `Table(name, of)` | a [`Table`](docs/reference/globals/Database.md): the rows of `name` as records of `Shape` |
-| `Tables` → string[] | the tables and views, ordered |
+| `Table(name, of)` → Table | a [`Table`](docs/reference/globals/Database.md): the rows of `name` as records of `Shape` |
+| `Tables()` → string[] | the tables and views, ordered |
 | `Transaction(fn)` | everything in `fn` or nothing |
 
 ### Console
@@ -2125,7 +2126,7 @@ Inherits `Control`. Own members:
 | `Error(...values)` | one line to stderr, **with no level and no prefix**: the usage of a command, *no such file* |
 | `ErrorIsTerminal` → boolean | whether stderr is a terminal, which is where `Status` draws |
 | `InputIsTerminal` → boolean | whether stdin is a terminal -- somebody to ask -- rather than a pipe or a file to read |
-| `IsTerminal` → boolean | whether stdout is a terminal: a person reading, rather than a pipe or a file |
+| `OutputIsTerminal` → boolean | whether stdout is a terminal: a person reading, rather than a pipe or a file |
 | `ReadAll()` → string | everything stdin will ever send, as text -- what a filter reads (`cat data.csv \| bintana tool`) |
 | `ReadLine()` → string | the next line of stdin, without its line ending, or `null` when the input is over |
 | `ReadSecret([prompt])` → string | a line typed **without being shown** |
@@ -2137,18 +2138,16 @@ Inherits `Control`. Own members:
 
 ### Csv
 
-| `Format(rows, options)` | rows (arrays of values) as CSV text |
-| `Load(path, options)` | the rows of a CSV file, as `Parse` reads them |
-| `Parse(text, options)` | the rows of a CSV text, each an array of strings |
-| `Save(path, rows, options)` | writes rows as a CSV file, as `Format` writes them |
+| `Parse(text, options)` → string[][] | the rows of a CSV text, each an array of strings |
+| `Stringify(rows, options)` → string | rows (arrays of values) as CSV text -- the inverse of `Parse`, named the way `JSON.stringify` and `Xml.Stringify` are |
 
 ### Cursor
 
 | `Count` | how many rows the statement answers, asked once until `Refresh()` |
-| `Each(fn)` | every row, one at a time, `fn(row)` for each |
+| `Each(fn)` → number | every row, one at a time, `fn(row)` for each |
 | `Refresh()` | forgets the count and the window, so the next question reads again |
 | `Row(index)` | one row by its position, `0` to `Count - 1`, from the window around it -- a plain object as `Query` answers, or a record from `Table.Cursor` |
-| `Rows(start, count)` | `count` rows from `start`, fewer at the end; read in one statement |
+| `Rows(start, count)` → object[] | `count` rows from `start`, fewer at the end; read in one statement |
 | `Window` | how many rows a window reads at once |
 
 ### Database
@@ -2181,6 +2180,7 @@ Inherits `Control`. Own members:
 | `ConfigDirectory` | `$XDG_CONFIG_HOME`, or `~/.config` |
 | `DataDirectory` | `$XDG_DATA_HOME`, or `~/.local/share` when the desktop has not moved it |
 | `Entries` | the module below |
+| `OpenFile(path)` | hands the file to whatever the desktop opens that kind with |
 | `OpenUri(uri)` | hands the address to whatever the desktop opens that kind with — a browser for `https:`, the mail program for `mailto:` |
 | `Shortcut` | the Windows `.lnk` object below |
 
@@ -2198,10 +2198,10 @@ Inherits `Control`. Own members:
 
 | `Available` | whether this platform installs a user application as a Start Menu shortcut |
 | `Directory` | the Start Menu folder the shortcuts live in, or `""` where this is not Windows |
+| `Install(id, entry)` → string | writes `Directory/<id>.lnk` with `System.AppUserModel.ID` and answers its path |
 | `Installed()` → string[] | the ids installed by this object, sorted |
 | `Read(id)` | `{ Id, Name, Project, Target, Arguments, Icon, Description, Comment, AppId }` for one installed shortcut, or `null` |
-| `Remove(id)` → boolean | removes the shortcut and its record, answering whether either was there |
-| `Write(id, entry)` → string | writes `Directory/<id>.lnk` with `System.AppUserModel.ID` and answers its path |
+| `Uninstall(id)` → boolean | removes the shortcut and its record, answering whether either was there |
 
 ### Dialog
 
@@ -2214,11 +2214,11 @@ Inherits `Control`. Own members:
 
 ### Dictionary
 
-| `Count(bag)` | how many keys |
-| `Entries(bag)` | `[{ Key, Value }, …]` |
-| `Has(bag, key)` | whether that key is there |
-| `Keys(bag)` | the keys |
-| `Values(bag)` | the values |
+| `Count(bag)` → number | how many keys |
+| `Entries(bag)` → { Key, Value }[] | `[{ Key, Value }, …]` |
+| `Has(bag, key)` → boolean | whether that key is there |
+| `Keys(bag)` → string[] | the keys |
+| `Values(bag)` → any[] | the values |
 
 ### Directory
 
@@ -2265,7 +2265,7 @@ Inherits `Control`. Own members:
 | `Decimal(opts)` | a [`Decimal`](docs/reference/globals/Decimal.md) at a fixed scale |
 | `Enum(values, def, opts)` | one of `values`, starting at `def` |
 | `Int(opts)` | a whole number |
-| `Kinds()` | every kind a field can be, by name |
+| `Kinds()` → string[] | every kind a field can be, by name |
 | `List(item, opts)` | an array, each entry through `item` — a `Field` or a `Record` class |
 | `Number(opts)` | a number |
 | `Record(of, opts)` | another record: the class, or `() => the class` for a shape that contains itself |
@@ -2291,14 +2291,15 @@ Inherits `Control`. Own members:
 | `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
 | `Load(path, [cancellable])` → string | the whole file as a string |
 | `LoadBytes(path, [cancellable])` → Bytes | the whole file as [`Bytes`](docs/llm/library.md#bytes), untouched — what `Load` cannot do, since it answers text |
-| `LoadJson(path)` | the file, parsed |
-| `LoadXml(path)` | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
+| `LoadCsv(path, options)` → string[][] | the rows of a CSV file, as [`Csv.Parse`](docs/reference/globals/Csv.md) reads them, with the same `options` |
+| `LoadJson(path)` → any | the file, parsed |
+| `LoadXml(path)` → XmlDocument | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
 | `Name(path)` → string | `/a/b/c.js` → `c.js` |
-| `Open(path)` | hands the file to whatever the desktop opens that kind with |
 | `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file |
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` |
+| `SaveCsv(path, rows, options)` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` |
 | `SaveJson(path, value)` | one canonical shape: indented by two, one trailing newline |
 | `SaveXml(path, node)` | the canonical XML shape, atomically, honouring neither locale nor encoding guesses |
 | `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder |
@@ -2313,6 +2314,7 @@ Inherits `Control`. Own members:
 | `EventNames()` | every event the class declares in `static Events` |
 | `Events(type)` | the events a part class declares |
 | `Form` | the form this part belongs to, or `null` when it is a bare object |
+| `Name` | the name the form reaches it by; the prefix of its handlers |
 | `New(type)` | a new part of `type` -- `Timer`, `Connection`, `Model`, `HttpClient`, `Socket`, `ServerSocket`, `SerialPort`, `UdpSocket`, `WebSocket` or `SmtpClient`; a name that is not a part is refused by name |
 | `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
 | `Properties(type)` | the settable properties of a part class, `Name` first -- the list a palette, a property grid or a `.form` dialog asks for with only a type |
@@ -2391,9 +2393,9 @@ Inherits `Control`. Own members:
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back |
 | `Matches(text, needle)` → boolean | whether a search for `needle` should find `text`, **accents folded** |
 | `Number(value, [options])` → string | grouped, with this desktop's separators |
-| `Parse(text, [options])` | a [`Decimal`](docs/reference/globals/Decimal.md), or `null` when the text is not a number |
+| `Parse(text, [options])` → Decimal or null | a [`Decimal`](docs/reference/globals/Decimal.md), or `null` when the text is not a number |
 | `Plural(one, many, n, ...args)` → string | the form `n` takes **by the catalogue's own rule** — which is not *one or many* in every language, and is why this is not an `if` you write yourself |
-| `Read(path)` | a catalogue as data, losing nothing: entries, contexts, plurals, comments and the fuzzy flags |
+| `Read(path)` → object[] | a catalogue as data, losing nothing: entries, contexts, plurals, comments and the fuzzy flags |
 | `Text(msgid, ...args)` → string | the catalogue's version of a string, with `{0}`, `{1}` filled in from the arguments |
 | `Write(path, entries)` | those entries back as a `.po` — the same shape `Read` answers with, so the two are one pair |
 
@@ -2405,6 +2407,7 @@ Inherits `Control`. Own members:
 
 | `Debug(...values)` | the detail that is only interesting when something is wrong |
 | `Error(...values)` | what failed |
+| `Handler` | assign `(level, text) => …` to take every line over completely -- a panel, a file of the program's own format |
 | `Info(...values)` | what the program did |
 | `Level` | the floor — lines below it are dropped, which is how a program ships with its `Debug` lines still in it |
 | `Target` | where the lines are written |
@@ -2477,8 +2480,8 @@ Inherits `Control`. Own members:
 | `Scale(x, [y])` | one argument scales both |
 | `Stroke()` | stroke the path, and clear it |
 | `Text(text, x, y, [options])` | the text with its top-left corner there, in `Font` |
-| `TextHeight(text, [options])` | how tall it would be |
-| `TextWidth(text, [options])` | how wide it would be, which is how a label is right-aligned |
+| `TextHeight(text, [options])` → number | how tall it would be |
+| `TextWidth(text, [options])` → number | how wide it would be, which is how a label is right-aligned |
 | `Translate(x, y)` | move the origin |
 
 ### PdfDocument
@@ -2553,34 +2556,34 @@ Inherits `Control`. Own members:
 
 | `Apply(values)` | assigns each property of a plain object to the field of the same name, through the fields' own checks |
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
-| `Dump()` | prints what it holds |
-| `File(type)` | the `.record` file that declares this type's fields, or `""` when the shape is built in code |
+| `Dump()` | what it holds, one field per line, as text |
+| `File(type)` → string | the `.record` file that declares this type's fields, or `""` when the shape is built in code |
 | `Load(json)` | a record from a file's object, read **leniently**: what fits is taken and what does not is reported in `Problems` |
 | `LoadXml(source)` | the same as `Load`, from an XML document or element, by the shape's `static Xml` |
 | `Problems` | **the report of one `Load`**: what the file said that could not be taken |
-| `PropertyInfo(name)` | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
-| `PropertyNames()` | the fields, as a widget answers its properties |
+| `PropertyInfo(name)` → { Kind, Column, Key } | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
+| `PropertyNames()` → string[] | the fields, as a widget answers its properties |
 | `PropertyOptions(name)` | the values a field accepts, as a widget answers them — an `Enum`'s list |
 | `SaveXml(source)` | writes into that element, touching **only** what the shape models |
-| `Serialize(all)` | a plain object — **what differs from the start**, or everything with `true` |
-| `Shape(type)` | the type's shape as the document a `.record` file holds, ready for `JSON.stringify` |
-| `ToXml(all)` | a new element: what differs from the start, or every field |
-| `Validate()` | what is wrong with what the record holds **now** — a different question, and the one a form asks before saving |
+| `Serialize(all)` → object | a plain object — **what differs from the start**, or everything with `true` |
+| `Shape(type)` → object | the type's shape as the document a `.record` file holds, ready for `JSON.stringify` |
+| `ToXml(all)` → XmlNode | a new element: what differs from the start, or every field |
+| `Validate()` → string[] | what is wrong with what the record holds **now** — a different question, and the one a form asks before saving |
 
 ### Regex
 
-| `Escape(text)` | the text as a **literal** inside a pattern |
-| `IsMatch(text)` | whether it matches at all |
-| `Match(text, [start])` | the first match at or after `start`, or `null` |
-| `Matches(text)` | every match, for a `for…of` |
+| `Escape(text)` → string | the text as a **literal** inside a pattern |
+| `IsMatch(text)` → boolean | whether it matches at all |
+| `Match(text, [start])` → { Value, Index, Length, Groups } or null | the first match at or after `start`, or `null` |
+| `Matches(text)` → { Value, Index, Length, Groups }[] | every match, for a `for…of` |
 | `Pattern` | the pattern, as it was written |
-| `Replace(text, replacement, count)` | the text with the matches replaced |
-| `Split(text)` | the pieces between the matches |
+| `Replace(text, replacement, count)` → string | the text with the matches replaced |
+| `Split(text)` → string[] | the pieces between the matches |
 
 ### Screen
 
 | `Height` | its height, likewise |
-| `Monitors()` | every monitor |
+| `Monitors()` → { X, Y, Width, Height, Scale, Name }[] | every monitor |
 | `Scale` | that monitor's scale factor, `1` unless the panel is HiDPI |
 | `Touch` | whether the display has a touch screen at all (the seat reports one), which is not whether the person is using it: a laptop with one is `true` under a mouse |
 | `Width` | the width of the monitor the application's **active window** is on — the first one the display lists before any window is shown, and `0` with no display at all |
@@ -2622,9 +2625,9 @@ Inherits `Control`. Own members:
 
 | `Clear()` | forgets every value, and writes the file |
 | `Delete(key)` | forgets the value under `key`, and writes the file |
-| `Get(key, fallback)` | the value under `key`, or `fallback` when there is none — which is what tells a missing setting from one that is `false` |
-| `Has(key)` | whether there is a value under `key` |
-| `Keys()` | every key there is a value under |
+| `Get(key, fallback)` → any | the value under `key`, or `fallback` when there is none — which is what tells a missing setting from one that is `false` |
+| `Has(key)` → boolean | whether there is a value under `key` |
+| `Keys()` → string[] | every key there is a value under |
 | `Path` | where the settings are kept |
 | `Set(key, value)` | stores `value` under `key`, anything JSON carries, and writes the file at once |
 
@@ -2668,25 +2671,25 @@ Inherits `Control`. Own members:
 ### Stopwatch
 
 | `Elapsed` | milliseconds, **with the fraction**, running or not |
-| `Reset()` | back to zero, running or not; answers the watch |
+| `Reset()` → Stopwatch | back to zero, running or not; answers the watch |
 | `Running` | whether it is going |
-| `Start()` | starts measuring, or goes on from where it stopped; answers the watch |
-| `Stop()` | stops measuring and keeps `Elapsed`; answers the watch |
+| `Start()` → Stopwatch | starts measuring, or goes on from where it stopped; answers the watch |
+| `Stop()` → Stopwatch | stops measuring and keeps `Elapsed`; answers the watch |
 
 ### Table
 
-| `All()` | every row, as records |
+| `All()` → Record[] | every row, as records |
 | `Connection` | the connection it came from |
-| `Count(sql, ...params)` | a number, building no records |
-| `Cursor(sql, ...params)` | a [`Cursor`](docs/reference/globals/Database.md) over the rows a filter matches, each a record; the filter is `Where`'s, `ORDER BY` included |
+| `Count(sql, ...params)` → number | a number, building no records |
+| `Cursor(sql, ...params)` → Cursor | a [`Cursor`](docs/reference/globals/Database.md) over the rows a filter matches, each a record; the filter is `Where`'s, `ORDER BY` included |
 | `Delete(rec)` | DELETE by key |
-| `Find(...key)` | one record or `null`; one value per key field, in declaration order |
+| `Find(...key)` → Record or null | one record or `null`; one value per key field, in declaration order |
 | `Insert(rec)` | INSERT, and tells the record its new key |
 | `Name` | the table's name |
 | `Save(rec)` | `Insert` when the key is at its starting value, else `Update` |
 | `Shape` | the record class it maps |
 | `Update(rec)` | UPDATE by key, **only the columns that changed** since this table read or wrote the record |
-| `Where(sql, ...params)` | the filter is **SQL**; anything after it (`ORDER BY`, `LIMIT`) goes too |
+| `Where(sql, ...params)` → Record[] | the filter is **SQL**; anything after it (`ORDER BY`, `LIMIT`) goes too |
 
 ### Task
 
@@ -2708,15 +2711,15 @@ Inherits `Control`. Own members:
 
 ### Text
 
-| `Bounds(text, from, to, [font], [options])` | the rectangles covering those characters |
-| `Escape(text)` → string | the text as markup that says exactly it |
+| `Bounds(text, from, to, [font], [options])` → { X, Y, Width, Height }[] | the rectangles covering those characters |
+| `EscapeMarkup(text)` → string | the text as markup that says exactly it |
 | `Font` | the desktop's UI font, which is what a control draws with unless CSS says otherwise |
 | `Height(text, [font], [options])` → number | how tall — one line's height, or the whole block's when it wraps |
 | `IndexAt(text, x, y, [font], [options])` → number | which character is at that point, as an index into the text **as it was laid out** — a markup run's tags already consumed |
 | `LineOf(text, index)` → number | the line an index falls on, 1-based and clamped — `index` is the number a **search** gave, so it is counted in UTF-16 units |
-| `Lines(text, [font], [options])` | the lines it breaks into, as an array — for a caller that will draw them one by one |
+| `Lines(text, [font], [options])` → string[] | the lines it breaks into, as an array — for a caller that will draw them one by one |
+| `Measure(text, [font], [options])` → { Width, Height, Lines } | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three |
 | `OffsetAt(text, line, [column])` → number | the **character** offset of that line and column, clamped the way an editor's `Select` clamps |
-| `Size(text, [font], [options])` → { Width, Height } | `{ Width, Height, Lines }` in **one** measurement, which is one layout instead of three |
 | `Width(text, [font], [options])` → number | how wide it lays out, in pixels |
 
 ### Time
@@ -2728,32 +2731,35 @@ Inherits `Control`. Own members:
 
 ### Timer
 
-| `After(delay, tick)` | runs `tick` once after `delay` milliseconds, and answers the `Timer`, so what was started can be stopped |
+| `After(delay, tick)` → Timer | runs `tick` once after `delay` milliseconds, and answers the `Timer`, so what was started can be stopped |
 | `Apply(properties)` | applies a property dictionary to the part, refusing a name it has not got |
+| `Delay` | milliseconds between two ticks -- or before the one tick of `Once` and `After` |
 | `Delete()` | removes it from the form it belongs to |
 | `Emit(event, ...args)` | raise `event`: this part's own handler first, then the form's `<Name>_<Event>` method, with the arguments the event carries |
 | `Enabled` | whether it is running; assigning starts or stops it |
 | `EventNames()` | every event the class declares in `static Events` |
 | `Events(...)` | the event a timer raises |
-| `Every(delay, tick)` | runs `tick` every `delay` milliseconds until it is stopped, and answers the `Timer` |
+| `Every(delay, tick)` → Timer | runs `tick` every `delay` milliseconds until it is stopped, and answers the `Timer` |
 | `Form` | the form this part belongs to, or `null` when it is a bare object |
+| `Name` | the name the form reaches it by; the prefix of its handlers |
 | `On(event, handler)` | assign `handler` to `event`; assigning again replaces it, the way a control's `On` does |
-| `Once(delay)` | fire one more time and stop |
+| `Once(delay)` → Timer | fire one more time and stop |
 | `Properties(...)` | what a `.form` may set: how often it fires, and whether it is running |
 | `PropertyNames()` | every settable property, `Name` first and then what the class declares in `static Properties` -- the list a property grid edits and a `.form` writes |
 | `PropertyOptions(name)` | the exact values a property accepts, or `null` for one written freely; a part with a closed list says it here |
 | `Serialize()` | this part as a `.form` node |
-| `Start(delay)` | starts it, after `delay` when one is given, else after its own `Delay`; answers the timer |
-| `Stop()` | stops it; answers the timer |
+| `Start(delay)` → Timer | starts it, after `delay` when one is given, else after its own `Delay`; answers the timer |
+| `Stop()` → Timer | stops it; answers the timer |
 | `TextProperties()` | the properties that hold prose a person reads -- none by default, and the reason a part's values are not looked up in a catalogue |
+| `Tick` | the function called on each tick, before the `Tick` event is raised |
 
 ### Toast
 
 | `Action(label, handler)` | the one button the toast carries |
+| `AsError()` | the toast as an error: an error icon before the words, and six seconds instead of three; answers the toast |
 | `Current(form)` | the panel showing in `form` (or in the current/active form), or `null` when there is none |
 | `Dismiss(form)` | take the toast out of `form` (or the current/active one) now; answers the panel it took out, or `null` |
 | `Duration(seconds)` | how long it stays, in seconds |
-| `Error()` | an error: an error icon before the words, and six seconds instead of three; answers the toast |
 | `New(text, ...args)` | the toast this builder describes |
 | `Position(where)` | where it sits |
 | `Show(form)` | show it in `form`, or in the form whose event is running, or in the active window's |
@@ -2898,7 +2904,7 @@ Inherits `Control`. Own members:
 |---|---|
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Cursor(sql, params, options)` | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
+| `Cursor(sql, params, options)` → Cursor | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
 | `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
@@ -2906,8 +2912,8 @@ Inherits `Control`. Own members:
 | `Path` → string | the file this connection is |
 | `Query(sql, [params])` → any[] | the rows a statement answers, as **plain objects** — for the report, the `GROUP BY`, the join that is not one shape |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
-| `Table(name, of)` | a [`Table`](docs/reference/globals/Database.md): the rows of `name` as records of `Shape` |
-| `Tables` → string[] | the tables and views, ordered |
+| `Table(name, of)` → Table | a [`Table`](docs/reference/globals/Database.md): the rows of `name` as records of `Shape` |
+| `Tables()` → string[] | the tables and views, ordered |
 | `Transaction(fn)` | everything in `fn` or nothing |
 
 ## Device
@@ -2995,7 +3001,7 @@ Inherits `Control`. Own members:
 | `Running` | `Port` is declared until `Start`, actual after |
 | `ServerName` | the `Server:` header |
 | `SocketPath` | a Unix socket path, or `""` |
-| `Start()` | listens; throws naming the reason (a busy port says which one) |
+| `Start()` → Stopwatch | listens; throws naming the reason (a busy port says which one) |
 | `Stop()` → boolean | `true` while something was listening, `false` after — like signalling a reaped child |
 | `Tls` | `{ Cert, Key, ClientCA, RequireClientCert }` files, or nothing |
 | `Url` → string | `""` until `Start`, the real one after, and empty again after `Stop` |
@@ -3048,7 +3054,7 @@ Inherits `Control`. Own members:
 | `Open` → boolean | whether it still is |
 | `Query(sql, [params])` → any[] | the rows of the first result that has any, as **plain objects** |
 | `Script(sql)` | several statements and **no parameters**, as the driver runs a batch: psqlODBC takes one, sqliteodbc refuses a second statement |
-| `Tables` → string[] | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out |
+| `Tables()` → string[] | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out |
 | `Transaction(fn)` | everything in `fn` or nothing, and what `fn` returns |
 
 ## Pad

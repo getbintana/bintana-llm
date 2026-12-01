@@ -211,8 +211,8 @@ that only asked `typeof Array.fromAsync` aborted when it exited.
 scheduling with no name of ours, no switch and no handle. It worked; that is
 why it went, rather than a reason to keep it. `Timer.After(0, fn)` is the word
 for *do this on the next turn*. `escape`/`unescape` are an Annex B URL encoding
-no standard recommends: `Text.Escape` is markup, and `Http` builds its own query
-strings.
+no standard recommends: `Text.EscapeMarkup` is markup, and `Http` builds its
+own query strings.
 
 **Taking `RegExp` away does not take regular expressions away.** `/x/g` is
 syntax and still produces one, `.test` and `.exec` and `String.replace` all
@@ -298,9 +298,9 @@ row here that stops matching it is this page being wrong. `""` in that table is
 not a gap: it means this language has no word for that thing, which is more use
 than being pointed at a neighbour that does another job.
 
-**One bare global**, `BTA_VERSION`: the runtime's own release as text, which is
-**not** `Application.Version` -- that one is what the project calls itself.
-There is no `print`: it was this runtime's first line writer, and a call to it
+The runtime's own release is `Application.RuntimeVersion` (it was the bare
+global `BTA_VERSION`), which is **not** `Application.Version` -- that one is
+what the project calls itself. There is no `print`: it was this runtime's first line writer, and a call to it
 stops with `ReferenceError: print is not defined: use Console.WriteLine(...)`.
 
 **The terminal is `Console`.** `Console.WriteLine(...)` writes a line to
@@ -310,7 +310,7 @@ and what a test reports with. `Console.ReadLine()` and
 line on stderr with no level in front of it (a command's usage, *no such
 file*), `Console.Write(...)` is stdout without a newline, and
 `Console.Status(...)` is a progress line on stderr, rewritten in place and drawn
-only when somebody is looking. `Console.IsTerminal` says whether the output is a
+only when somebody is looking. `Console.OutputIsTerminal` says whether the output is a
 person or a pipe. Inside a `Task`, `Console` has its writing half (`WriteLine`,
 `Write`, `Error`); reading and the status line are the main thread's. So: the
 program talking to the terminal is `Console`, and the diagnosis -- at a level,
