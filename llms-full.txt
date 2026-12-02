@@ -2911,6 +2911,8 @@ Inherits `Control`. Own members:
 | `Count` | how many rows there are |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
+| `Header(index, [text], [style])` | the band above that row, or `""` when it has none |
+| `Homogeneous` | every row the same height, the tallest one's |
 | `Index` | the selected row, `-1` for none |
 | `Items` | the whole list, as an array of strings |
 | `Key` | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError` |
@@ -3135,6 +3137,8 @@ Inherits `Container`. Own members:
 | `Count` | how many rows there are, **hidden ones included** |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
+| `Header(index, [text], [style])` | the band above that row, or `""` when it has none |
+| `Homogeneous` | every row the same height, the tallest one's |
 | `Index` | the selected row, `-1` for none |
 | `MultiSelect` | more than one row at a time |
 | `Refilter()` | says the answer to `Filter` may have changed |
