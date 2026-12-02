@@ -169,7 +169,7 @@ nothing, which was worse than either answer: the engine registers its async
 classes only alongside `Promise`, so the object the parser built for one could
 never be collected and a program that merely *declared* an async function
 aborted on the way out, after its own work was done and it had asked to quit
-with 0. `Application.CheckSource` reports the refusal like any other syntax
+with 0. `Source.Check` reports the refusal like any other syntax
 error, so an editor underlines it as it is typed. **`import()` is refused the
 same way**, because what it answers is a promise: it compiled, and a program
 that called it aborted on its way out for the same reason.
@@ -246,7 +246,7 @@ property *on* it, which is the pattern to copy when you need per-object state
 that no serialiser, `for...in` or `Dictionary.Keys` should ever see.
 `Error.captureStackTrace`, `Error.stackTraceLimit` (10) and
 `Error.prepareStackTrace` are there too, and changing the last two no longer
-affects `Application.CheckSource`, which takes its own reading.
+affects `Source.Check`, which takes its own reading.
 
 **`Object` is empty.** Every static is gone: `keys`, `values`, `entries`,
 `assign`, `create`, `freeze`, `defineProperty`, `getPrototypeOf`, `hasOwn`,
@@ -304,7 +304,7 @@ get wrong.
 | `new RegExp(p, "u")` | `new Regex(p, { Unicode: true })` |
 | `s.replace(/x/g, y)` | `new Regex("x").Replace(s, y)` |
 | `[...s.matchAll(re)]` | `re.Matches(s)` |
-| `new Function(src)` | `Application.CheckSource(src)` |
+| `new Function(src)` | `Source.Check(src)` |
 | `Date.now()` deltas | `new Stopwatch()` |
 | a date with no time | `Day` and `"YYYY-MM-DD"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#day) |
 | a time with no date | `Time` and `"HH:MM"` — see [library.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#time) |
@@ -320,7 +320,7 @@ get wrong.
 | `element.style.color = …` | `Style`, and `app.css` — see [forms.md](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/forms.md#styles) |
 
 **And the names that were taken are a table the runtime holds, not a list on this
-page.** `Application.Replacements()` answers with the same sentences, built out of
+page.** `Runtime.Replacements()` answers with the same sentences, built out of
 the very rows the runtime deletes the names with — so a name and its replacement
 cannot drift apart — and the IDE asks it of every call whose name it cannot find,
 so a beginner meets `Timer` **at the token** rather than a `ReferenceError` at the
@@ -331,7 +331,7 @@ row here that stops matching it is this page being wrong. `""` in that table is
 not a gap: it means this language has no word for that thing, which is more use
 than being pointed at a neighbour that does another job.
 
-The runtime's own release is `Application.RuntimeVersion` (it was the bare
+The runtime's own release is `Runtime.Version` (it was the bare
 global `BTA_VERSION`), which is **not** `Application.Version` -- that one is
 what the project calls itself. There is no `print`: it was this runtime's first line writer, and a call to it
 stops with `ReferenceError: print is not defined: use Console.WriteLine(...)`.

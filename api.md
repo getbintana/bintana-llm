@@ -2008,34 +2008,23 @@ Inherits `Control`. Own members:
 | `ActiveForm()` → Form|null | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind) |
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
-| `CheckSource(text, [class], [names])` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
 | `CurrentForm()` → Form|null | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later) |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
-| `FormUses(text, class, names)` → { Name, Line, Column }[] | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in |
-| `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
-| `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` |
 | `HasCommand(name)` → boolean | whether that program is on the PATH |
 | `HasIcon(name)` → boolean | whether that icon will actually **draw** something |
 | `IconFolders` | folders of icons added to the theme after the project's own `icons/` and its libraries' |
 | `Icons([contains])` → string[] | every icon name available, sorted, narrowed by substring — what an icon picker is built from |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App` |
 | `Inhibit(reason, [what])` → object | keep the session from doing something while work runs — a backup, an export, a long download |
-| `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
-| `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
 | `Name` | from `project.btp` |
 | `OnError` | assign `(message, stack) => …` to take over uncaught errors — **two strings, not the `Error`** |
 | `OnSecondInstance` | assign `(args, directory) => …`: called in the **first** instance of a project that declares `"singleInstance": true` when it is started again |
-| `Parts()` → { Name, File, Ready, Error }[] | the runtime's own parts this host can have -- `media` (GStreamer |
 | `Quit(code)` | quit with that exit status |
-| `Replacements()` → object | every name this language takes away, and what to write instead |
-| `RuntimeVersion` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares |
-| `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 | `Theme` | `"dark"` or `"light"` to draw the whole application in that variant of the theme whatever the desktop prefers, `""` (the default) to follow it |
-| `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
 | `Version` | what the **project** calls its release |
 
 ### AudioPlayer
@@ -2585,6 +2574,16 @@ Inherits `Control`. Own members:
 | `Replace(text, replacement, count)` → string | the text with the matches replaced |
 | `Split(text)` → string[] | the pieces between the matches |
 
+### Runtime
+
+| `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` |
+| `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
+| `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
+| `Parts()` → { Name, File, Ready, Error }[] | the runtime's own parts this host can have -- `media` (GStreamer |
+| `Replacements()` → object | every name this language takes away, and what to write instead |
+| `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
+| `Version` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares |
+
 ### Screen
 
 | `Height` | its height, likewise |
@@ -2672,6 +2671,13 @@ Inherits `Control`. Own members:
 | `Timeout` | how long `Connect` may take, in milliseconds |
 | `Tls` | `true` trusts the system's store |
 | `Write(data)` | queue text (UTF-8) or `Bytes`; answers the socket |
+
+### Source
+
+| `Check(text, [class], [names])` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
+| `FormUses(text, class, names)` → { Name, Line, Column }[] | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in |
+| `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
+| `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 
 ### Stopwatch
 

@@ -24,8 +24,8 @@ may use its classes as if they were local:
 | `propertygrid` | `PropertyGrid`: an object's properties as rows that edit them, with the names, kinds and accepted values asked of the target |
 | `dialog` | `Confirm` and `AskText`: the two questions every program asks. **A new form project declares it** |
 
-`Application.Libraries()` answers which libraries are installed on a machine
-and `Application.LibraryPath(name)` where one is, using the runtime's own six
+`Runtime.Libraries()` answers which libraries are installed on a machine
+and `Runtime.LibraryPath(name)` where one is, using the runtime's own six
 places: the project's `lib/`, `BINTANA_LIB_PATH`, `~/.local/share/bintana/lib`,
 and three beside the binary and the prefix. A library of your own is a
 directory with a `.js` in it, dropped into the project's `lib/` or into any of

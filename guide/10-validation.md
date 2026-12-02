@@ -292,7 +292,7 @@ as text, with the sizes and positions GTK really allocated --
 numbers for one widget, as `{ X, Y, Width, Height }`. If you were about to ask for a
 screenshot to check a layout, write this out instead.
 
-`Application.CheckSource(text)` answers whether a text is valid JavaScript
+`Source.Check(text)` answers whether a text is valid JavaScript
 without running it — `null`, or `{ Message, Line, Column }`. That is the only
 honest way to claim a `.js` you generated still compiles.
 
