@@ -47,7 +47,7 @@ rounds in silence.
 const p = new Decimal("19.90");
 p * 3 + new Decimal("0.30")   // 60.00, and `${p}` is exact too
 p.Round(2)                    // when a rate has to land
-p.Number()                    // when a double is what is wanted
+p.ToNumber()                  // when a double is what is wanted
 ```
 
 **A `Table` is a record's rows in a database**, and it is a row *as a file is*: a

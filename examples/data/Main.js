@@ -28,6 +28,6 @@ function Main() {
     Console.WriteLine("total: " + total + ", rounded: " + rounded);
 
     const ok = again.Name === "Ana María" && problems.length === 0 &&
-               rounded.Number() === 60;
+               rounded.ToNumber() === 60;
     Application.Quit(ok ? 0 : 1);
 }
