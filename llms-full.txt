@@ -239,7 +239,7 @@ and `TableName` the table; `Model.Table` creates the table from the shape on
 first use. A `Connection` is a sqlite file (`Path`, relative to the project or
 absolute for one outside it; a database the application writes belongs in
 `Application.DataDirectory`, so set
-`this.Db.Path = File.Join(Application.DataDirectory, "pulse.db")` in `Form_Open`,
+`this.Db.Path = Path.Join(Application.DataDirectory, "pulse.db")` in `Form_Open`,
 before the first use) unless it says
 `"Driver": "Odbc"`, and then it is a server (`ConnectionString`, `User`) -- whose
 **password is set in `Form_Open`** (`this.Db.Password = Environment.Get("…")`),
@@ -989,7 +989,7 @@ class Client extends Record {
     static Fields = { Id: Field.Int({ key: true }), Name: Field.Text() };
 }
 
-const db = Database.Sqlite(File.Join(Application.DataDirectory, "clients.db"));
+const db = Database.Sqlite(Path.Join(Application.DataDirectory, "clients.db"));
 const clients = db.Table("clients", Client);
 clients.All();                     // every row, or clients.Where("balance > ?", 0)
 clients.Insert(client);
@@ -1016,11 +1016,11 @@ update brings the new one; a starting copy the program changes is copied to
 `DataDirectory` the first time, and the copy is what it writes:
 
 ```js
-const prices = Database.Sqlite(File.Join(Application.Directory, "data", "prices.db"));
+const prices = Database.Sqlite(Path.Join(Application.Directory, "data", "prices.db"));
 
-const mine = File.Join(Application.DataDirectory, "clients.db");
+const mine = Path.Join(Application.DataDirectory, "clients.db");
 if (!File.Exists(mine))
-    File.Copy(File.Join(Application.Directory, "data", "clients.db"), mine);
+    File.Copy(Path.Join(Application.Directory, "data", "clients.db"), mine);
 const db = Database.Sqlite(mine);
 ```
 
@@ -1565,7 +1565,7 @@ function Main() {
             const name = m.Group(1);
             if (names.has(name)) continue;
             if (built.has(name)) { inCode++; continue; }
-            Console.WriteLine(`${File.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
+            Console.WriteLine(`${Path.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
             dead++;
         }
     }
@@ -4179,7 +4179,7 @@ Inherits `Control`. Own members:
 ### Desktop.Entries
 
 | `Directory` | `DataDirectory/applications`, created on first use |
-| `Exec(argv)` → string | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way |
+| `ExecLine(argv)` → string | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way |
 | `Install(id, entry)` → string | writes `Directory/<id>.desktop` and answers the path |
 | `Installed()` → string[] | the ids in `Directory`, sorted, `.desktop` removed |
 | `Read(id)` | one entry as data, exactly what `Install` takes, or `null` when there is no such file |
@@ -4201,8 +4201,8 @@ Inherits `Control`. Own members:
 | `Font(title, [options], callback)` | the desktop's font chooser, opening on `{ Current }` (a Pango description) when given |
 | `OpenFile(title, [options], callback)` | the file chooser, for something that exists |
 | `OpenFiles(title, [options], callback)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels |
+| `OpenFolder(title, [options], callback)` | for a directory |
 | `SaveFile(title, [options], callback)` | the same, for somewhere to write |
-| `SelectFolder(title, [options], callback)` | for a directory |
 
 ### Dictionary
 
@@ -4267,36 +4267,26 @@ Inherits `Control`. Own members:
 
 ### File
 
-| `Absolute(path)` → string | the path resolved against the working directory |
 | `Append(path, text)` | adds `text` to the end, and creates the file when it is not there |
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber |
 | `Delete(path)` | a file, or an **empty** directory |
 | `Exists(path)` → boolean | `false` for anything that is not a string, rather than asking about a file called `undefined` |
-| `Extension(path)` → string | `js` — no dot, `""` when there is none |
 | `Hash(path, [algorithm], [cancellable])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
 | `Info(path, [cancellable])` → { Size, Modified, Type, Icon, IsDir } | `{ Size, Modified, Type, Icon, IsDir }`, or `null` |
-| `IsAbsolute(path)` → boolean | whether the path stands on its own, by the **platform's** rule and not by a leading slash |
 | `IsDir(path)` → boolean | whether it is a directory — the question to ask before [`Directory`](docs/reference/globals/Directory.md)'s three verbs, which throw on anything else |
-| `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
-| `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
 | `Load(path, [cancellable])` → string | the whole file as a string |
 | `LoadBytes(path, [cancellable])` → Bytes | the whole file as [`Bytes`](docs/llm/library.md#bytes), untouched — what `Load` cannot do, since it answers text |
 | `LoadCsv(path, [options])` → string[][] | the rows of a CSV file, as [`Csv.Parse`](docs/reference/globals/Csv.md) reads them, with the same `options` |
 | `LoadJson(path)` → any | the file, parsed |
 | `LoadXml(path)` → XmlDocument | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
-| `Name(path)` → string | `/a/b/c.js` → `c.js` |
-| `Parent(path)` → string | `/a/b/c.js` → `/a/b`: the folder the path is in |
-| `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file |
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` |
 | `SaveCsv(path, rows, [options])` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` |
 | `SaveJson(path, value)` | one canonical shape: indented by two, one trailing newline |
 | `SaveXml(path, node)` | the canonical XML shape, atomically, honouring neither locale nor encoding guesses |
-| `Stem(path)` → string | `/a/b/c.js` → `c`: the name without its extension |
 | `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder |
 | `Watch(path, callback)` → { Stop } | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` |
-| `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
 
 ### FormPart
 
@@ -4477,6 +4467,19 @@ Inherits `Control`. Own members:
 | `TextHeight(text, [options])` → number | how tall it would be |
 | `TextWidth(text, [options])` → number | how wide it would be, which is how a label is right-aligned |
 | `Translate(x, y)` | move the origin |
+
+### Path
+
+| `Absolute(path)` → string | the path resolved against the working directory |
+| `Extension(path)` → string | `js` — no dot, `""` when there is none |
+| `IsAbsolute(path)` → boolean | whether the path stands on its own, by the **platform's** rule and not by a leading slash |
+| `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
+| `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
+| `Name(path)` → string | `/a/b/c.js` → `c.js` |
+| `Parent(path)` → string | `/a/b/c.js` → `/a/b`: the folder the path is in |
+| `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
+| `Stem(path)` → string | `/a/b/c.js` → `c`: the name without its extension |
+| `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
 
 ### PdfDocument
 

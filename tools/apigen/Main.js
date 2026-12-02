@@ -22,7 +22,7 @@ the code; the page \`bintana-docs\` has for the same name is the long form.
 `;
 
 function apiJsonPath(root) {
-    return Environment.Get("BINTANA_API") || File.Join(root, "api.json");
+    return Environment.Get("BINTANA_API") || Path.Join(root, "api.json");
 }
 
 /* The first sentence, the same cut the IDE's popup makes. */
@@ -135,8 +135,8 @@ function checkCitations(root, api, problems) {
     const members = apiIndex(api);
     let   counted = 0;
 
-    const files = [File.Join(root, "README.md")];
-    for (const f of Directory.Files(File.Join(root, "guide"), "*.md").sort())
+    const files = [Path.Join(root, "README.md")];
+    for (const f of Directory.Files(Path.Join(root, "guide"), "*.md").sort())
         files.push(f);
 
     for (const file of files) {
@@ -153,7 +153,7 @@ function checkCitations(root, api, problems) {
             if (CITE_ALLOWED[`${owner}.${member}`])
                 continue;
             if (!members[owner].has(member))
-                problems.push(`${File.Relative(file, root)}: ${owner}.${member} ` +
+                problems.push(`${Path.Relative(file, root)}: ${owner}.${member} ` +
                               `is not in api.json`);
         }
     }
@@ -164,7 +164,7 @@ function Main() {
     const args  = Application.Arguments;
     const check = args.includes("--check");
     const root  = args.find((a) => !a.startsWith("--")) ||
-                  File.Parent(File.Parent(Application.Directory));
+                  Path.Parent(Path.Parent(Application.Directory));
     const problems = [];
 
     let api = null;
@@ -178,7 +178,7 @@ function Main() {
 
     const cited = checkCitations(root, api, problems);
     const want  = apiMarkdown(api);
-    const path  = File.Join(root, "api.md");
+    const path  = Path.Join(root, "api.md");
 
     if (check) {
         const got = File.Exists(path) ? File.Load(path) : "";

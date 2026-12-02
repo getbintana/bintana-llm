@@ -61,7 +61,7 @@ class Client extends Record {
     static Fields = { Id: Field.Int({ key: true }), Name: Field.Text() };
 }
 
-const db = Database.Sqlite(File.Join(Application.DataDirectory, "clients.db"));
+const db = Database.Sqlite(Path.Join(Application.DataDirectory, "clients.db"));
 const clients = db.Table("clients", Client);
 clients.All();                     // every row, or clients.Where("balance > ?", 0)
 clients.Insert(client);
@@ -88,11 +88,11 @@ update brings the new one; a starting copy the program changes is copied to
 `DataDirectory` the first time, and the copy is what it writes:
 
 ```js
-const prices = Database.Sqlite(File.Join(Application.Directory, "data", "prices.db"));
+const prices = Database.Sqlite(Path.Join(Application.Directory, "data", "prices.db"));
 
-const mine = File.Join(Application.DataDirectory, "clients.db");
+const mine = Path.Join(Application.DataDirectory, "clients.db");
 if (!File.Exists(mine))
-    File.Copy(File.Join(Application.Directory, "data", "clients.db"), mine);
+    File.Copy(Path.Join(Application.Directory, "data", "clients.db"), mine);
 const db = Database.Sqlite(mine);
 ```
 

@@ -214,7 +214,7 @@ function Main() {
             const name = m.Group(1);
             if (names.has(name)) continue;
             if (built.has(name)) { inCode++; continue; }
-            Console.WriteLine(`${File.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
+            Console.WriteLine(`${Path.Name(js)}: ${name}_${m.Group(2)} -- no control named '${name}'`);
             dead++;
         }
     }
