@@ -146,7 +146,7 @@ function checkCitations(root, api, problems) {
             const m = PAIR.Match(span.Group(1));
             if (!m)
                 continue;
-            const owner  = m.Groups[1], member = m.Groups[2];
+            const owner  = m.Group(1), member = m.Group(2);
             if (!(owner in members))
                 continue;                    /* a shape a call answers: not a name */
             counted++;

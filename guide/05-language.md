@@ -235,7 +235,7 @@ doubled; its `i`, `m`, `s` and `u` become the options. But the literal runs
 nothing on its own: `/x/.test(s)`, `.exec`, and `s.replace(/x/g, y)`, `split`,
 `match`, `matchAll` and `search` with one throw, saying the `Regex` call to
 write, and `bintana check` marks them first. One contract instead of two:
-`IsMatch`, `Match` (groups as `m.Groups[1]`), `Matches`, `Split`, and `Replace`,
+`IsMatch`, `Match` (groups as `m.Group(1)`), `Matches`, `Split`, and `Replace`,
 which replaces **every** match unless given a count -- a `replace` without `/g`
 did one, so that is `Replace(s, y, 1)`. `new RegExp(p, flags)`, the engine
 reached from a string, went earlier; a pattern built at run time is
@@ -314,7 +314,7 @@ get wrong.
 | `s.replace(/x/g, y)` | `new Regex(/x/).Replace(s, y)` |
 | `s.replace(/x/, y)` | `new Regex(/x/).Replace(s, y, 1)` |
 | `/x/.test(s)` | `new Regex(/x/).IsMatch(s)` |
-| `m = /(\d+)/.exec(s); m[1]` | `m = new Regex(/(\d+)/).Match(s); m.Groups[1]` |
+| `m = /(\d+)/.exec(s); m[1]` | `m = new Regex(/(\d+)/).Match(s); m.Group(1)` |
 | `[...s.matchAll(re)]` | `re.Matches(s)` |
 | `new Function(src)` | `Source.Check(src)` |
 | `Date.now()` deltas | `new Stopwatch()` |
