@@ -277,6 +277,10 @@ does **not** catch `undefined`; write `x === null || x === undefined`.
 - **`using`**, the declaration. Nothing the runtime hands out is disposable;
   close a resource with its `Close()`, in a `finally` when it must close on a
   throw. `using` as a variable name is still a name.
+- **`var`**: write `let`, or `const` for a name that does not change. `var`
+  is scoped to the function rather than the block, is usable before its line,
+  and can be declared twice -- the classic `for (var i …)` whose callbacks all
+  see the last `i`. A property called `var` is still a name.
 
 `String.prototype.localeCompare` **is refused**, and the refusal says why and
 what to use. It was installed and was a trap: with no `Intl` it compares code

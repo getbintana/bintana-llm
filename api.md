@@ -2204,6 +2204,7 @@ Inherits `Control`. Own members:
 
 | `Count(bag)` → number | how many keys |
 | `Entries(bag)` → { Key, Value }[] | `[{ Key, Value }, …]` |
+| `Get(bag, key)` → any | the value the bag itself holds under `key`, or `undefined` -- never one every object inherits (`bag["constructor"]`) |
 | `Has(bag, key)` → boolean | whether that key is there |
 | `Keys(bag)` → string[] | the keys |
 | `Values(bag)` → any[] | the values |
