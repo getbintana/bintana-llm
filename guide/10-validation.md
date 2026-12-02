@@ -17,8 +17,11 @@ bintana check --json myapp       # for a tool: one finding per line, then Done
 `bintana check` reads `project.btp`, every `.form` and every `.js` and opens no
 window. It finds the things a run accepts in silence: two controls of one name,
 a property the class does not have, a source that does not compile, a `.js` the
-manifest forgot, a handler for an event that does not exist, a name two modules
-export, and a control a screen reader cannot name.
+manifest forgot, a handler for an event that does not exist, a key an options
+object's verb does not take (`Exec.Wait(argv, { Timout: 1 })` says
+`did you mean Timeout?`), a name two modules export, and a control a screen
+reader cannot name. The runtime refuses that same key when the call runs, from
+the same list the completion offers inside the braces.
 
 The exit status is `1` for an error, or for a warning under `--strict`, and `0`
 otherwise. A project that already has warnings stays green without `--strict`,
