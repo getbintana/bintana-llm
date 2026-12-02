@@ -1896,7 +1896,6 @@ Inherits `Control`. Own members:
 | `Border` | width, style and colour in one string |
 | `Bounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass |
 | `ClientBounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in |
-| `ColumnSpan` | how many columns of a `Grid` it runs under |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
 | `Cursor` | what the pointer looks like over it |
 | `Dark` | whether it is drawn on a dark ground, derived from the ink its text uses |
@@ -1923,6 +1922,7 @@ Inherits `Control`. Own members:
 | `Foreground` | likewise, for the text |
 | `Gestures` | listens for two-finger gestures and flicks |
 | `GridColumn` | which column of a `Grid` it sits in |
+| `GridColumnSpan` | how many columns of a `Grid` it runs under |
 | `GridRow` | which row of a `Grid` it sits in |
 | `GridRowSpan` | how many rows of a `Grid` it runs down |
 | `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
@@ -1933,7 +1933,7 @@ Inherits `Control`. Own members:
 | `Lower()` | and to the bottom |
 | `Margin` | room **around** it: one number for all four sides, never a list |
 | `Member(type, name)` | what the name is on that class |
-| `Members(type, [options])` → { Name, Kind, Params, Signature, Returns, Doc, Native }[] | **every** public member of anything the name resolves to, each `{ Name, Kind, Params, Signature, Returns, Doc, Native }`, **`Doc` what the member is for** — the description written beside it in the C, or the JSDoc comment above it in JavaScript (rad.js, forms.js, a library read through `Sources`), the text these rows are written from — and **`Native` whether it is written in C**, `Kind` one of `Property`, `ReadOnly`, `Method`, `Static`, **`Returns` what a method or property declares it answers** — the text after the arrow in its signature comment, or in a JSDoc comment's `@returns {T}` (`Bytes`, `string[]`, `{ X, Y, Width, Height }`), `""` when nothing is declared —, and **`Params` the number of arguments it takes, plus `Signature` — the parameter list with the real names: the comment beside a native member's C entry (a control's method, a class static, a global's verb), a class's `static Signatures`, or the parser — over a library's source for a class this process never ran, and over the member's own source for a function written in JavaScript (`Timer.After` is `(delay, tick)`)** — — read off the function value, so a library is checked without anybody writing its arity down |
+| `Members(type, [options])` → { Name, Kind, Params, Signature, Returns, Doc, Native }[] | **every** public member of anything the name resolves to -- or of the class itself, given instead of a name: one no global holds, such as a part's (`FormPart.New("Model").constructor`) -- each `{ Name, Kind, Params, Signature, Returns, Doc, Native }`, **`Doc` what the member is for** — the description written beside it in the C, or the JSDoc comment above it in JavaScript (rad.js, forms.js, a library read through `Sources`), the text these rows are written from — and **`Native` whether it is written in C**, `Kind` one of `Property`, `ReadOnly`, `Method`, `Static`, **`Returns` what a method or property declares it answers** — the text after the arrow in its signature comment, or in a JSDoc comment's `@returns {T}` (`Bytes`, `string[]`, `{ X, Y, Width, Height }`), `""` when nothing is declared —, and **`Params` the number of arguments it takes, plus `Signature` — the parameter list with the real names: the comment beside a native member's C entry (a control's method, a class static, a global's verb), a class's `static Signatures`, or the parser — over a library's source for a class this process never ran, and over the member's own source for a function written in JavaScript (`Timer.After` is `(delay, tick)`)** — — read off the function value, so a library is checked without anybody writing its arity down |
 | `Menu` | a context menu, as the same array of items a form's `menus` uses |
 | `Methods(type)` | its methods, **most derived first**, and not its `constructor` |
 | `MinHeight` | the same for `VAlign` |
@@ -2008,35 +2008,23 @@ Inherits `Control`. Own members:
 | `ActiveForm()` → Form|null | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind) |
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
-| `CheckSource(text, [class], [names])` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
 | `CurrentForm()` → Form|null | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later) |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
 | `Executable` | the `bintana` binary that is running this, so a project can re-invoke it — which is how the IDE runs a project and how the test runner runs the suites |
-| `FormUses(text, class, names)` → { Name, Line, Column }[] | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in |
-| `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
-| `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` |
 | `HasCommand(name)` → boolean | whether that program is on the PATH |
 | `HasIcon(name)` → boolean | whether that icon will actually **draw** something |
 | `IconFolders` | folders of icons added to the theme after the project's own `icons/` and its libraries' |
 | `Icons([contains])` → string[] | every icon name available, sorted, narrowed by substring — what an icon picker is built from |
 | `Id` | from `project.btp`: the application's identity in reverse DNS — `io.github.you.App` |
 | `Inhibit(reason, [what])` → object | keep the session from doing something while work runs — a backup, an export, a long download |
-| `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
-| `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
 | `Name` | from `project.btp` |
 | `OnError` | assign `(message, stack) => …` to take over uncaught errors — **two strings, not the `Error`** |
 | `OnSecondInstance` | assign `(args, directory) => …`: called in the **first** instance of a project that declares `"singleInstance": true` when it is started again |
-| `Parts()` → { Name, File, Ready, Error }[] | the runtime's own parts this host can have -- `media` (GStreamer |
-| `ProtectPrototype()` → boolean | refuse every new name on `Object.prototype`, so code loaded later cannot change every `for...in` in the program |
 | `Quit(code)` | quit with that exit status |
-| `Replacements()` → object | every name this language takes away, and what to write instead |
-| `RuntimeVersion` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares |
-| `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
 | `Theme` | `"dark"` or `"light"` to draw the whole application in that variant of the theme whatever the desktop prefers, `""` (the default) to follow it |
-| `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
 | `Version` | what the **project** calls its release |
 
 ### AudioPlayer
@@ -2081,7 +2069,7 @@ Inherits `Control`. Own members:
 | `FromBase64(text)` → Bytes | **refused, not guessed**, when the text is not that — a base64 string with a space in it is a mistake somebody should hear about |
 | `FromHex(text)` → Bytes | from hex, **refused, not guessed**, when the text is not that -- an odd number of digits or a character that is not one is a mistake somebody should hear about |
 | `Length` | how many bytes |
-| `Slice(from, [count])` → Bytes | a new `Bytes` |
+| `Slice(from, [count])` → Bytes | a new `Bytes` of `count` bytes from `from` -- **a count, not an end** (`Slice(12, 4)` is bytes 12 to 15, as .NET's `Span.Slice` reads it, and not a string's `slice(12, 4)`) |
 | `ToBase64()` → string | as text; hex is lower-case, the way a digest is written |
 | `ToHex()` → string | as hex, lower-case, the way a digest is written |
 | `ToText()` → string | the text it is, or a **throw** when it is not valid UTF-8 — never the replacement character, which is a corruption that travels |
@@ -2101,18 +2089,18 @@ Inherits `Control`. Own members:
 
 | `Copy(text)` | **immediate**: the text is on the clipboard when the call returns |
 | `CopyImage(bytes)` | **immediate**: the image is on the clipboard when the call returns |
-| `Paste(cb)` | `cb(text)` — **a callback, and it has to be** |
-| `PasteImage(cb)` | `cb(bytes)` with a PNG as [`Bytes`](docs/reference/globals/Bytes.md), or `null` when the clipboard holds no image |
+| `Paste(callback)` | `callback(text)` — **a callback, and it has to be** |
+| `PasteImage(callback)` | `callback(bytes)` with a PNG as [`Bytes`](docs/reference/globals/Bytes.md), or `null` when the clipboard holds no image |
 
 ### Connection
 
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Cursor(sql, params, options)` → Cursor | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
+| `Cursor(sql, [params], [options])` → Cursor | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
 | `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
-| `Open` → boolean | whether it still is |
+| `IsOpen` → boolean | whether it still is |
 | `Path` → string | the file this connection is |
 | `Query(sql, [params])` → any[] | the rows a statement answers, as **plain objects** — for the report, the `GROUP BY`, the join that is not one shape |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
@@ -2138,8 +2126,8 @@ Inherits `Control`. Own members:
 
 ### Csv
 
-| `Parse(text, options)` → string[][] | the rows of a CSV text, each an array of strings |
-| `Stringify(rows, options)` → string | rows (arrays of values) as CSV text -- the inverse of `Parse`, named the way `JSON.stringify` and `Xml.Stringify` are |
+| `Parse(text, [options])` → string[][] | the rows of a CSV text, each an array of strings |
+| `Stringify(rows, [options])` → string | rows (arrays of values) as CSV text -- the inverse of `Parse`, named the way `JSON.stringify` and `Xml.Stringify` are |
 
 ### Cursor
 
@@ -2167,11 +2155,11 @@ Inherits `Control`. Own members:
 | `Abs()` → Decimal | its magnitude |
 | `Equals(other)` → boolean | whether the two are the same number |
 | `IsExact` | whether the value is exactly what its digits say, which a division may make false |
-| `Number()` → number | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money |
 | `Round(decimals, [how])` → Decimal | `"Away"` (the default — the half goes away from zero, which is what an invoice does), `"Even"` (banker's), `"Zero"`, `"Up"`, `"Down"` |
 | `Scale` | how many decimal places it carries — `2` for money that came from `"19.99"` |
 | `Sign` | `-1`, `0` or `1` |
 | `Split(total, parts)` → Decimal[] | pieces that add back up to the total, **exactly** |
+| `ToNumber()` → number | the nearest double, asked for **by name**: for a chart, a width, a percentage — anywhere the value stops being money |
 | `Trim()` → Decimal | drops trailing zeros |
 
 ### Desktop
@@ -2187,7 +2175,7 @@ Inherits `Control`. Own members:
 ### Desktop.Entries
 
 | `Directory` | `DataDirectory/applications`, created on first use |
-| `Exec(argv)` → string | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way |
+| `ExecLine(argv)` → string | the value for the `Exec` key: the arguments as an array — the shape `Exec` and `Terminal.Run` already take — quoted and escaped the format's way |
 | `Install(id, entry)` → string | writes `Directory/<id>.desktop` and answers the path |
 | `Installed()` → string[] | the ids in `Directory`, sorted, `.desktop` removed |
 | `Read(id)` | one entry as data, exactly what `Install` takes, or `null` when there is no such file |
@@ -2205,17 +2193,18 @@ Inherits `Control`. Own members:
 
 ### Dialog
 
-| `Color(title, current, cb)` | the desktop's colour chooser, opening on `current` |
-| `Font(title, [current], cb)` | the desktop's font chooser, opening on `current` (a Pango description) |
-| `OpenFile(title, [options], cb)` | the file chooser, for something that exists |
-| `OpenFiles(title, [options], cb)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels |
-| `SaveFile(title, [options], cb)` | the same, for somewhere to write |
-| `SelectFolder(title, [options], cb)` | for a directory |
+| `Color(title, [options], callback)` | the desktop's colour chooser, opening on `{ Current }` (a CSS colour) when given -- the shape every dialog here has |
+| `Font(title, [options], callback)` | the desktop's font chooser, opening on `{ Current }` (a Pango description) when given |
+| `OpenFile(title, [options], callback)` | the file chooser, for something that exists |
+| `OpenFiles(title, [options], callback)` | the file chooser letting several be picked at once: the callback is handed **an array of paths**, and is not called when the person cancels |
+| `OpenFolder(title, [options], callback)` | for a directory |
+| `SaveFile(title, [options], callback)` | the same, for somewhere to write |
 
 ### Dictionary
 
 | `Count(bag)` → number | how many keys |
 | `Entries(bag)` → { Key, Value }[] | `[{ Key, Value }, …]` |
+| `Get(bag, key)` → any | the value the bag itself holds under `key`, or `undefined` -- never one every object inherits (`bag["constructor"]`) |
 | `Has(bag, key)` → boolean | whether that key is there |
 | `Keys(bag)` → string[] | the keys |
 | `Values(bag)` → any[] | the values |
@@ -2254,57 +2243,48 @@ Inherits `Control`. Own members:
 
 ### Exec
 
+| `Run(argv, [options], [onLine], [onExit])` → Process | starts a child and answers a handle at once |
 | `Wait(argv, [options], [cancellable])` → { ExitCode, Output } | runs it and **waits**, answering what it printed |
 
 ### Field
 
-| `Bool(def, opts)` | `true`/`false`, and SQL's `0`/`1` |
-| `Bytes(opts)` | a [`Bytes`](docs/reference/globals/Bytes.md) — a file in a record |
-| `Date(opts)` | `"YYYY-MM-DD"`, checked against the calendar |
-| `DateTime(opts)` | `"YYYY-MM-DDTHH:MM"` or `"...:SS"` — a date and a time — with `Z` or `+HH:MM` when the moment has a zone, kept as written |
-| `Decimal(opts)` | a [`Decimal`](docs/reference/globals/Decimal.md) at a fixed scale |
-| `Enum(values, def, opts)` | one of `values`, starting at `def` |
-| `Int(opts)` | a whole number |
+| `Bool([def], [options])` | `true`/`false`, and SQL's `0`/`1` |
+| `Bytes([options])` | a [`Bytes`](docs/reference/globals/Bytes.md) — a file in a record |
+| `Date([options])` | `"YYYY-MM-DD"`, checked against the calendar |
+| `DateTime([options])` | `"YYYY-MM-DDTHH:MM"` or `"...:SS"` — a date and a time — with `Z` or `+HH:MM` when the moment has a zone, kept as written |
+| `Decimal([options])` | a [`Decimal`](docs/reference/globals/Decimal.md) at a fixed scale |
+| `Enum(values, [def], [options])` | one of `values`, starting at `def` |
+| `Int([options])` | a whole number |
 | `Kinds()` → string[] | every kind a field can be, by name |
-| `List(item, opts)` | an array, each entry through `item` — a `Field` or a `Record` class |
-| `Number(opts)` | a number |
-| `Record(of, opts)` | another record: the class, or `() => the class` for a shape that contains itself |
+| `List(item, [options])` | an array, each entry through `item` — a `Field` or a `Record` class |
+| `Number([options])` | a number |
+| `Record(of, [options])` | another record: the class, or `() => the class` for a shape that contains itself |
 | `Spec(spec)` | a field from the object a `.record` file holds for one, refusing what a class body refuses |
-| `Text(opts)` | a string |
-| `Time(opts)` | `"HH:MM"` or `"HH:MM:SS"` |
+| `Text([options])` | a string |
+| `Time([options])` | `"HH:MM"` or `"HH:MM:SS"` |
 
 ### File
 
-| `Absolute(path)` → string | the path resolved against the working directory |
 | `Append(path, text)` | adds `text` to the end, and creates the file when it is not there |
-| `BaseName(path)` → string | `/a/b/c.js` → `c` |
 | `Copy(from, to, [cancellable])` | **byte for byte**, so it works on images; refuses to clobber |
 | `Delete(path)` | a file, or an **empty** directory |
-| `Directory(path)` → string | `/a/b/c.js` → `/a/b` |
 | `Exists(path)` → boolean | `false` for anything that is not a string, rather than asking about a file called `undefined` |
-| `Extension(path)` → string | `js` — no dot, `""` when there is none |
 | `Hash(path, [algorithm], [cancellable])` → string | the checksum as hex, `"Sha256"` unless told — see [`Hash`](docs/reference/globals/Hash.md) |
 | `Info(path, [cancellable])` → { Size, Modified, Type, Icon, IsDir } | `{ Size, Modified, Type, Icon, IsDir }`, or `null` |
-| `IsAbsolute(path)` → boolean | whether the path stands on its own, by the **platform's** rule and not by a leading slash |
 | `IsDir(path)` → boolean | whether it is a directory — the question to ask before [`Directory`](docs/reference/globals/Directory.md)'s three verbs, which throw on anything else |
-| `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
-| `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
 | `Load(path, [cancellable])` → string | the whole file as a string |
 | `LoadBytes(path, [cancellable])` → Bytes | the whole file as [`Bytes`](docs/llm/library.md#bytes), untouched — what `Load` cannot do, since it answers text |
-| `LoadCsv(path, options)` → string[][] | the rows of a CSV file, as [`Csv.Parse`](docs/reference/globals/Csv.md) reads them, with the same `options` |
+| `LoadCsv(path, [options])` → string[][] | the rows of a CSV file, as [`Csv.Parse`](docs/reference/globals/Csv.md) reads them, with the same `options` |
 | `LoadJson(path)` → any | the file, parsed |
 | `LoadXml(path)` → XmlDocument | the file as a [`Xml`](docs/reference/globals/Xml.md) document |
-| `Name(path)` → string | `/a/b/c.js` → `c.js` |
-| `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
 | `Rename(from, to)` | also moves; refuses to clobber |
 | `Save(path, text)` | writes it **atomically** — a temporary beside it, renamed over — so a failed write leaves the old file intact and a reader never sees half a file |
 | `SaveBytes(path, bytes)` | those bytes, exactly; the pair of `LoadBytes` |
-| `SaveCsv(path, rows, options)` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` |
+| `SaveCsv(path, rows, [options])` | rows as a CSV file, atomically, as `Csv.Stringify` writes them with the same `options` |
 | `SaveJson(path, value)` | one canonical shape: indented by two, one trailing newline |
 | `SaveXml(path, node)` | the canonical XML shape, atomically, honouring neither locale nor encoding guesses |
 | `Trash(path, [cancellable])` | to the desktop's trash, whole for a folder |
-| `Watch(path, cb)` → { Stop } | `cb(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` |
-| `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
+| `Watch(path, callback)` → { Stop } | `callback(event, path)` — `"Changed"`, `"Created"`, `"Deleted"` — and answers something with a `Stop()` |
 
 ### FormPart
 
@@ -2343,23 +2323,23 @@ Inherits `Control`. Own members:
 
 ### Http
 
-| `Client([opts])` → HttpClient | a client with its own session |
-| `Delete(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | no body, like `Get` |
-| `DeleteWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
-| `Get(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the ordinary read |
-| `GetWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
-| `Head(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the headers and no body, for *is it there* and *has it changed* |
-| `HeadWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
-| `Patch(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for part of one |
-| `PatchWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
-| `Post(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | `body` is text, [`Bytes`](docs/reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](docs/reference/globals/Http.md#uploads) |
-| `PostWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
-| `Put(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for a replacement |
-| `PutWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
-| `Request(method, url, [body], [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
-| `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
-| `Server([opts])` → HttpServer | a listener of its own, for a static file server, a local API, a callback endpoint |
-| `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
+| `Client([options])` → HttpClient | a client with its own session |
+| `Delete(url, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | no body, like `Get` |
+| `DeleteWait(url, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
+| `Get(url, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the ordinary read |
+| `GetWait(url, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
+| `Head(url, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the headers and no body, for *is it there* and *has it changed* |
+| `HeadWait(url, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
+| `Patch(url, body, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for part of one |
+| `PatchWait(url, body, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
+| `Post(url, body, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | `body` is text, [`Bytes`](docs/reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](docs/reference/globals/Http.md#uploads) |
+| `PostWait(url, body, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
+| `Put(url, body, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for a replacement |
+| `PutWait(url, body, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
+| `Request(method, url, [body], [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
+| `RequestWait(method, url, [body], [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
+| `Server([options])` → HttpServer | a listener of its own, for a static file server, a local API, a callback endpoint |
+| `Stream(method, url, [body], [options], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 
 ### Key
 
@@ -2368,8 +2348,8 @@ Inherits `Control`. Own members:
 | `Bits` → number | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
 | `Certificate` → Bytes | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does |
 | `Close()` | let it go: the token's session, the key in memory and the PIN, wiped |
+| `IsOpen` → boolean | whether it still is |
 | `Load(source, [pin])` → Key | a private key, from a `pkcs11:` URI -- a smart card, a USB token, a software token, as `Tokens()` or `p11tool --list-all` names it -- or from a file |
-| `Open` → boolean | whether it still is |
 | `Sign(digest, [algorithm])` → Bytes | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"` |
 | `Source` → string | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
 | `Subject` → string | the common name on its certificate -- who signs |
@@ -2377,25 +2357,27 @@ Inherits `Control`. Own members:
 
 ### Keyring
 
-| `Delete(service, key, cb)` | forgets it, and calls `cb(ok)` |
-| `Lookup(service, key, cb)` | reads what `Store` saved, and calls `cb(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
+| `Delete(service, key, callback)` | forgets it, and calls `callback(ok)` |
+| `Lookup(service, key, callback)` | reads what `Store` saved, and calls `callback(value)` -- the text, or `null` when nothing is stored **or** the provider cannot be asked |
 | `Provider` | which store this build uses |
-| `Store(service, key, value, cb)` | puts `value` in the provider's vault under `service` and `key`, and calls `cb(ok)` when it answers -- `false` when it could not store it |
+| `Store(service, key, value, callback)` | puts `value` in the provider's vault under `service` and `key`, and calls `callback(ok)` when it answers -- `false` when it could not store it |
 
 ### Locale
 
 | `Available` | the catalogue names this project ships, sorted — what a language menu is built from |
 | `Compare(a, b)` → number | `-1`, `0` or `1`, in the order this desktop puts names in |
+| `Contains(text, needle)` → boolean | whether `text` contains every word of `needle`, in any order, **accents and case folded** -- whether a search for `needle` should find `text` |
 | `Context(ctxt, msgid, ...args)` → string | gettext's `msgctxt`, for the word that is not translated the same way twice — *Open* the verb on a button and *Open* the state of a file |
 | `Currency(value, [options])` → string | money, with the symbol where this desktop puts it — which is before the number in some places and after it in others |
 | `Current` | which catalogue is in use, `""` for none |
 | `Date(when, [format])` → string | `"Date"` `"Time"` `"DateTime"` `"ISO"` `"Weekday"` `"Month"` |
 | `DecimalPoint` | the character a decimal is written with here, for the rare case that has to parse one back |
-| `Matches(text, needle)` → boolean | whether a search for `needle` should find `text`, **accents folded** |
+| `Duration(seconds, [options])` → string | a length of time as a clock shows it |
 | `Number(value, [options])` → string | grouped, with this desktop's separators |
 | `Parse(text, [options])` → Decimal or null | a [`Decimal`](docs/reference/globals/Decimal.md), or `null` when the text is not a number |
 | `Plural(one, many, n, ...args)` → string | the form `n` takes **by the catalogue's own rule** — which is not *one or many* in every language, and is why this is not an `if` you write yourself |
 | `Read(path)` → object[] | a catalogue as data, losing nothing: entries, contexts, plurals, comments and the fuzzy flags |
+| `Size(bytes, [options])` → string | a count of bytes as a person reads it |
 | `Text(msgid, ...args)` → string | the catalogue's version of a string, with `{0}`, `{1}` filled in from the arguments |
 | `Write(path, entries)` | those entries back as a `.po` — the same shape `Read` answers with, so the two are one pair |
 
@@ -2438,8 +2420,8 @@ Inherits `Control`. Own members:
 | `Metered` | the connection costs by the byte or is capped -- a phone's hotspot -- so a large upload can wait |
 | `OnChange` | assign `() => …`: called when `Connectivity` or `Metered` changed, once per change however many notices it took |
 | `Online` | `Connectivity` is `"Full"`, and nothing weaker -- never *an interface is up* |
-| `Probe(callback, options)` | asks whether the internet answers or a captive portal does instead, and calls `callback({ Connectivity, Url, Why })` |
-| `Reach(host, port, callback, [options])` | whether `host` answers on `port`, which no global property can say: calls `callback(ok, why)` with `why` `""`, `"NotFound"` (the name did not resolve), `"Refused"`, `"Unreachable"`, `"Timeout"`, `"NotAllowed"` or `"Error"` |
+| `Probe([options], callback)` | asks whether the internet answers or a captive portal does instead, and calls `callback({ Connectivity, Url, Why })` |
+| `Reach(host, port, [options], callback)` | whether `host` answers on `port`, which no global property can say: calls `callback(ok, why)` with `why` `""`, `"NotFound"` (the name did not resolve), `"Refused"`, `"Unreachable"`, `"Timeout"`, `"NotAllowed"` or `"Error"` |
 
 ### Notification
 
@@ -2484,6 +2466,19 @@ Inherits `Control`. Own members:
 | `TextWidth(text, [options])` → number | how wide it would be, which is how a label is right-aligned |
 | `Translate(x, y)` | move the origin |
 
+### Path
+
+| `Absolute(path)` → string | the path resolved against the working directory |
+| `Extension(path)` → string | `js` — no dot, `""` when there is none |
+| `IsAbsolute(path)` → boolean | whether the path stands on its own, by the **platform's** rule and not by a leading slash |
+| `IsExtension(path, ext)` → boolean | whether the name ends in that extension, **case-insensitively** |
+| `Join(...parts)` → string | one path out of pieces, with the separator the platform uses, **and normalised** |
+| `Name(path)` → string | `/a/b/c.js` → `c.js` |
+| `Parent(path)` → string | `/a/b/c.js` → `/a/b`: the folder the path is in |
+| `Relative(path, root)` → string | `path` with `root` taken off, written with `/` on every platform; the path unchanged when there is no relative spelling, and `""` for the root itself |
+| `Stem(path)` → string | `/a/b/c.js` → `c`: the name without its extension |
+| `Within(path, root)` → boolean | whether `path` is `root` or under it, by whole path components — `/a/proj2` is **not** inside `/a/proj` |
+
 ### PdfDocument
 
 | `AddFields(fields)` → number | form fields written into this document's file, **in place**, and how many |
@@ -2495,10 +2490,10 @@ Inherits `Control`. Own members:
 | `Creator` → string | the program that made the document |
 | `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions |
 | `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256 |
+| `IsOpen` → boolean | whether it still is |
 | `Keywords` → string | the file's keywords, as it wrote them |
 | `Load(path, [password])` → PdfDocument | a PDF, opened -- `Load` as `Bitmap.Load`, since `Open` is what an opened one answers (whether it still is) |
 | `Modified` → Date | when the file says it was last changed, a `Date` |
-| `Open` → boolean | whether it still is |
 | `PageSize(page)` → { Width, Height } | that page's size in **points**, 72 to the inch; pages need not all be one size |
 | `Pages` → number | how many pages, numbered from 1 as `DrawPage` numbers them |
 | `Path` → string | the file it was opened from |
@@ -2520,8 +2515,8 @@ Inherits `Control`. Own members:
 | `Default()` → string | the one it would use |
 | `Names()` → string[] | the printers this session can reach |
 | `Papers` | `{ A4: { Width, Height }, Letter: …, A5: … }`, in whole **points** -- the standard sizes, the same table in every host, so a document with no display lays itself out on the sheet a print context hands the handler here |
-| `Preview(area, [setup], [cb])` → Form | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `cb` |
-| `Send(area, [setup], cb)` | the print dialog, then a printer |
+| `Preview(area, [setup], [callback])` → Form | the pages on the screen before paper, and the window they are in: one of this runtime's, with every page drawn by the control's own `DrawPage`, a zoom, and *Print…*, which opens `Send`'s dialog with the same setup and hands it `callback` |
+| `Send(area, [setup], callback)` | the print dialog, then a printer |
 | `ToFile(area, path, [setup])` | the same sheets as one PDF, with **no dialog**; → how many pages it wrote |
 
 ### Privilege
@@ -2558,9 +2553,9 @@ Inherits `Control`. Own members:
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
 | `Dump()` | what it holds, one field per line, as text |
 | `File(type)` → string | the `.record` file that declares this type's fields, or `""` when the shape is built in code |
-| `Load(json)` | a record from a file's object, read **leniently**: what fits is taken and what does not is reported in `Problems` |
+| `Load(json)` | a record from a file's object, read **leniently**: what fits is taken and what does not is reported in the record's `Problems` |
 | `LoadXml(source)` | the same as `Load`, from an XML document or element, by the shape's `static Xml` |
-| `Problems` | **the report of one `Load`**: what the file said that could not be taken |
+| `Problems` | **the report of one `Load`**: what the file said that could not be taken, `[]` when everything fit |
 | `PropertyInfo(name)` → { Kind, Column, Key } | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
 | `PropertyNames()` → string[] | the fields, as a widget answers its properties |
 | `PropertyOptions(name)` | the values a field accepts, as a widget answers them — an `Enum`'s list |
@@ -2574,11 +2569,22 @@ Inherits `Control`. Own members:
 
 | `Escape(text)` → string | the text as a **literal** inside a pattern |
 | `IsMatch(text)` → boolean | whether it matches at all |
-| `Match(text, [start])` → { Value, Index, Length, Groups } or null | the first match at or after `start`, or `null` |
-| `Matches(text)` → { Value, Index, Length, Groups }[] | every match, for a `for…of` |
+| `IsMatchAt(text, index)` → boolean | whether it matches starting exactly at `index` -- the text is not copied, and what must come before is a lookbehind |
+| `Match(text, [start])` → { Value, Index, Length, Group(n), GroupCount } or null | the first match at or after `start`, or `null` |
+| `Matches(text)` → { Value, Index, Length, Group(n), GroupCount }[] | every match, for a `for…of` |
 | `Pattern` | the pattern, as it was written |
 | `Replace(text, replacement, count)` → string | the text with the matches replaced |
 | `Split(text)` → string[] | the pieces between the matches |
+
+### Runtime
+
+| `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` |
+| `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
+| `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
+| `Parts()` → { Name, File, Ready, Error }[] | the runtime's own parts this host can have -- `media` (GStreamer |
+| `Replacements()` → object | every name this language takes away, and what to write instead |
+| `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
+| `Version` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares |
 
 ### Screen
 
@@ -2668,6 +2674,13 @@ Inherits `Control`. Own members:
 | `Tls` | `true` trusts the system's store |
 | `Write(data)` | queue text (UTF-8) or `Bytes`; answers the socket |
 
+### Source
+
+| `Check(text, [class], [names])` → { Message, Line, Column } | `null` when the text is valid JavaScript, else `{ Message, Line, Column }` |
+| `FormUses(text, class, names)` → { Name, Line, Column }[] | every bare name the compiler resolves to a `.form`'s scope in `text`, with the names of the form passed in |
+| `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
+| `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns }]`, out of the parser and with nothing run |
+
 ### Stopwatch
 
 | `Elapsed` | milliseconds, **with the fraction**, running or not |
@@ -2693,7 +2706,7 @@ Inherits `Control`. Own members:
 
 ### Task
 
-| `Max([limit])` → number | the most tasks alive at once, `0` (the default) for no limit |
+| `Limit(...)` | the most tasks alive at once, `0` (the default) for no limit |
 | `Report(value)` | the worker's voice, called from `Run`; arrives as `Progress` |
 | `Start(data, [options], [cancellable])` | serialises the message, loads the class's file in a fresh runtime on a fresh thread, builds the class, and calls `Run(msg)` |
 | `Stop([options])` | **asks** it to end, and enforces `KillAfter` ms later (5000 by default, 0 = at once) |
@@ -2707,7 +2720,7 @@ Inherits `Control`. Own members:
 | `Setup()` | runs before each test method, on the instance it runs on; override it |
 | `Teardown()` | runs after each test method, passed or not; override it |
 | `Throws(fn, what)` | fails the test unless `fn` throws, and answers what it threw -- so the message can be checked too |
-| `Until(cond, then, options)` | waits: asks `cond` every 10 ms and runs `then` once it holds |
+| `Until(cond, callback, [options])` | waits: asks `cond` every 10 ms and runs `callback` once it holds |
 
 ### Text
 
@@ -2806,16 +2819,21 @@ Inherits `Control`. Own members:
 | `Undo()` | takes the last step back |
 | `UndoText` | the text of the step `Undo` takes back, or `""` -- for a menu's "Undo Move card" |
 
+### Uri
+
+| `Decode(text)` → string | the text a percent-encoded part stands for: every `%XX` back to its character, UTF-8 read as such |
+| `Encode(text)` → string | the text percent-encoded as one part of an address: every character but letters, digits and `-_.!~*'()` becomes `%XX` of its UTF-8, so `&`, `=`, `/`, `?` and a space travel as data |
+
 ### WebSocket
 
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
+| `IsOpen` | whether it can `Send` now |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
-| `Opened` | whether it can `Send` now |
 | `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
 | `Query` | the query parameters the upgrade arrived with, on a server-side connection |
@@ -2904,11 +2922,11 @@ Inherits `Control`. Own members:
 |---|---|
 | `Close()` | let it go |
 | `Columns(table)` → { Name, Type, Required, Key }[] | `[{ Name, Type, Required, Key }]` — what is really in the table, which is how a program checks that a record's shape still fits |
-| `Cursor(sql, params, options)` → Cursor | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
+| `Cursor(sql, [params], [options])` → Cursor | a [`Cursor`](docs/reference/globals/Database.md): the rows a statement answers, counted, and read a window at a time |
 | `Dialect` → object | `{ Placeholder, Quote, NewKey, KeyQuery, Page, Decimal, Types, AutoKey }` — **what differs per engine**, so the portable half above can build SQL without knowing which engine it is talking to |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes, LastId } | **one** statement, answering `{ Changes, LastId }` |
-| `Open` → boolean | whether it still is |
+| `IsOpen` → boolean | whether it still is |
 | `Path` → string | the file this connection is |
 | `Query(sql, [params])` → any[] | the rows a statement answers, as **plain objects** — for the report, the `GROUP BY`, the join that is not one shape |
 | `Script(sql)` | several statements and **no parameters**: a schema, a migration |
@@ -2950,13 +2968,13 @@ Inherits `Control`. Own members:
 | `Auth` | `{ User, Password }`, Basic and preemptive; reads back `null` when none is set |
 | `BaseUrl` | what a relative path in a call is relative to, so the program's requests are one-liners |
 | `Cookies` | `false` unless told |
-| `Delete(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | no body, like `Get` |
-| `DeleteWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
+| `Delete(url, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | no body, like `Get` |
+| `DeleteWait(url, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Delete` |
 | `FollowRedirects` | follow a `3xx` |
-| `Get(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the ordinary read |
-| `GetWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
-| `Head(url, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the headers and no body, for *is it there* and *has it changed* |
-| `HeadWait(url, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
+| `Get(url, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the ordinary read |
+| `GetWait(url, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Get` |
+| `Head(url, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the headers and no body, for *is it there* and *has it changed* |
+| `HeadWait(url, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Head` |
 | `Headers` | sent with every request this client makes — an API key, an `Accept` |
 | `Http1` | ask for HTTP/1.1 rather than HTTP/2 |
 | `IdleTimeout` | ms a pooled connection idles before soup closes it (`0` is soup's own 60 s); soup counts seconds, so anything under one becomes one |
@@ -2965,17 +2983,17 @@ Inherits `Control`. Own members:
 | `MaxConns` | how many connections at once, `10` unless told |
 | `MaxPerHost` | how many of those to one host, `2` unless told |
 | `MaxSize` | bytes an answer may hold in memory |
-| `Patch(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for part of one |
-| `PatchWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
-| `Post(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | `body` is text, [`Bytes`](docs/reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](docs/reference/globals/Http.md#uploads) |
-| `PostWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
+| `Patch(url, body, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for part of one |
+| `PatchWait(url, body, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Patch` |
+| `Post(url, body, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | `body` is text, [`Bytes`](docs/reference/globals/Bytes.md), an object (canonical JSON, `application/json`) or a [`Multipart`](docs/reference/globals/Http.md#uploads) |
+| `PostWait(url, body, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Post` |
 | `Proxy` | what to go through |
-| `Put(url, body, [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for a replacement |
-| `PutWait(url, body, [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
-| `Request(method, url, [body], [opts], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
-| `RequestWait(method, url, [body], [opts], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
+| `Put(url, body, [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | the same, for a replacement |
+| `PutWait(url, body, [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking `Put` |
+| `Request(method, url, [body], [options], onDone, [onError])` → { Running, TimedOut, Url, Method, Stop } | any verb |
+| `RequestWait(method, url, [body], [options], [cancellable])` → { Status, Reason, Headers, Body, Url } | the blocking spelling: answers with the record, **throws** on transport failure — and what it throws carries the same `Kind` and `Status` the callback would have been handed |
 | `SocketPath` | a Unix socket every connection goes to instead of the URL's host and port, or `""`: an `Http.Server` with a `SocketPath`, Docker's `/var/run/docker.sock` |
-| `Stream(method, url, [body], [opts], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
+| `Stream(method, url, [body], [options], onLine, [onDone], [onError])` → { Running, TimedOut, Url, Method, Stop } | the answer **as it arrives** |
 | `Timeout` | ms before a request is given up on |
 | `Tls` | `{ Ca, Cert, ClientCert }`, or nothing |
 | `UserAgent` | sent as-is |
@@ -2984,7 +3002,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Answer(status, [body], [opts])` → boolean | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType` |
+| `Answer(status, [body], [options])` → boolean | `body` follows the client's rules — an object serialises as canonical JSON — and `opts` carries `Headers` and `ContentType` |
 | `Hold([timeout])` → HttpRequest | **answer this request later**: asked inside the handler, it lets the handler return without the `500` an unanswered request gets, and hands back the request to `Answer` from a callback — a `Task`'s `Done`, an `Exec`'s exit, another `Http` reply |
 | `Multipart()` → Multipart | the upload parsed: a `Multipart` to read with `Part(index)`, or to re-post |
 
@@ -3019,8 +3037,8 @@ Inherits `Control`. Own members:
 | `Bits` → number | the key's size: 2048 for a common RSA key, 256 for a P-256 one |
 | `Certificate` → Bytes | the signer's certificate, DER, when the place it came from had one -- a PKCS#12 does, a token usually does (the certificate with the key's id), a PEM with a `CERTIFICATE` block beside the key does |
 | `Close()` | let it go: the token's session, the key in memory and the PIN, wiped |
+| `IsOpen` → boolean | whether it still is |
 | `Load(source, [pin])` → Key | a private key, from a `pkcs11:` URI -- a smart card, a USB token, a software token, as `Tokens()` or `p11tool --list-all` names it -- or from a file |
-| `Open` → boolean | whether it still is |
 | `Sign(digest, [algorithm])` → Bytes | the signature over a **digest** already computed, `Bytes` of the algorithm's length -- `"SHA256"` (the default), `"SHA384"`, `"SHA512"` |
 | `Source` → string | where it was loaded from: the file's absolute path, or the key's full `pkcs11:` URI on its token |
 | `Subject` → string | the common name on its certificate -- who signs |
@@ -3051,7 +3069,7 @@ Inherits `Control`. Own members:
 | `Driver` → string | the driver's own file name |
 | `Each(sql, [params], fn)` → number | the rows **one at a time** |
 | `Execute(sql, [params])` → { Changes } | **one** statement, answering `{ Changes }` -- the rows it touched, `-1` when the driver cannot say |
-| `Open` → boolean | whether it still is |
+| `IsOpen` → boolean | whether it still is |
 | `Query(sql, [params])` → any[] | the rows of the first result that has any, as **plain objects** |
 | `Script(sql)` | several statements and **no parameters**, as the driver runs a batch: psqlODBC takes one, sqliteodbc refuses a second statement |
 | `Tables()` → string[] | the tables and views, ordered, each name once whatever schema it is in; the engine's own schemas are left out |
@@ -3078,10 +3096,10 @@ Inherits `Control`. Own members:
 | `Creator` → string | the program that made the document |
 | `Draw(painter, page, [width], [height])` | draws that page on a `Draw`'s painter, at its origin and under its transform: at its own size in points, or scaled to fit `width` by `height`, keeping its proportions |
 | `Encrypt(path, { Password, OwnerPassword, Permissions })` | this document written to `path` **encrypted**, AES-256 |
+| `IsOpen` → boolean | whether it still is |
 | `Keywords` → string | the file's keywords, as it wrote them |
 | `Load(path, [password])` → PdfDocument | a PDF, opened -- `Load` as `Bitmap.Load`, since `Open` is what an opened one answers (whether it still is) |
 | `Modified` → Date | when the file says it was last changed, a `Date` |
-| `Open` → boolean | whether it still is |
 | `PageSize(page)` → { Width, Height } | that page's size in **points**, 72 to the inch; pages need not all be one size |
 | `Pages` → number | how many pages, numbered from 1 as `DrawPage` numbers them |
 | `Path` → string | the file it was opened from |
@@ -3191,12 +3209,12 @@ Inherits `Control`. Own members:
 |---|---|
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |
 | `Headers` | the handshake's request headers on a server-side connection, lower-case like `req.Headers`; the constructor's `Headers`, or `null`, on a client |
+| `IsOpen` | whether it can `Send` now |
 | `OnClosed` | assign `(code, reason) => …`: the close handshake finished, from either side |
 | `OnError` | assign `(err) => …` with `{ Message, Kind, Status }`; a fatal error is followed by `OnClosed` |
 | `OnMessage` | assign `(bytes, isText) => …`: one message |
 | `OnOpen` | assign `() => …`: the handshake finished and `Send` is allowed |
 | `Open()` | connect a client; answers the socket |
-| `Opened` | whether it can `Send` now |
 | `Origin` | the `Origin` the client sent on a server-side connection, or the one the constructor set on a client |
 | `Protocol` | the subprotocol the handshake agreed on, `""` when there is none |
 | `Query` | the query parameters the upgrade arrived with, on a server-side connection |
@@ -3447,7 +3465,7 @@ Inherits `Form`. Own members:
 
 | Member | |
 |---|---|
-| `Show(options)` | builds the about box, shows it modal, and answers the shown window |
+| `Show([options])` | builds the about box, shows it modal, and answers the shown window |
 
 ## AskText
 
@@ -3455,7 +3473,7 @@ Inherits `Form`. Own members:
 
 | Member | |
 |---|---|
-| `Prompt(label, onAccept, options)` | the whole dialog |
+| `Prompt(label, onAccept, [options])` | the whole dialog |
 
 ## Confirm
 
@@ -3463,7 +3481,7 @@ Inherits `Form`. Own members:
 
 | Member | |
 |---|---|
-| `Ask(message, onConfirm, options)` | builds the dialog, shows it, focuses the cancel button, and answers the shown window |
+| `Ask(message, onConfirm, [options])` | builds the dialog, shows it, focuses the cancel button, and answers the shown window |
 
 ## drawing
 
@@ -3496,7 +3514,7 @@ Inherits `Component`. Own members:
 | `ScrollTo(id)` | put a heading at the top of the view |
 | `SelectAll()` | every word in the document — what Ctrl+A does; → whether there was anything |
 | `Selection` | what the reader has selected, as text |
-| `Send(setup, cb)` | **every page, to paper**, through [`Printer`](docs/llm/library.md#printer) |
+| `Send([setup], callback)` | **every page, to paper**, through [`Printer`](docs/llm/library.md#printer) |
 | `Text` | the document, as Markdown |
 | **event** `Scroll(y)` | the reader moved the view — the wheel, a key, the indicator — or `ScrollTo`/`Find` did |
 | **event** `Select(text)` | the selection settled: a drag that ended, a double click, `SelectAll()`, `Deselect()` |
@@ -3513,7 +3531,7 @@ Inherits `Component`. Own members:
 | `Input` | what the input is, as `Probe.Media` answered it before converting: its length (`Input.Duration`, the total a progress bar needs from the start), its streams, its title and cover |
 | `Output` | the file being written |
 | `Running` | whether it is still converting: from `Start` until `OnDone`, `OnError` or `Stop` |
-| `Start(input, output, options)` | starts turning `input` into `output`, whose extension says what it is, and answers the running `Transcode` |
+| `Start(input, output, [options])` | starts turning `input` into `output`, whose extension says what it is, and answers the running `Transcode` |
 | `Stop()` | gives up: the conversion stops, the half-written output is deleted, and neither `OnDone` nor `OnError` is called |
 
 ## package
@@ -3527,16 +3545,16 @@ Inherits `Component`. Own members:
 
 | Member | |
 |---|---|
-| `Build(script, exe, options)` | compiles the script into the setup executable |
+| `Build(script, exe, [options])` | compiles the script into the setup executable |
 | `Ico(pngPath)` | the PNG as a `.ico`, as `Bytes` |
-| `Script(project, out, options)` | writes the installer script from the metainfo, and answers where everything went |
-| `Stage(project, out, options)` | copies the payload the script installs into `<out>/payload` |
+| `Script(project, out, [options])` | writes the installer script from the metainfo, and answers where everything went |
+| `Stage(project, out, [options])` | copies the payload the script installs into `<out>/payload` |
 
 ## Package
 
 | Member | |
 |---|---|
-| `Write(project, out, options)` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went, and in `Data` the database files the copy carries (`dataFiles`) |
+| `Write(project, out, [options])` | writes `<id>.metainfo.xml`, `<id>.desktop`, the icon as `<id>.svg\\|png`, a copy of the project and `<id>.json`; answers where each went, and in `Data` the database files the copy carries (`dataFiles`) |
 
 ## pdfview
 
@@ -3552,9 +3570,9 @@ Inherits `Component`. Own members:
 | `Open(path, password)` | opens a PDF, with its password when it has one, and shows its first page |
 | `Page` | the page shown, from 1 |
 | `Pages` | how many pages |
-| `Preview(setup, cb)` | the runtime's print preview of every page -- `Printer.Preview` over the canvas; answers its window |
+| `Preview([setup], [callback])` | the runtime's print preview of every page -- `Printer.Preview` over the canvas; answers its window |
 | `Previous()` | the page before, if there is one |
-| `Print(setup, cb)` | the print dialog, then a printer -- `Printer.Send` over the canvas, every page of the document |
+| `Print([setup], [callback])` | the print dialog, then a printer -- `Printer.Send` over the canvas, every page of the document |
 | `Toolbar` | whether the row of buttons above the page shows |
 | `Zoom` | `Fit page` `Fit width` `50%` `75%` `100%` `150%` `200%` -- the whole page in the room, its width in the room, or that much of its real size |
 | **event** `PageChange(page)` | the page shown moved -- the buttons, `Next`, `Previous` or `Open` |
@@ -3584,13 +3602,13 @@ Inherits `Component`. Own members:
 |---|---|
 | `Dark(x, y)` | one module, `true` for dark, `(0, 0)` being the top left |
 | `Ecc` | error correction |
-| `Encode(text, opts)` | the whole encoder |
+| `Encode(text, [options])` | the whole encoder |
 | `Mask` | 0-7 forces that mask instead of scoring all eight |
 | `Mode` | `Numeric`, `Alphanumeric` or `Byte`: what the text was encoded as |
-| `Paint(p, x, y, side, opts)` | the symbol onto any [`Painter`](docs/llm/controls.md#painter) — a `DrawingArea`'s frame, a PNG through `Save`, a PDF page |
+| `Paint(p, x, y, side, [options])` | the symbol onto any [`Painter`](docs/llm/controls.md#painter) — a `DrawingArea`'s frame, a PNG through `Save`, a PDF page |
 | `Size` | modules a side, without the quiet zone |
-| `ToSvg(opts)` | the symbol as an SVG document, one module to a unit of the view box, `shape-rendering="crispEdges"` so no viewer blurs it |
-| `ToText(opts)` | two rows of modules per line in `█ ▀ ▄` — a console program, and what `tests/qr` reads |
+| `ToSvg([options])` | the symbol as an SVG document, one module to a unit of the view box, `shape-rendering="crispEdges"` so no viewer blurs it |
+| `ToText([options])` | two rows of modules per line in `█ ▀ ▄` — a console program, and what `tests/qr` reads |
 | `Version` | 1 to 40, the smallest that held the text at the level asked |
 
 ## QrView
@@ -3630,7 +3648,7 @@ Inherits `Component`. Own members:
 | `Save(path, page, scale)` | one page to a PNG |
 | `SavePdf(path)` | **every page, one file** |
 | `Sections` | the band definitions — the whole of what a report is besides the numbers |
-| `Send(setup, cb)` | **every page, to paper**, through [`Printer`](docs/llm/library.md#printer): this fills in how many pages there are and the paper and orientation the report was laid out for, and `{ Copies, From, To }` say the job |
+| `Send([setup], callback)` | **every page, to paper**, through [`Printer`](docs/llm/library.md#printer): this fills in how many pages there are and the paper and orientation the report was laid out for, and `{ Copies, From, To }` say the job |
 | **event** `Page(page)` | the data moved the current page |
 | **event** `Prepared(count)` | the pages were computed |
 

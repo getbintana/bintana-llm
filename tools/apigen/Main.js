@@ -29,7 +29,7 @@ function apiJsonPath(root) {
 function firstSentence(doc) {
     const t   = (doc || "").split("\n")[0];
     const end = new Regex(/[.:;](?=\s+[A-Z(`"*]|\s*$)/).Match(t);
-    return new Regex(/\|/).Replace((end ? t.slice(0, end.Index) : t).trim(), "\\|");
+    return (end ? t.slice(0, end.Index) : t).trim().replaceAll("|", "\\|");
 }
 
 function memberRow(m) {
