@@ -445,13 +445,13 @@ A sequence is a chain, and the state it carries lives on the form:
 ```js
 BtnBuild_Click() {
     BtnBuild.Enabled = false;
-    Exec(["make", "-j4"], { Directory: this.dir },
-         (line) => Log.Append(line + "\n"),
-         (code) => {
-             BtnBuild.Enabled = true;
-             if (code === 0) this.deploy();          /* then this */
-             else Message.Error("Build failed ({0})", code);
-         });
+    Exec.Run(["make", "-j4"], { Directory: this.dir },
+             (line) => Log.Append(line + "\n"),
+             (code) => {
+                 BtnBuild.Enabled = true;
+                 if (code === 0) this.deploy();      /* then this */
+                 else Message.Error("Build failed ({0})", code);
+             });
 }
 ```
 

@@ -2242,6 +2242,7 @@ Inherits `Control`. Own members:
 
 ### Exec
 
+| `Run(argv, [options], [onLine], [onExit])` → Process | starts a child and answers a handle at once |
 | `Wait(argv, [options], [cancellable])` → { ExitCode, Output } | runs it and **waits**, answering what it printed |
 
 ### Field
