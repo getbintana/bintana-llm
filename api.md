@@ -2552,9 +2552,9 @@ Inherits `Control`. Own members:
 | `Clone()` | a copy, which is what a dialog edits so that Cancel costs nothing |
 | `Dump()` | what it holds, one field per line, as text |
 | `File(type)` → string | the `.record` file that declares this type's fields, or `""` when the shape is built in code |
-| `Load(json)` | a record from a file's object, read **leniently**: what fits is taken and what does not is reported in `Problems` |
+| `Load(json)` | a record from a file's object, read **leniently**: what fits is taken and what does not is reported in the record's `Problems` |
 | `LoadXml(source)` | the same as `Load`, from an XML document or element, by the shape's `static Xml` |
-| `Problems` | **the report of one `Load`**: what the file said that could not be taken |
+| `Problems` | **the report of one `Load`**: what the file said that could not be taken, `[]` when everything fit |
 | `PropertyInfo(name)` → { Kind, Column, Key } | `{ Kind, Column, Key }`: what a field *is*, for whoever maps it onto something else |
 | `PropertyNames()` → string[] | the fields, as a widget answers its properties |
 | `PropertyOptions(name)` | the values a field accepts, as a widget answers them — an `Enum`'s list |
