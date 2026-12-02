@@ -2637,6 +2637,7 @@ Inherits `Container`. Own members:
 | `ClearParts()` | removes every part the form has, stopping them |
 | `Close()` | closes it, through `Form_Close`, which may refuse |
 | `Components` | the non-visual objects the form owns, in the order the `.form` declared them |
+| `Control(name)` | the control bound to the form by that name, or `null` |
 | `Controls` | every child bound to the form by name, in creation order |
 | `Decorated` | whether the desktop draws a title bar and a frame |
 | `DefaultButton` | the button Enter presses, resolved from whichever declared `Default` |
