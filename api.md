@@ -1899,6 +1899,7 @@ Inherits `Control`. Own members:
 | `Background` | any CSS colour — a value, not a reference |
 | `Border` | width, style and colour in one string |
 | `Bounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass |
+| `Capture()` → Bytes | the control's content as a PNG, at the pixels GTK gave its content box (inside border and padding, the room `ClientBounds` reports -- not the desktop around it or a window's decorations) |
 | `ClientBounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
 | `Cursor` | what the pointer looks like over it |
