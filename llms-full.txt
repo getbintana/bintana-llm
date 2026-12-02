@@ -658,13 +658,18 @@ for *do this on the next turn*. `escape`/`unescape` are an Annex B URL encoding
 no standard recommends: `Text.EscapeMarkup` is markup, and `Http` builds its
 own query strings.
 
-**Taking `RegExp` away does not take regular expressions away.** `/x/g` is
-syntax and still produces one, `.test` and `.exec` and `String.replace` all
-still work, and a literal is a perfectly good way to write a pattern that is
-fixed. What goes is `new RegExp(p, flags)` — the engine reached from a *string* —
-so a pattern built at run time has one spelling and it is
-[`Regex`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#regex), which captured the constructor before the name
-went. It is also where the two flags only the constructor could give you are:
+**A regular expression literal is a pattern for `Regex`, and nothing else.**
+`/\d+/` is still syntax, and `new Regex(/\d+/)` takes it with no backslash
+doubled; its `i`, `m`, `s` and `u` become the options. But the literal runs
+nothing on its own: `/x/.test(s)`, `.exec`, and `s.replace(/x/g, y)`, `split`,
+`match`, `matchAll` and `search` with one throw, saying the `Regex` call to
+write, and `bintana check` marks them first. One contract instead of two:
+`IsMatch`, `Match` (groups as `m.Groups[1]`), `Matches`, `Split`, and `Replace`,
+which replaces **every** match unless given a count -- a `replace` without `/g`
+did one, so that is `Replace(s, y, 1)`. `new RegExp(p, flags)`, the engine
+reached from a string, went earlier; a pattern built at run time is
+`new Regex(text)`, and
+[`Regex`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/library.md#regex) is also where the two flags only the constructor could give you are:
 `{ Unicode: true }` is `u`, and `{ IgnorePatternWhitespace: true }` is free
 spacing, which `RegExp` never had at all.
 
@@ -731,7 +736,10 @@ get wrong.
 | `console.error` | `Console.Error` for a line a person reads, `Logger.Error` for a diagnosis |
 | `new RegExp(p, "gi")` | `new Regex(p, { IgnoreCase: true })` |
 | `new RegExp(p, "u")` | `new Regex(p, { Unicode: true })` |
-| `s.replace(/x/g, y)` | `new Regex("x").Replace(s, y)` |
+| `s.replace(/x/g, y)` | `new Regex(/x/).Replace(s, y)` |
+| `s.replace(/x/, y)` | `new Regex(/x/).Replace(s, y, 1)` |
+| `/x/.test(s)` | `new Regex(/x/).IsMatch(s)` |
+| `m = /(\d+)/.exec(s); m[1]` | `m = new Regex(/(\d+)/).Match(s); m.Groups[1]` |
 | `[...s.matchAll(re)]` | `re.Matches(s)` |
 | `new Function(src)` | `Source.Check(src)` |
 | `Date.now()` deltas | `new Stopwatch()` |

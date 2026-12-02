@@ -28,8 +28,8 @@ function apiJsonPath(root) {
 /* The first sentence, the same cut the IDE's popup makes. */
 function firstSentence(doc) {
     const t   = (doc || "").split("\n")[0];
-    const end = /[.:;](?=\s+[A-Z(`"*]|\s*$)/.exec(t);
-    return (end ? t.slice(0, end.index) : t).trim().replace(/\|/g, "\\|");
+    const end = new Regex(/[.:;](?=\s+[A-Z(`"*]|\s*$)/).Match(t);
+    return new Regex(/\|/).Replace((end ? t.slice(0, end.Index) : t).trim(), "\\|");
 }
 
 function memberRow(m) {
@@ -87,7 +87,7 @@ function apiMarkdown(api) {
                                          return own ? own.Parent : "";
                                      }));
     }
-    return `${out.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd()}\n`;
+    return `${new Regex(/\n{3,}/g).Replace(out.join("\n"), "\n\n").trimEnd()}\n`;
 }
 
 /* Every owner and the members it answers, the way `Widget.Members` would walk
@@ -123,7 +123,7 @@ function apiIndex(api) {
  * A lowercase member is the class talking to itself and is left alone, which
  * is also the convention the runtime keeps. */
 const CITE = new Regex("`([^`\\n]+)`");
-const PAIR = /^([A-Z][\w.]*)\.([A-Z]\w*)/;
+const PAIR = new Regex(/^([A-Z][\w.]*)\.([A-Z]\w*)/);
 
 /* **The names a program assigns and not the runtime installs.** A hook the
  * application sets for the runtime to read is not a member until somebody
@@ -143,10 +143,10 @@ function checkCitations(root, api, problems) {
         const text = File.Load(file);
 
         for (const span of CITE.Matches(text)) {
-            const m = PAIR.exec(span.Group(1));
+            const m = PAIR.Match(span.Group(1));
             if (!m)
                 continue;
-            const owner  = m[1], member = m[2];
+            const owner  = m.Groups[1], member = m.Groups[2];
             if (!(owner in members))
                 continue;                    /* a shape a call answers: not a name */
             counted++;
