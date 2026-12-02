@@ -2811,6 +2811,11 @@ Inherits `Control`. Own members:
 | `Undo()` | takes the last step back |
 | `UndoText` | the text of the step `Undo` takes back, or `""` -- for a menu's "Undo Move card" |
 
+### Uri
+
+| `Decode(text)` → string | the text a percent-encoded part stands for: every `%XX` back to its character, UTF-8 read as such |
+| `Encode(text)` → string | the text percent-encoded as one part of an address: every character but letters, digits and `-_.!~*'()` becomes `%XX` of its UTF-8, so `&`, `=`, `/`, `?` and a space travel as data |
+
 ### WebSocket
 
 | `Close([code], [reason])` | start the close handshake, code `1000` by default; answers the socket |

@@ -202,8 +202,9 @@ function constructor), `globalThis`, `Symbol`, `RegExp` (and
 `RegExp.prototype.constructor`), `setTimeout`, `setInterval`, `clearTimeout`,
 `clearInterval`, `queueMicrotask`, `escape`, `unescape`, `monotonic`,
 `Array.fromAsync`, `DisposableStack`, `AsyncDisposableStack`,
-`SuppressedError`, and the global number readers `isNaN`, `isFinite`,
-`parseInt` and `parseFloat`.
+`SuppressedError`, the global number readers `isNaN`, `isFinite`,
+`parseInt` and `parseFloat`, and `encodeURIComponent`, `decodeURIComponent`,
+`encodeURI` and `decodeURI`.
 
 **Use `Number.isNaN`, `Number.isFinite`, `Number.parseInt` and
 `Number.parseFloat`.** The global `isNaN("x")` and `isFinite(" ")` answered
@@ -211,6 +212,11 @@ function constructor), `globalThis`, `Symbol`, `RegExp` (and
 about the value they are given. `Number.parseInt` is the same function the
 global was (`Number.parseInt("12px")` is still `12`), so that pair lost a
 spelling, not a behaviour.
+
+**Percent-encoding is `Uri.Encode(text)` and `Uri.Decode(text)`**, for one part
+of an address: `Desktop.OpenUri("mailto:ana@example.com?subject=" +
+Uri.Encode(subject))`. `Http` encodes its own `{ Query }`, so a request never
+needs it.
 
 `Array.fromAsync` is an async function, and there are no promises here: the
 engine built it the first time it was read, never collected it, and a program
