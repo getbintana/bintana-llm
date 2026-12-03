@@ -429,11 +429,11 @@ container a given shape wants.
 
 # The language
 
-Modern JavaScript, with a curated set of intrinsics. Classes, template
-literals, destructuring, spread, generators, `for...of`, arrow functions,
-optional chaining, getters and setters, `Map`, `Set`, `Date`, `Math`, `JSON`
-and every ordinary object and array are all there and mean what they mean
-everywhere.
+Bintana's syntax is JavaScript, curated; its model is Visual Basic's. This
+chapter is the syntax. Classes, template literals, destructuring, spread,
+generators, `for...of`, arrow functions, optional chaining, getters and setters,
+`Map`, `Set`, `Date`, `Math`, `JSON` and every ordinary object and array are
+all there and mean what they mean everywhere.
 
 What follows is the whole of the difference. Read it once; the rest of your
 JavaScript knowledge transfers unchanged.
