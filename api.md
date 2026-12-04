@@ -416,13 +416,17 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Dump()` → string | the last frame as text, one call per line — empty until something has been drawn |
+| `InputMethod` | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit` |
 | `Redraw()` | the drawing may have changed: ask again |
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG |
-| `SavePdf(path, width, height, [pages], [before])` | the same `Draw`, once per page, into one **PDF** |
+| `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF** |
+| `SetCaret(x, y, [width], [height])` | where the caret is drawn, in the control's pixels: an input method opens its candidate window beside it |
 | `ToPng([width], [height])` | the same frame as `Save`, answered as `Bytes` instead of written: a chart to be posted, attached or put in a reply, with nothing on disk |
 | **event** `Draw(painter, width, height)` | paint it |
 | **event** `DrawPage(painter, page, width, height)` | paint one **sheet of paper**, raised by [`Printer`](docs/llm/library.md#printer) and by `SavePdf` in place of `Draw` |
 | **event** `Paginate(width, height)` | **how many sheets this document is at that size**, answered back |
+| **event** `TextInput(text)` | what the input method composed — a letter, an accented letter from a dead key, a compose sequence's result or an input method's whole answer |
+| **event** `Preedit(text, cursor)` | what the input method is **still composing**, to be drawn at the caret and not inserted: the text so far and the cursor inside it, in string indices |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -1715,6 +1719,7 @@ Inherits `Editor`. Own members:
 
 | Member | |
 |---|---|
+| `Alignment` | `Left` `Center` `Right`, default `"Left"` -- how every line of the text is aligned inside the editor, wrapped lines included |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `Cursor()` | the cursor moved |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment |
@@ -2228,7 +2233,7 @@ Inherits `Control`. Own members:
 ### Drawing
 
 | `Save(path, width, height, draw)` | `draw(painter, width, height)` against an image of that size, written as a PNG — `DrawingArea.Save` with the handler passed in place of the control, so it needs **no widget and no display** |
-| `SavePdf(path, width, height, pages, draw)` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments |
+| `SavePdf(path, width, height, pages, draw, [options])` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments |
 | `ToPng(width, height, draw)` → Bytes | the same picture as `Save`, answered as `Bytes` instead of written |
 
 ### Environment
@@ -2731,6 +2736,7 @@ Inherits `Control`. Own members:
 ### Text
 
 | `Bounds(text, from, to, [font], [options])` → { X, Y, Width, Height }[] | the rectangles covering those characters |
+| `Caret(text, index, [font], [options])` → { X, Y, Height } | where a caret before the character at `index` is drawn |
 | `EscapeMarkup(text)` → string | the text as markup that says exactly it |
 | `Font` | the desktop's UI font, which is what a control draws with unless CSS says otherwise |
 | `Height(text, [font], [options])` → number | how tall — one line's height, or the whole block's when it wraps |
