@@ -4,7 +4,7 @@ A library is a directory of classes and their forms, found by name, and a
 project says which ones it wants:
 
 ```json
-{ "uses": ["charts", "dialog"] }
+{ "uses": ["charts", "dialog", "giac?"] }
 ```
 
 Its `.js` loads before yours and its forms are found like yours, so a `.form`
@@ -30,7 +30,9 @@ places: the project's `lib/`, `BINTANA_LIB_PATH`, `~/.local/share/bintana/lib`,
 and three beside the binary and the prefix. A library of your own is a
 directory with a `.js` in it, dropped into the project's `lib/` or into any of
 those places -- and **a project's own `lib/` is its files, not a library,
-unless `uses` names it**.
+unless `uses` names it**.  A name ending in `?` is **optional**: if the library
+is not installed it is skipped, while one that is there loads as usual -- the
+way an application asks for a native capability it can do without.
 
 A library may also carry native code: `<name>/<name>.so`, written against the
 one header `bta_plugin.h` and loaded before its `.js`. The contract, the
