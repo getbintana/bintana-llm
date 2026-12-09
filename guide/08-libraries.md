@@ -38,6 +38,10 @@ A library may also carry native code: `<name>/<name>.so`, written against the
 one header `bta_plugin.h` and loaded before its `.js`. The contract, the
 callback table and the worked example are `docs/plugins.md` in
 [bintana](https://github.com/getbintana/bintana/blob/main/docs/plugins.md).
+A library whose `project.btp` says `"plugin": "lazy"` keeps the shared object
+unmapped until `Runtime.LoadPlugin(name)` is called, which installs its globals
+then and answers `true`; it is the main thread's, since a `Task` takes the
+plugins loaded when it starts.
 
 **A library is not an application.** It has no `id`, no window and no package;
 a project loads it with `uses`. Its own tests still run: `bintana test <library>`
