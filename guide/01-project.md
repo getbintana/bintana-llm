@@ -38,6 +38,15 @@ myapp/
 | `version` | what the application calls itself, read back as `Application.Version` |
 | `accessibility` | IDE only: `"warning"` (default), `"info"` or `"off"` -- how loudly the IDE says a control cannot be named to a screen reader. One word for every rule; the runtime ignores it |
 
+**A source can choose its platform in its filename**: `Foo.linux.js`,
+`Foo.windows.js` and `Foo.macos.js` are alternatives for the logical name
+`Foo.js`. Only the running build's variant is read; the others are not compiled,
+a plain `Foo.js` is the fallback and is skipped when its host variant exists
+beside it. A `sources` list (and a library's `worker` list) may name the logical
+file or the variants: the host's loads once and the others are skipped.
+`Environment.Platform` answers the tag (`"linux"`, `"windows"`, `"macos"`). The
+same suffix rule applies inside a library.
+
 **Every application declares an `id`, and the runtime will not start one
 without it**: the id is where its settings and its data are kept
 (`Application.ConfigDirectory` is `~/.config/<id>`, `Application.DataDirectory`

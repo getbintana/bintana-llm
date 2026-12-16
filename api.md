@@ -421,6 +421,7 @@ Inherits `Control`. Own members:
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG |
 | `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF** |
 | `SetCaret(x, y, [width], [height])` | where the caret is drawn, in the control's pixels: an input method opens its candidate window beside it |
+| `ToBitmap([width], [height])` | the same frame as `ToPng`, kept as a `Bitmap` instead of PNG bytes |
 | `ToPng([width], [height])` | the same frame as `Save`, answered as `Bytes` instead of written: a chart to be posted, attached or put in a reply, with nothing on disk |
 | **event** `Draw(painter, width, height)` | paint it |
 | **event** `DrawPage(painter, page, width, height)` | paint one **sheet of paper**, raised by [`Printer`](docs/llm/library.md#printer) and by `SavePdf` in place of `Draw` |
@@ -480,6 +481,8 @@ Inherits `Control`. Own members:
 | `ScrollY` | the same downwards, which is the one a diff view keeps in step |
 | `Select(line, [column], [length])` | selects from there |
 | `Selection` | the selected text, `""` for none |
+| `SpellCheck` | underline the words `Spell` says are misspelt, as you type |
+| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR` |
 | `Text` | everything in the buffer |
 | `Undo()` | one step back |
 | `Wrap` | wrap long lines |
@@ -2059,6 +2062,36 @@ Inherits `Control`. Own members:
 | `User` | RTSP digest identity, applied to the source the playbin builds |
 | `Volume` | `0`…`1` |
 
+### BigFloat
+
+| `Abs()` → BigFloat | its magnitude, exactly |
+| `Acos([bits], [how])` → BigFloat | the arccosine in radians; outside -1..1, `NaN` |
+| `Add(x, [bits], [how])` → BigFloat | the sum, rounded once |
+| `Asin([bits], [how])` → BigFloat | the arcsine in radians; outside -1..1, `NaN` |
+| `Atan([bits], [how])` → BigFloat | the arctangent in radians |
+| `Atan2(x, [bits], [how])` → BigFloat | the angle of the point (x, this), as `Math.atan2(this, x)`, in radians, correctly rounded |
+| `Bits` | the precision it was made with, and what an operation on it uses unless told otherwise: 128 unless asked |
+| `Compare(x)` → number | `-1`, `0` or `1` as this is below, equal to or above `x` (a `BigFloat` or a number) |
+| `Cos([bits], [how])` → BigFloat | the cosine, as `Sin` |
+| `Div(x, [bits], [how])` → BigFloat | the quotient, rounded once; by zero it is an infinity, and zero by zero `NaN`, as in a double |
+| `Equals(x)` → boolean | whether the two are the same number, at any bits |
+| `Exp([bits], [how])` → BigFloat | e to this power, correctly rounded |
+| `IsFinite` | whether it is a number, neither an infinity nor `NaN` |
+| `IsNaN` | whether it is `NaN`: a square root or a logarithm of a negative number and an arcsine past 1 answer it, rather than throwing |
+| `Log([bits], [how])` → BigFloat | the natural logarithm, correctly rounded; of zero `-Infinity`, of a negative number `NaN` |
+| `Mul(x, [bits], [how])` → BigFloat | the product, rounded once, as `Add` rounds |
+| `Neg()` → BigFloat | the same value with the other sign, exactly |
+| `Pi([bits], [how])` → BigFloat | π at `bits` (128 unless asked), rounded by `how` |
+| `Pow(x, [bits], [how])` → BigFloat | this to the power `x`, correctly rounded; a negative base with a power that is not whole is `NaN` |
+| `Round([how])` → BigFloat | a whole number |
+| `Sign` | `-1`, `0` or `1`, and `NaN` for `NaN` |
+| `Sin([bits], [how])` → BigFloat | the sine of this many radians, correctly rounded, however large |
+| `Sqrt([bits], [how])` → BigFloat | the square root, correctly rounded; of a negative number, `NaN` |
+| `Sub(x, [bits], [how])` → BigFloat | the difference, rounded once, as `Add` rounds |
+| `Tan([bits], [how])` → BigFloat | the tangent, as `Sin` |
+| `ToNumber([how])` → number | the double it rounds to |
+| `ToText([digits], [how])` → string | the value in decimal |
+
 ### Bitmap
 
 | `Crop(x, y, width, height)` → Bitmap | the box kept |
@@ -2234,6 +2267,7 @@ Inherits `Control`. Own members:
 
 | `Save(path, width, height, draw)` | `draw(painter, width, height)` against an image of that size, written as a PNG — `DrawingArea.Save` with the handler passed in place of the control, so it needs **no widget and no display** |
 | `SavePdf(path, width, height, pages, draw, [options])` | `draw(painter, page, width, height)` once per page into one **PDF** — `DrawingArea.SavePdf` with the drawing passed in place of the control, and `DrawPage`'s own arguments |
+| `ToBitmap(width, height, draw)` → Bitmap | the same picture as `ToPng`, kept as a `Bitmap` instead of encoded as PNG: the frame can be drawn again with `Painter.Image` with no file and no encode/decode in between |
 | `ToPng(width, height, draw)` → Bytes | the same picture as `Save`, answered as `Bytes` instead of written |
 
 ### Environment
@@ -2245,6 +2279,7 @@ Inherits `Control`. Own members:
 | `HostName` | and on which machine |
 | `OS` | which operating system |
 | `OSVersion` | and which version of it |
+| `Platform` | the build's platform tag |
 | `ProcessId` | this process's id, for a scratch name that two runs will not share |
 | `ProcessorCount` | how many cores — for the `-j` of a build, and little else |
 | `Set(name, value)` | sets one |
@@ -2254,6 +2289,7 @@ Inherits `Control`. Own members:
 
 ### Exec
 
+| `Open(argv, [options])` → Session | starts a program that answers questions and keeps it |
 | `Run(argv, [options], [onLine], [onExit])` → Process | starts a child and answers a handle at once |
 | `Wait(argv, [options], [cancellable])` → { ExitCode, Output } | runs it and **waits**, answering what it printed |
 
@@ -2592,10 +2628,12 @@ Inherits `Control`. Own members:
 | `Globals()` → string[] | every name on the global object: the runtime's own, the ones a library installed, and the JavaScript builtins -- `Math`, `JSON`, `Date`, `Map`, `Timer`, `File`, `Logger` |
 | `Libraries([project])` → string[] | the names of every library those same six places offer, sorted, each one once |
 | `LibraryPath(name, [project])` → string | where a library by that name is, or `""` — **the same six-place search the runtime does for `uses`** |
+| `LoadPlugin(name)` → boolean | opens a native half that its library's own project.btp deferred with `"plugin" |
 | `Parts()` → { Name, File, Ready, Error }[] | the runtime's own parts this host can have -- `media` (GStreamer |
 | `Replacements()` → object | every name this language takes away, and what to write instead |
 | `Uses([project])` → string[] | the libraries a run of that project loads, as directories, dependencies first -- what `uses` resolves to, **a library's own `uses` included**, out of the same walk the run makes |
 | `Version` | the version of the Bintana runtime the program is running on, as `major.minor.patch`, out of the one number CMakeLists declares |
+| `Worker` | `true` inside a `Task`, which runs on a thread and in a context of its own, and `false` everywhere else |
 
 ### Screen
 
@@ -2692,6 +2730,19 @@ Inherits `Control`. Own members:
 | `FreeNames(text)` → { Name, Line }[] | every name the text reads, writes or calls that nothing in it declares and the runtime does not answer — one row per use, in the order of the code, out of the compiler and with nothing run |
 | `Symbols(text)` → { Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns, Options }[] | what the text declares — `[{ Name, Kind, Line, Parent, Super, From, Params, End, Doc, Returns, Options }]`, out of the parser and with nothing run |
 
+### Spell
+
+| `Add(word, [language])` | adds the word to the user's **personal dictionary**, where it stays across runs |
+| `Available` | `true` when this build has libspelling and the current language has a dictionary |
+| `Check(word, [language])` → boolean | whether the dictionary has the word |
+| `Corrections(word, [language])` → string[] | the dictionary's suggestions, best first, at most ten |
+| `Ignore(word, [language])` | stops marking the word until the program ends |
+| `Language` | the dictionary code in use, such as `es_AR` or `en_US` |
+| `Languages()` → object[] | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take |
+| `Scan(text, [language])` → object[] | the misspelt words of a text as `{ Word, Start, End }`, in order |
+| `Supports(language)` → boolean | whether that exact dictionary code is installed |
+| `WordAt(text, at, [language])` → object|null | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one |
+
 ### Stopwatch
 
 | `Elapsed` | milliseconds, **with the fraction**, running or not |
@@ -2739,6 +2790,7 @@ Inherits `Control`. Own members:
 | `Caret(text, index, [font], [options])` → { X, Y, Height } | where a caret before the character at `index` is drawn |
 | `EscapeMarkup(text)` → string | the text as markup that says exactly it |
 | `Font` | the desktop's UI font, which is what a control draws with unless CSS says otherwise |
+| `Glyph(name, [font])` → { Commands, Advance, XMin, YMin, XMax, YMax } | one glyph's outline, for a caller that sets its own type: a math font's radical variant, a music font's notehead |
 | `Height(text, [font], [options])` → number | how tall — one line's height, or the whole block's when it wraps |
 | `IndexAt(text, x, y, [font], [options])` → number | which character is at that point, as an index into the text **as it was laid out** — a markup run's tags already consumed |
 | `LineOf(text, index)` → number | the line an index falls on, 1-based and clamped — `index` is the number a **search** gave, so it is counted in UTF-16 units |
@@ -3158,6 +3210,21 @@ Inherits `Control`. Own members:
 | `Port` | the TCP port to listen on, 0 to 65535 |
 | `Stop()` | stop accepting and close every connection the server still holds |
 | `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener |
+
+## Session
+
+| Member | |
+|---|---|
+| `Ask(text, [options], [cancellable])` → string | writes `text` as a line (a newline added when it has none) and waits for the line the program answers, which it returns without its newline |
+| `Close()` → number | closes the program's input and waits for it to end -- `KillAfter` ms, then ends it -- and answers its exit code (`-1` for one ended by a signal) |
+| `CloseInput()` → bool | the end of the program's input, which tells one that reads until it ends to finish; answers whether there was still an input to close |
+| `ExitCode` | its exit code once it has ended, `-1` for a signal |
+| `Kill()` → bool | ends the program and its group now; answers whether it was still running |
+| `ProcessId` | the program's process id (on Windows, `bintana-exec.exe`'s, the head of its group) |
+| `ReadLine([options], [cancellable])` → string | waits for the next line the program prints, as `Ask` does after its question: for a greeting, or a second line of one answer |
+| `Running` | whether the program is still there to be asked |
+| `TimedOut` | whether a call's deadline is what ended it |
+| `Write(text, [cancellable])` → Session | writes `text` as a line and reads nothing: for a program that is told things before it is asked |
 
 ## Socket
 
@@ -3688,5 +3755,8 @@ Inherits `Component`. Own members:
 
 | Member | |
 |---|---|
-| `Available(...)` | whether this build can write a workbook: libxml2 is optional, and it is what the parts are written with |
+| `Available(...)` | whether this build can read and write a workbook: libxml2 is optional, and it is what the parts are parsed and written with |
+| `Read(path, options, cancellable)` | reads every sheet of the workbook at `path`, in the workbook's order, as `[{ Name, Rows, Width, Truncated, Merges, HiddenRows, HiddenColumns, Formulas }]`; a cell is the value the file holds, typed, and a date is text as `YYYY-MM-DD` |
+| `ReadSheet(path, which, options, cancellable)` | reads one sheet of the workbook at `path` |
+| `Sheets(path)` | the workbook's sheet names, in the order the workbook lists them -- what a window puts in a list before reading one |
 | `Write(path, sheets)` | writes `sheets` as an `.xlsx` at `path`; answers the number of sheets |
