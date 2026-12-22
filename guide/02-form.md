@@ -1,7 +1,9 @@
 # 02. The `.form` file
 
 A window is a JSON file. The class that answers it is the `class` key; the
-controls are `children`, each with a `type`, a `name` and its `properties`:
+controls are `children`, each with a `type`, a `name` and its `properties`.
+**Give every control a name, a `Separator` too**: a nameless one is built but
+nothing reaches it, and `bintana check` warns.
 
 ```json
 {

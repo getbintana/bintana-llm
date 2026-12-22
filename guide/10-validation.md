@@ -16,7 +16,7 @@ bintana check --json myapp       # for a tool: one finding per line, then Done
 
 `bintana check` reads `project.btp`, every `.form` and every `.js` and opens no
 window. It finds the things a run accepts in silence: two controls of one name,
-a property the class does not have, a value an enumerated property does not
+a control with none, a property the class does not have, a value an enumerated property does not
 take (`HAlign: "Middle"`, an error since the form would not load, and
 `"center"` for `"Center"`, which loads but is not the spelling a save writes), a value of the wrong type
 (`"Visible": "false"` is `true` when it runs), a source that does not compile, a `.js` the
