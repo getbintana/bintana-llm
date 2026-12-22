@@ -3599,6 +3599,33 @@ Inherits `Component`. Own members:
 | **event** `Select(text)` | the selection settled: a drag that ended, a double click, `SelectAll()`, `Deselect()` |
 | **event** `Link(href, text)` | a link was clicked |
 
+## mcp
+
+## McpCall
+
+| Member | |
+|---|---|
+| `Answer(value)` | The answer to a held call: a string as it is, anything else as JSON, like a handler's return |
+| `Fail(error)` | Ends a held call with an error |
+| `Hold([timeout])` | Answer this call later: asked inside the handler, once, it lets the handler return without answering, and `Answer` or `Fail` gives the answer from a callback |
+| `Tool` | The name of the tool this call is for |
+
+## McpImage
+
+| Member | |
+|---|---|
+
+## McpServer
+
+| Member | |
+|---|---|
+| `Image(bytes, [mimeType])` | An image for a tool to answer with |
+| `Serve()` | Serves on stdin and stdout, for a `main` project an MCP client launches as a command: one JSON-RPC message (or batch) a line in, one answer a line out, nothing else on stdout -- diagnostics go to stderr through `Logger` or `Console.Error` |
+| `Start([port])` | Starts listening |
+| `Stop()` | Stops listening and drops every connection |
+| `Tool(name, description, schema, handler, [options])` | Adds a tool the client can call |
+| `Url` | The address a client connects to, `http://127.0.0.1:<port>/mcp` or `unix:<path>`, and `""` before `Start` and after `Stop` |
+
 ## media
 
 ## Transcode

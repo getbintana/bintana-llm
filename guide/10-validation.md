@@ -19,8 +19,10 @@ window. It finds the things a run accepts in silence: two controls of one name,
 a property the class does not have, a source that does not compile, a `.js` the
 manifest forgot, a handler for an event that does not exist, a key an options
 object's verb does not take (`Exec.Wait(argv, { Timout: 1 })` says
-`did you mean Timeout?`), a name two modules export, and a control a screen
-reader cannot name. The runtime refuses that same key when the call runs, from
+`did you mean Timeout?`), a name two modules export, a method declared twice in
+one class (the later one wins and the earlier is never reached), a script's
+function named like something a library in `uses` exports (the program would
+stop at load), and a control a screen reader cannot name. The runtime refuses that same key when the call runs, from
 the same list the completion offers inside the braces.
 
 The exit status is `1` for an error, or for a warning under `--strict`, and `0`

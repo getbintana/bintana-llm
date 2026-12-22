@@ -118,3 +118,47 @@ it freezes the loop the server answers on.
 server; `MaxBody` is the request ceiling (1 MiB unless told). Those are the
 edges of the embedded server; the application still owns its routes, its
 tokens and its permissions.
+
+## An agent's port: the `mcp` library
+
+When the client is a coding agent rather than a browser, the protocol is MCP,
+and the `mcp` library speaks it over this same server. The application names
+`"mcp"` in `uses` and publishes **its own functions** as tools; nothing else
+of it is reachable:
+
+```js
+if (Application.Arguments.includes("--mcp")) {      // when to listen is the app's
+    const token = Random.Bytes(16).ToHex();
+    this.mcp = new McpServer({ Name: "notes", Version: Application.Version, Token: token });
+    this.mcp.Tool("notes_add", "Adds a note and shows it",
+        { type: "object", required: ["title"], properties: { title: { type: "string" } } },
+        (args) => this.add(args.title),
+        { Title: "Add a note", Destructive: false });
+    this.mcp.Start(0);
+    Logger.Info(`MCP: ${this.mcp.Url}, Authorization: Bearer ${token}`);
+}
+```
+
+The arguments are checked against the schema before the handler runs, and a
+call that does not fit is an error naming the argument; the fifth argument
+says what kind of tool it is (`ReadOnly`, `Destructive`, `Title` ...), which a
+client uses to decide what to ask the person first. What a handler returns is the answer, and what it throws is an error the model
+reads, so throw a sentence that says what to send instead. A plain object returned
+is also `structuredContent`, and `McpServer.Image(bytes)` answers a picture. It runs on the loop
+like any handler here, so a tool that has to wait holds its call, as `req.Hold()`
+does above: the handler's second argument is an `McpCall`, `call.Hold()` lets it
+return, and `call.Answer(value)` or `call.Fail(error)` answers from the
+callback -- an `Exec.Run`'s `onExit`, a `Task`'s `Done`. A held call gives up
+after 30 s unless `Hold(ms)` says otherwise.
+
+A request from a web page (`Origin`) or through a name
+that is not loopback is refused before the token is read, which is what makes
+a loopback port safe from the person's own browser. The library stops there:
+when to listen, the port, where a token is kept and what the person is shown
+are the application's to decide. Listen only when asked, and give a token
+whenever the tools change data. A **console tool** (a `main`) is launched by the client as a command instead,
+and `server.Serve()` is its transport: one message a line on stdin, one
+answer a line on stdout, until stdin ends -- so nothing else may go to stdout,
+and a tool answers by returning. The page is
+[`llm/mcp.md`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/mcp.md)
+in `bintana-docs`.

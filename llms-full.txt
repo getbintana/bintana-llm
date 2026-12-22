@@ -1198,6 +1198,7 @@ may use its classes as if they were local:
 | `report` | `Report`: a banded document — headers, groups, totals, pages — to the screen, a PNG or paper. Its bands are data, so the IDE's report designer draws them on a page and saves them in the `.form`; the rows stay in code. `ReportDocument` is the same report with no control: a `main` project writes its PDF with no display |
 | `markdown` | `Markdown`: a document viewer, links and selection, and `SavePdf` |
 | `qr` | `QrCode` (the encoder) and `QrView` (the component that shows one) |
+| `mcp` | `McpServer`: the application's own functions as tools an agent calls over MCP, on loopback, a token optional (guide 12) |
 | `package` | `Package`, `Metainfo` and `Nsis`: the artefacts an installed application needs |
 | `propertygrid` | `PropertyGrid`: an object's properties as rows that edit them, with the names, kinds and accepted values asked of the target |
 | `dialog` | `Confirm` and `AskText`: the two questions every program asks. **A new form project declares it** |
@@ -1403,8 +1404,10 @@ window. It finds the things a run accepts in silence: two controls of one name,
 a property the class does not have, a source that does not compile, a `.js` the
 manifest forgot, a handler for an event that does not exist, a key an options
 object's verb does not take (`Exec.Wait(argv, { Timout: 1 })` says
-`did you mean Timeout?`), a name two modules export, and a control a screen
-reader cannot name. The runtime refuses that same key when the call runs, from
+`did you mean Timeout?`), a name two modules export, a method declared twice in
+one class (the later one wins and the earlier is never reached), a script's
+function named like something a library in `uses` exports (the program would
+stop at load), and a control a screen reader cannot name. The runtime refuses that same key when the call runs, from
 the same list the completion offers inside the braces.
 
 The exit status is `1` for an error, or for a warning under `--strict`, and `0`
@@ -2022,6 +2025,50 @@ it freezes the loop the server answers on.
 server; `MaxBody` is the request ceiling (1 MiB unless told). Those are the
 edges of the embedded server; the application still owns its routes, its
 tokens and its permissions.
+
+## An agent's port: the `mcp` library
+
+When the client is a coding agent rather than a browser, the protocol is MCP,
+and the `mcp` library speaks it over this same server. The application names
+`"mcp"` in `uses` and publishes **its own functions** as tools; nothing else
+of it is reachable:
+
+```js
+if (Application.Arguments.includes("--mcp")) {      // when to listen is the app's
+    const token = Random.Bytes(16).ToHex();
+    this.mcp = new McpServer({ Name: "notes", Version: Application.Version, Token: token });
+    this.mcp.Tool("notes_add", "Adds a note and shows it",
+        { type: "object", required: ["title"], properties: { title: { type: "string" } } },
+        (args) => this.add(args.title),
+        { Title: "Add a note", Destructive: false });
+    this.mcp.Start(0);
+    Logger.Info(`MCP: ${this.mcp.Url}, Authorization: Bearer ${token}`);
+}
+```
+
+The arguments are checked against the schema before the handler runs, and a
+call that does not fit is an error naming the argument; the fifth argument
+says what kind of tool it is (`ReadOnly`, `Destructive`, `Title` ...), which a
+client uses to decide what to ask the person first. What a handler returns is the answer, and what it throws is an error the model
+reads, so throw a sentence that says what to send instead. A plain object returned
+is also `structuredContent`, and `McpServer.Image(bytes)` answers a picture. It runs on the loop
+like any handler here, so a tool that has to wait holds its call, as `req.Hold()`
+does above: the handler's second argument is an `McpCall`, `call.Hold()` lets it
+return, and `call.Answer(value)` or `call.Fail(error)` answers from the
+callback -- an `Exec.Run`'s `onExit`, a `Task`'s `Done`. A held call gives up
+after 30 s unless `Hold(ms)` says otherwise.
+
+A request from a web page (`Origin`) or through a name
+that is not loopback is refused before the token is read, which is what makes
+a loopback port safe from the person's own browser. The library stops there:
+when to listen, the port, where a token is kept and what the person is shown
+are the application's to decide. Listen only when asked, and give a token
+whenever the tools change data. A **console tool** (a `main`) is launched by the client as a command instead,
+and `server.Serve()` is its transport: one message a line on stdin, one
+answer a line on stdout, until stdin ends -- so nothing else may go to stdout,
+and a tool answers by returning. The page is
+[`llm/mcp.md`](https://github.com/getbintana/bintana-docs/blob/main/docs/llm/mcp.md)
+in `bintana-docs`.
 
 ---
 
@@ -5627,6 +5674,33 @@ Inherits `Component`. Own members:
 | **event** `Scroll(y)` | the reader moved the view — the wheel, a key, the indicator — or `ScrollTo`/`Find` did |
 | **event** `Select(text)` | the selection settled: a drag that ended, a double click, `SelectAll()`, `Deselect()` |
 | **event** `Link(href, text)` | a link was clicked |
+
+## mcp
+
+## McpCall
+
+| Member | |
+|---|---|
+| `Answer(value)` | The answer to a held call: a string as it is, anything else as JSON, like a handler's return |
+| `Fail(error)` | Ends a held call with an error |
+| `Hold([timeout])` | Answer this call later: asked inside the handler, once, it lets the handler return without answering, and `Answer` or `Fail` gives the answer from a callback |
+| `Tool` | The name of the tool this call is for |
+
+## McpImage
+
+| Member | |
+|---|---|
+
+## McpServer
+
+| Member | |
+|---|---|
+| `Image(bytes, [mimeType])` | An image for a tool to answer with |
+| `Serve()` | Serves on stdin and stdout, for a `main` project an MCP client launches as a command: one JSON-RPC message (or batch) a line in, one answer a line out, nothing else on stdout -- diagnostics go to stderr through `Logger` or `Console.Error` |
+| `Start([port])` | Starts listening |
+| `Stop()` | Stops listening and drops every connection |
+| `Tool(name, description, schema, handler, [options])` | Adds a tool the client can call |
+| `Url` | The address a client connects to, `http://127.0.0.1:<port>/mcp` or `unix:<path>`, and `""` before `Start` and after `Stop` |
 
 ## media
 

@@ -20,6 +20,7 @@ may use its classes as if they were local:
 | `report` | `Report`: a banded document — headers, groups, totals, pages — to the screen, a PNG or paper. Its bands are data, so the IDE's report designer draws them on a page and saves them in the `.form`; the rows stay in code. `ReportDocument` is the same report with no control: a `main` project writes its PDF with no display |
 | `markdown` | `Markdown`: a document viewer, links and selection, and `SavePdf` |
 | `qr` | `QrCode` (the encoder) and `QrView` (the component that shows one) |
+| `mcp` | `McpServer`: the application's own functions as tools an agent calls over MCP, on loopback, a token optional (guide 12) |
 | `package` | `Package`, `Metainfo` and `Nsis`: the artefacts an installed application needs |
 | `propertygrid` | `PropertyGrid`: an object's properties as rows that edit them, with the names, kinds and accepted values asked of the target |
 | `dialog` | `Confirm` and `AskText`: the two questions every program asks. **A new form project declares it** |
