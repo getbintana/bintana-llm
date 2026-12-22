@@ -13,7 +13,7 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
-| `Ratio` | the proportion to keep, as `"16:9"` (or `"16/9"`, or a number) |
+| `Ratio` → string\|number | the proportion to keep, as `"16:9"` (or `"16/9"`, or a number) |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -44,13 +44,13 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Cancel` | Escape on this form presses it |
+| `Cancel` → boolean | Escape on this form presses it |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
 | `Click()` | presses it from code: the handler runs exactly as if the user had, once per call |
-| `Default` | Enter on this form presses it |
-| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
-| `Icon` | an icon name from the theme |
-| `Text` | the caption |
+| `Default` → boolean | Enter on this form presses it |
+| `Ellipsize` → boolean | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
+| `Icon` → string | an icon name from the theme |
+| `Text` → string | the caption |
 | **event** `Click()` | it was pressed — by the mouse, by the keyboard, by its `Shortcut`, by an `Action`, or by `Click()` |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -85,11 +85,11 @@ Inherits `Control`. Own members:
 | `ClearMarks()` | takes them all off |
 | `Mark(date)` | marks that date |
 | `Marks` | the dates marked, as `"YYYY-MM-DD"` strings, earliest first |
-| `ShowDayNames` | the row of weekday names |
-| `ShowHeading` | the month and year above the grid |
-| `ShowWeekNumbers` | the week number down the side |
+| `ShowDayNames` → boolean | the row of weekday names |
+| `ShowHeading` → boolean | the month and year above the grid |
+| `ShowWeekNumbers` → boolean | the week number down the side |
 | `Unmark(date)` | takes that one off |
-| `Value` | the chosen day as `"YYYY-MM-DD"` — the same text a [`Day`](docs/llm/library.md#day) works in |
+| `Value` → string | the chosen day as `"YYYY-MM-DD"` — the same text a [`Day`](docs/llm/library.md#day) works in |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -121,10 +121,10 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Active` | whether it is ticked |
+| `Active` → boolean | whether it is ticked |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
-| `Group` | empty is a check box |
-| `Text` | the caption beside the box |
+| `Group` → string | empty is a check box |
+| `Text` → string | the caption beside the box |
 | **event** `Click()` | it was pressed — or assigned |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -156,7 +156,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Value` | what was chosen, as an `rgb(…)` or `rgba(…)` string — **what `Background`, `Foreground` and `Painter.Color` take**, so a colour goes from this control to whatever is drawn with it and nothing has to parse anything |
+| `Value` → string | what was chosen, as an `rgb(…)` or `rgba(…)` string — **what `Background`, `Foreground` and `Painter.Color` take**, so a colour goes from this control to whatever is drawn with it and nothing has to parse anything |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -189,16 +189,16 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Add(text, [key])` | one more, at the end |
-| `AllowEmpty` | `true` lets the drop-down show **nothing chosen**, for a field that is optional |
+| `AllowEmpty` → boolean | `true` lets the drop-down show **nothing chosen**, for a field that is optional |
 | `Clear()` | empties it, and nothing is chosen afterwards |
 | `Count` | how many rows there are |
-| `Index` | which is chosen |
-| `Items` | the contents, as an array of strings |
-| `Key` | the selected row's application key; assigning selects the row it belongs to, and a key nothing has is a `RangeError` |
+| `Index` → number | which is chosen |
+| `Items` → string[] | the contents, as an array of strings |
+| `Key` → string | the selected row's application key; assigning selects the row it belongs to, and a key nothing has is a `RangeError` |
 | `KeyAt(index)` | that row's key, without selecting it |
 | `RemoveRow(index)` | takes that row out |
 | `SetText(index, text)` | renames one in place, leaving the selection where it is |
-| `Text` | the chosen row's words, `""` when nothing is |
+| `Text` → string | the chosen row's words, `""` when nothing is |
 | **event** `Select()` | the selection moved |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -262,21 +262,21 @@ Inherits `Widget`. Own members:
 |---|---|
 | `Add(widget)` | puts a widget in |
 | `AddNode(node)` | builds a live widget from a `.form` node and adds it |
-| `Anchored` | with it off, children stay exactly where they were drawn however big the container gets — a drawing board rather than a window |
-| `Arrangement` | `Fixed` (the default) lays children out by `X`/`Y` and `Width`/`Height` |
+| `Anchored` → boolean | with it off, children stay exactly where they were drawn however big the container gets — a drawing board rather than a window |
+| `Arrangement` → string | `Fixed` (the default) lays children out by `X`/`Y` and `Width`/`Height` |
 | `BuildChildren(node)` | replaces the contents with that node's children |
 | `Children` | its real children, one level deep, in the order they are in |
 | `Clear()` | removes **and destroys** every child, and the container can be refilled afterwards |
 | `ContainerAt(x, y, [ignore])` | the innermost container that could take a drop there |
-| `Designing` | a drawing of a form rather than a form: the controls inside it, at any depth, run no `<name>_<event>` on the form they belong to, while a handler installed with `On` still answers |
+| `Designing` → boolean | a drawing of a form rather than a form: the controls inside it, at any depth, run no `<name>_<event>` on the form they belong to, while a handler installed with `On` still answers |
 | `FocusNext()` | whether the focus moved: what Tab does, kept **inside this container** |
 | `FocusPrevious()` | the same, backwards |
-| `Homogeneous` | every child the same size along the axis — what a row of buttons that must all match wants |
+| `Homogeneous` → boolean | every child the same size along the axis — what a row of buttons that must all match wants |
 | `LocalPoint(x, y, from)` | `[x, y]`: a point in another widget's coordinates, expressed in this container's |
 | `PickAt(x, y)` | the topmost child at that point, or `null` |
 | `Placement` | how this one places a child, which is the question an editor asks |
 | `Reorder(child, index)` | moves a child among its siblings |
-| `Spacing` | pixels between children, in a row or a column |
+| `Spacing` → number | pixels between children, in a row or a column |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -337,9 +337,9 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Format` | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows |
-| `Placeholder` | what the button reads while `Value` is `""` |
-| `Value` | the date as `"YYYY-MM-DD"` — the same text a [`Day`](docs/llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it |
+| `Format` → string | a strftime pattern — `"%d/%m/%Y"`, `"%e %B %Y"` — for what the **button** shows |
+| `Placeholder` → string | what the button reads while `Value` is `""` |
+| `Value` → string | the date as `"YYYY-MM-DD"` — the same text a [`Day`](docs/llm/library.md#day) works in, which is what makes a date in this runtime comparable, sortable and storable without a timezone ever entering it |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -371,18 +371,18 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Currency` | the symbol |
-| `Decimals` | with `Currency` and no `Decimals`, the currency's own places: two nearly everywhere, zero for yen |
-| `Format` | `Number` `Currency` |
-| `Group` | thousands separators |
-| `Max` | the ceiling, a `Decimal` |
-| `Min` | the floor, as a `Decimal` |
-| `Prefix` | text outside the number — `"aprox |
-| `Step` | what one press of an arrow moves, a `Decimal` |
-| `Suffix` | text outside it — `" kg"`, `" h"`, `" km/h"` |
+| `Currency` → string | the symbol |
+| `Decimals` → number | with `Currency` and no `Decimals`, the currency's own places: two nearly everywhere, zero for yen |
+| `Format` → string | `Number` `Currency` |
+| `Group` → boolean | thousands separators |
+| `Max` → Decimal | the ceiling, a `Decimal` |
+| `Min` → Decimal | the floor, as a `Decimal` |
+| `Prefix` → string | text outside the number — `"aprox |
+| `Step` → Decimal | what one press of an arrow moves, a `Decimal` |
+| `Suffix` → string | text outside it — `" kg"`, `" h"`, `" km/h"` |
 | `Text` | what the field says, with the separators, the grouping and the unit |
-| `Value` | the number, a `Decimal` |
-| `Wrap` | past `Max` comes back to `Min` |
+| `Value` → Decimal | the number, a `Decimal` |
+| `Wrap` → boolean | past `Max` comes back to `Min` |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code** |
 | **event** `Activate()` | Enter in the field |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
@@ -416,7 +416,7 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Dump()` → string | the last frame as text, one call per line — empty until something has been drawn |
-| `InputMethod` | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit` |
+| `InputMethod` → boolean | **typed text through the desktop's input method**: a dead key and its letter, a compose sequence or an input method's answer arrive as one `TextInput(text)`, and what is still being composed as `Preedit` |
 | `Redraw()` | the drawing may have changed: ask again |
 | `Save(path, [width], [height])` | run the same `Draw` against an image surface and write it as a PNG |
 | `SavePdf(path, width, height, [pages], [before], [options])` | the same `Draw`, once per page, into one **PDF** |
@@ -469,23 +469,23 @@ Inherits `Control`. Own members:
 | `Insert(text)` | at the cursor |
 | `Line` | the line the cursor is on, **counting from 1** |
 | `LineOf(index)` | the line a **search's index** falls on, 1-based and clamped — `index` is the number `Regex.Index` gives, and it counts UTF-16 units |
-| `Modified` | the editing flag |
+| `Modified` → boolean | the editing flag |
 | `Offset` | the cursor's position as a **character** offset — the same unit `Column` counts in, so an emoji is one |
 | `OffsetAt(line, [column])` | the character offset of that position, clamped as `Select` clamps — the inverse read of `Offset` |
 | `PositionAt(x, y)` → { Line, Column, Index } | which character is under that point of the control, in the coordinates `MouseMove` reports — `null` when the point is not over text, so a pointer past the end of a line has no answer to give |
-| `ReadOnly` | shown but not editable |
+| `ReadOnly` → boolean | shown but not editable |
 | `Redo()` | one step forward |
 | `ScrollMaxX` | the furthest `ScrollX` can go — the content's width less the part on screen, and `0` when it all fits |
 | `ScrollMaxY` | the same for `ScrollY`, which is how a program tells a long file from one that fits |
-| `ScrollX` | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll |
-| `ScrollY` | the same downwards, which is the one a diff view keeps in step |
+| `ScrollX` → number | how far it is scrolled, in pixels, and assignable — clamped to what there is to scroll |
+| `ScrollY` → number | the same downwards, which is the one a diff view keeps in step |
 | `Select(line, [column], [length])` | selects from there |
 | `Selection` | the selected text, `""` for none |
-| `SpellCheck` | underline the words `Spell` says are misspelt, as you type |
-| `SpellLanguage` | the dictionary code this editor checks with, such as `es_AR` |
-| `Text` | everything in the buffer |
+| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type |
+| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR` |
+| `Text` → string | everything in the buffer |
 | `Undo()` | one step back |
-| `Wrap` | wrap long lines |
+| `Wrap` → boolean | wrap long lines |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `Cursor()` | the cursor moved |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment |
@@ -520,8 +520,8 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
-| `Expanded` | open or folded |
-| `Text` | the caption beside the arrow |
+| `Expanded` → boolean | open or folded |
+| `Text` → string | the caption beside the arrow |
 | **event** `Toggle()` | it was opened or folded — by the user or by an assignment |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -553,11 +553,11 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
-| `ColumnSpacing` | pixels between children on a line |
-| `Homogeneous` | every child the same size, which is what a grid of thumbnails wants |
-| `MaxPerLine` | at most this many, even when there is room for more |
-| `MinPerLine` | at least this many, even when they have to be squeezed |
-| `RowSpacing` | pixels between lines |
+| `ColumnSpacing` → number | pixels between children on a line |
+| `Homogeneous` → boolean | every child the same size, which is what a grid of thumbnails wants |
+| `MaxPerLine` → number | at most this many, even when there is room for more |
+| `MinPerLine` → number | at least this many, even when they have to be squeezed |
+| `RowSpacing` → number | pixels between lines |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -588,7 +588,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Value` | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](docs/reference/widgets/Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](docs/llm/library.md#text) measures with |
+| `Value` → string | a Pango description — `"Cantarell Bold 12"` — which is **what [`Font`](docs/reference/widgets/Widget.md#how-it-looks) takes on every control**, what `Painter.Font` takes, and what [`Text`](docs/llm/library.md#text) measures with |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -632,29 +632,29 @@ Inherits `Container`. Own members:
 | `Components` | the non-visual objects the form owns, in the order the `.form` declared them |
 | `Control(name)` | the control bound to the form by that name, or `null` |
 | `Controls` | every child bound to the form by name, in creation order |
-| `Decorated` | whether the desktop draws a title bar and a frame |
+| `Decorated` → boolean | whether the desktop draws a title bar and a frame |
 | `DefaultButton` | the button Enter presses, resolved from whichever declared `Default` |
-| `DragToMove` | a press dragged anywhere on the form that **no control claims** moves the window, as a header bar does |
-| `FullScreen` | the same, for the whole screen |
-| `HideOnClose` | put away instead of taken apart |
-| `Icon` | the window's icon, for a task list or a dock |
-| `Maximized` | a **state**: reads `false` until there is a window; set before `Show()` it applies when the window appears |
+| `DragToMove` → boolean | a press dragged anywhere on the form that **no control claims** moves the window, as a header bar does |
+| `FullScreen` → boolean | the same, for the whole screen |
+| `HideOnClose` → boolean | put away instead of taken apart |
+| `Icon` → string | the window's icon, for a task list or a dock |
+| `Maximized` → boolean | a **state**: reads `false` until there is a window; set before `Show()` it applies when the window appears |
 | `Menus` | the menu spec as declared |
 | `Minimize()` | a verb because there is nothing to read back — GTK reports nothing about a minimised window |
-| `Modal` | blocks its parent |
-| `Record` | the shape this form edits -- the name of a record class -- or `""` |
+| `Modal` → boolean | blocks its parent |
+| `Record` → string | the shape this form edits -- the name of a record class -- or `""` |
 | `Reload()` | forgets the rows, so the next `Rows()` reads the source again |
-| `Remember` | the window comes back as the person left it: its size, whether it was maximised and where each named `Split` divider sat, kept in `Settings` under `window.<FormClass>` |
+| `Remember` → boolean | the window comes back as the person left it: its size, whether it was maximised and where each named `Split` divider sat, kept in `Settings` under `window.<FormClass>` |
 | `RemovePart(part)` | takes a part out of the form, stopping it |
-| `Resizable` | bounds the **user**, not the layout: the contents still drive the size, so a longer translation still opens it wider |
+| `Resizable` → boolean | bounds the **user**, not the layout: the contents still drive the size, so a longer translation still opens it wider |
 | `Rows(record)` | the records the form's `Source` holds, as the class given |
 | `SaveForm(path)` | `Serialize()` plus `File.Save`, pretty-printed |
 | `Serialize()` | the whole file, keyed by class |
 | `SerializeParts()` | the parts as `.form` nodes, for the serialiser and the designer |
 | `Show()` | presents the window, and fires `Open` **before returning** the first time |
-| `Source` | the file the form's records come from, or `""` |
+| `Source` → string | the file the form's records come from, or `""` |
 | `StopParts()` | stops every part that can be stopped; a closed form leaves no timer behind |
-| `Text` | the window title |
+| `Text` → string | the window title |
 | **event** `Open()` | the first time it is shown, **before `Show()` returns** |
 | **event** `Close()` | it is closing |
 | **event** `Resize(width, height)` | the size GTK settled on — the same numbers `Bounds()` gives |
@@ -692,7 +692,7 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
-| `Text` | the caption drawn in the frame's own border |
+| `Text` → string | the caption drawn in the frame's own border |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -723,10 +723,10 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
-| `ColumnSpacing` | pixels between the columns |
-| `Columns` | how many columns children wrap at; a column is as wide as its widest child |
-| `Homogeneous` | every cell the same size, which is what a keypad wants and a form of fields does not |
-| `RowSpacing` | pixels between the rows |
+| `ColumnSpacing` → number | pixels between the columns |
+| `Columns` → number | how many columns children wrap at; a column is as wide as its widest child |
+| `Homogeneous` → boolean | every cell the same size, which is what a keypad wants and a form of fields does not |
+| `RowSpacing` → number | pixels between the rows |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -757,10 +757,10 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `File` | a path to an image, which is what a project's own artwork is |
-| `Icon` | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"` |
+| `File` → string | a path to an image, which is what a project's own artwork is |
+| `Icon` → string | a name from the desktop's icon theme — `"document-save-symbolic"`, `"folder"` |
 | `LoadBytes(bytes)` | an image already in memory — what [`Http`](docs/llm/library.md#http) answers with and `File.LoadBytes` reads |
-| `Size` | the pixels it is drawn at |
+| `Size` → number | the pixels it is drawn at |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -791,15 +791,15 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Alignment` | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words |
+| `Alignment` → string | `Left` `Center` `Right` — where the text sits **within the label**, which is only visible once the label is wider than its words |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
-| `Ellipsize` | keep one line and end it with `…` when it does not fit |
-| `For` | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name |
-| `Lines` | at most this many lines while wrapping |
-| `Markup` | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |
-| `Selectable` | the user may select the text with the pointer and copy it |
-| `Text` | what it says |
-| `Wrap` | wrap long text over as many lines as it takes |
+| `Ellipsize` → boolean | keep one line and end it with `…` when it does not fit |
+| `For` → string | the control this is the caption of, **by name** in a `.form` or as the control itself in code -- reads back the name |
+| `Lines` → number | at most this many lines while wrapping |
+| `Markup` → boolean | read `Text` as **Pango markup** — `<b>`, `<i>`, `<tt>`, `<s>`, `<span foreground="…">` — instead of as plain words |
+| `Selectable` → boolean | the user may select the text with the pointer and copy it |
+| `Text` → string | what it says |
+| `Wrap` → boolean | wrap long text over as many lines as it takes |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -830,11 +830,11 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Max` | the top |
-| `Min` | the bottom of the scale |
-| `Mode` | `Continuous` is a bar that fills |
-| `Orientation` | `Horizontal` `Vertical` |
-| `Value` | where the reading sits |
+| `Max` → number | the top |
+| `Min` → number | the bottom of the scale |
+| `Mode` → string | `Continuous` is a bar that fills |
+| `Orientation` → string | `Horizontal` `Vertical` |
+| `Value` → number | where the reading sits |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -865,8 +865,8 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Text` | what the user reads |
-| `Uri` | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open |
+| `Text` → string | what the user reads |
+| `Uri` → string | `https://…`, `mailto:…`, `file:///…` — whatever the desktop knows how to open |
 | **event** `Click()` | it was pressed |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -899,19 +899,19 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Activate(index)` | raises `Activate` for that row, as a double click would; answers whether there was one |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two |
 | `Add(text, [key])` | one row at the end, which is what a list being filled a row at a time wants |
 | `Clear()` | empties it |
 | `Count` | how many rows there are |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none |
-| `Homogeneous` | every row the same height, the tallest one's |
-| `Index` | the selected row, `-1` for none |
-| `Items` | the whole list, as an array of strings |
-| `Key` | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError` |
+| `Homogeneous` → boolean | every row the same height, the tallest one's |
+| `Index` → number | the selected row, `-1` for none |
+| `Items` → string[] | the whole list, as an array of strings |
+| `Key` → string | the selected row's key, `""` for none; assigning selects the row it belongs to, `""` clears the selection, and a key nothing has is a `RangeError` |
 | `KeyAt(index)` | that row's key, without selecting it |
-| `MultiSelect` | more than one row at a time |
+| `MultiSelect` → boolean | more than one row at a time |
 | `RemoveRow(index)` | takes that row out |
 | `Reveal(index)` | brings that row into view with the least scrolling it takes, and answers whether there was one |
 | `Select(index)` | selects that row, leaving the others where several are allowed |
@@ -953,15 +953,15 @@ Inherits `Container`. Own members:
 |---|---|
 | `Append(child, [label])` | one more page, at the end |
 | `Count` | how many pages there are |
-| `Current` | which page is showing, `-1` when there are none |
+| `Current` → number | which page is showing, `-1` when there are none |
 | `GetAction(where)` | the widget in that end of the strip, or `null` |
 | `PageAt(x, y)` → number | the index of the page whose tab is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip, on a widget in the strip (`SetAction`), or with `Strip |
 | `RemovePage(index)` | takes that page out, and the control in it goes with it |
 | `Serialize(parentIsFixed)` | this notebook as a `.form` node, its pages' captions included |
 | `SetAction(control, [where])` | puts a widget **in the tab strip** instead of making it a page |
 | `SetTabLabel(index, label)` | renames one, and **`label` is a widget** like `Append`'s — what a tab showing a file name and an asterisk needs |
-| `Strip` | where the tabs are |
-| `Tabs` | the labels, as an array of strings |
+| `Strip` → string | where the tabs are |
+| `Tabs` → string[] | the labels, as an array of strings |
 | **event** `Switch(index)` | a different page is showing — chosen by the user or assigned |
 | **event** `Reordered(page, index)` | the pages changed order — a tab dragged along the strip, or `Reorder(page, index)` from code, and **both arrive here** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
@@ -1054,13 +1054,13 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `File` | the path |
-| `Fit` | what to do with the room there is |
+| `File` → string | the path |
+| `Fit` → string | what to do with the room there is |
 | `LoadBytes(bytes)` | the photograph out of memory instead — a download shown without a temporary file |
-| `Source` | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer |
+| `Source` → Bitmap\|null | a `Bitmap` to show -- the value `Scale`, `Crop` and `Rotate` answer |
 | `SourceHeight` | the picture's own height, from the file or the Bitmap |
 | `SourceWidth` | what is really in the picture — the file's or the Bitmap's — which is the number a zoom is computed from and the one a title bar shows |
-| `Zoom` | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel |
+| `Zoom` → number | how big to be, whatever the room is: a factor, where `1` is one image pixel to one screen pixel |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -1091,11 +1091,11 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Orientation` | `Horizontal` `Vertical` |
+| `Orientation` → string | `Horizontal` `Vertical` |
 | `Pulse()` | one step of the indeterminate animation |
-| `ShowText` | draw `Text` inside the bar |
-| `Text` | what it reads |
-| `Value` | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work |
+| `ShowText` → boolean | draw `Text` inside the bar |
+| `Text` → string | what it reads |
+| `Value` → number | `0` to `100`, **clamped rather than refused**: a number outside it lands on the nearest end instead of throwing, because a progress that is 103% is an arithmetic slip and not a reason to stop the work |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -1127,14 +1127,14 @@ Inherits `Container`. Own members:
 | Member | |
 |---|---|
 | `Activate([index])` | raises `Activate` for that row, as a double click would; the selected one with no argument |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two |
 | `Count` | how many rows there are, **hidden ones included** |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
 | `Header(index, [text], [style])` | the band above that row, or `""` when it has none |
-| `Homogeneous` | every row the same height, the tallest one's |
-| `Index` | the selected row, `-1` for none |
-| `MultiSelect` | more than one row at a time |
+| `Homogeneous` → boolean | every row the same height, the tallest one's |
+| `Index` → number | the selected row, `-1` for none |
+| `MultiSelect` → boolean | more than one row at a time |
 | `Refilter()` | says the answer to `Filter` may have changed |
 | `RemoveRow(index)` | takes that row out — **and the control in it goes with it**: the row is the widget's wrapper, so this is the same as deleting the child |
 | `Reveal(index)` | brings that row into view with the least scrolling it takes, and answers whether there was one |
@@ -1174,12 +1174,12 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
-| `FollowFocus` | whether the view scrolls to show a control inside it that takes the focus -- Tab to a field below the fold and it comes into view |
+| `FollowFocus` → boolean | whether the view scrolls to show a control inside it that takes the focus -- Tab to a field below the fold and it comes into view |
 | `ScrollMaxX` | the largest `ScrollX` that still shows content: the content's width minus one view |
 | `ScrollMaxY` | the same downwards |
-| `ScrollX` | how far across it is scrolled, in pixels |
-| `ScrollY` | the same downwards |
-| `Scrollbars` | `Both` `Horizontal` `Vertical` `None` |
+| `ScrollX` → number | how far across it is scrolled, in pixels |
+| `ScrollY` → number | the same downwards |
+| `Scrollbars` → string | `Both` `Horizontal` `Vertical` `None` |
 | **event** `Scroll(x, y)` | the position moved — by the user, the wheel, the keyboard, or an assignment |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -1211,9 +1211,9 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Height` | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
-| `Orientation` | `Horizontal` `Vertical` |
-| `Width` | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side |
+| `Height` → number | the same on the other axis: the room across a `Horizontal` separator, and the length of a `Vertical` one |
+| `Orientation` → string | `Horizontal` `Vertical` |
+| `Width` → number | the **room** it takes across itself, not the thickness of the rule: a `Vertical` separator is this wide, and its one-pixel rule stands centred in it -- `Width: 76` is a rule with 37 pixels of air on each side |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -1245,16 +1245,16 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `ClearMarks()` | takes them all off |
-| `Decimals` | how many places the number it draws has — it does not change what `Value` holds |
-| `Inverted` | put the high end where the low one was |
+| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds |
+| `Inverted` → boolean | put the high end where the low one was |
 | `Mark(value, [text])` | a tick at that value, with an optional label under it |
-| `Max` | the ceiling |
-| `Min` | the floor |
-| `Orientation` | `Horizontal` or `Vertical` |
-| `ShowValue` | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
-| `Step` | what an arrow key moves |
-| `Value` | where it sits |
-| `ValuePosition` | which side that number sits on |
+| `Max` → number | the ceiling |
+| `Min` → number | the floor |
+| `Orientation` → string | `Horizontal` or `Vertical` |
+| `ShowValue` → boolean | draw the number beside the rail — worth it when the number means something to the user, and noise when it does not |
+| `Step` → number | what an arrow key moves |
+| `Value` → number | where it sits |
+| `ValuePosition` → string | which side that number sits on |
 | **event** `Change()` | the value changed — dragged, keyed, or **assigned from code** |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -1288,19 +1288,19 @@ Inherits `Editor`. Own members:
 |---|---|
 | `ClearDiagnostics([kind])` | takes them all off, or only one kind |
 | `ClearMarks([kind])` | takes them off every line |
-| `Completion` | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told |
-| `CompletionTitle` | the heading of the popup your own provider fills |
+| `Completion` → boolean | offer the buffer's own words while typing — the floor of what an editor owes, and the whole of what can be known without being told |
+| `CompletionTitle` → string | the heading of the popup your own provider fills |
 | `Diagnostic(line, column, length, kind, text)` | underlines `length` characters from `column` on `line` — both 1-based, as `Select` and `GotoLine` count — with `kind` `Error` `Warning` or `Info`, and shows `text` in a tooltip where the pointer rests on it |
 | `Diagnostics([kind])` | **a record per diagnostic**, in the order added |
 | `FindNext()` | moves to the next match, wrapping around |
 | `FindPrevious()` | and backwards |
 | `Fold(line, [endLine])` | hides the lines after `line`, down to `endLine` -- or to the end of the range `FoldRanges` has for it, which is what a missing `endLine` asks for |
 | `FoldAll()` | folds every range `FoldRanges` has |
-| `FoldRanges` | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole** |
+| `FoldRanges` → object[] | the blocks that can be folded, as `[{ Start, End, [Tail] }]` lines, 1-based: what a fold of one would hide is `Start + 1` to `End`, **whole** |
 | `Folded(line)` | whether a fold starts on that line |
 | `Folds()` | what is folded now, in line order, as `[{ Start, End }]` -- `End` the last line hidden |
 | `InsertSnippet(template)` | text with places to move through, put at the cursor **in place of the selection** |
-| `Language` | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none |
+| `Language` → string | a GtkSourceView id — `js` `json` `c` `python3` `markdown` `css` `sh` `xml` `sql` `yaml` `diff`… `""` for none |
 | `Mark(line, kind, [text])` | a gutter mark |
 | `Marks([kind])` | **a record per mark**, in line order |
 | `MatchIndex` | which one the cursor is standing on — the `3` in *3/12* |
@@ -1309,10 +1309,10 @@ Inherits `Editor`. Own members:
 | `ReplaceAll(text)` | every match, and how many |
 | `Search(text, [{CaseSensitive, WholeWord, Regex}])` | how many there are, highlighting every one |
 | `ShowCompletion()` | asks the completion to show itself from code, and answers whether it was asked — `false` when the editor has no window yet, is not visible, does not have the focus, or has a selection, which are the states the library refuses in |
-| `ShowLineNumbers` | the gutter's numbers |
-| `ShowMap` | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll |
-| `ShowMarks` | the gutter's marks — see `Mark` |
-| `Theme` | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango` |
+| `ShowLineNumbers` → boolean | the gutter's numbers |
+| `ShowMap` → boolean | a minimap of the whole file beside the text — its shape, the line the view is on, and a drag or a click to scroll |
+| `ShowMarks` → boolean | the gutter's marks — see `Mark` |
+| `Theme` → string | `Adwaita` `Adwaita-dark` `classic` `classic-dark` `cobalt` `cobalt-light` `kate` `kate-dark` `oblivion` `solarized-light` `solarized-dark` `tango` |
 | `Unfold(line)` | opens the fold that starts on that line |
 | `UnfoldAll()` | opens every fold |
 | `Unmark(line, [kind])` | takes marks off that line |
@@ -1352,13 +1352,13 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Decimals` | places shown and accepted: a whole number from `0` to `20`, refused otherwise |
-| `Max` | the ceiling, likewise |
-| `Min` | the floor |
-| `Numeric` | refuse anything that is not a number |
-| `Step` | what one press of an arrow, or one notch of the wheel, moves |
-| `Value` | the number in it |
-| `Wrap` | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
+| `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise |
+| `Max` → number | the ceiling, likewise |
+| `Min` → number | the floor |
+| `Numeric` → boolean | refuse anything that is not a number |
+| `Step` → number | what one press of an arrow, or one notch of the wheel, moves |
+| `Value` → number | the number in it |
+| `Wrap` → boolean | past `Max` comes back to `Min` — for the things that are circular, like an hour or a degree |
 | **event** `Change()` | the value changed — stepped, typed, or **assigned from code**: the round trip goes out to GTK and back |
 | **event** `Activate()` | Enter in the field, or a double click on a row |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
@@ -1391,7 +1391,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Active` | whether it spins |
+| `Active` → boolean | whether it spins |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -1422,10 +1422,10 @@ Inherits `Container`. Own members:
 
 | Member | |
 |---|---|
-| `Arrangement` | `Horizontal` puts them side by side, `Vertical` one over the other |
-| `Grows` | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
-| `Position` | where it sits, in pixels from the start of the axis |
-| `WideHandle` | a fat divider |
+| `Arrangement` → string | `Horizontal` puts them side by side, `Vertical` one over the other |
+| `Grows` → string | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
+| `Position` → number | where it sits, in pixels from the start of the axis |
+| `WideHandle` → boolean | a fat divider |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -1456,7 +1456,7 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Active` | whether it is on |
+| `Active` → boolean | whether it is on |
 | **event** `Click()` | it was moved — or assigned |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -1490,11 +1490,11 @@ Inherits `Container`. Own members:
 |---|---|
 | `Append(child, [name])` | one more page |
 | `Count` | how many there are |
-| `Current` | which page is showing |
+| `Current` → number | which page is showing |
 | `PageAt(x, y)` → number | the index of the page whose button is under that point, in this control's own coordinates, or `-1` where there is none: away from the strip or with `Strip |
 | `RemovePage(index)` | takes it out, with the control in it |
-| `Strip` | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches |
-| `Tabs` | the labels, as strings |
+| `Strip` → string | `Top` `Bottom` `Start` `End` `None` — `None` is a bare stack only code switches |
+| `Tabs` → string[] | the labels, as strings |
 | **event** `Switch(index)` | a different page is showing |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -1527,21 +1527,21 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two |
 | `Add(values, [options])` | one row, as an array of strings |
 | `AddRows(rows)` | many rows in one call, each the array `Add` takes |
-| `AutoExpand` | opens a node as it arrives, and again when it gains a child after being closed by hand |
+| `AutoExpand` → boolean | opens a node as it arrives, and again when it gains a child after being closed by hand |
 | `Cell(row, column)` | one value |
 | `Clear()` | empties it — **and forgets which of the three shapes this table was** |
 | `ClearRange()` → TableView | take the mark off every cell |
 | `CollapseAll()` | closes every node |
 | `CollapseNode(key)` | closes it |
-| `ColumnLines` | rules between the columns |
+| `ColumnLines` → boolean | rules between the columns |
 | `ColumnOrder` | the declared column indices, in the order the view shows them -- `[0, 1, 2]` until a heading is dragged or `MoveColumn` is called |
 | `ColumnWidths` | how wide each declared column is drawn, in pixels, by declared index -- `0` for a hidden one |
-| `Columns` | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }` |
-| `Count` | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws |
-| `CurrentCell` | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none |
+| `Columns` → object[] | an array of `{ Text, Width, Alignment, Editor, Link, Visible, Tree }` |
+| `Count` → number | how many rows — **settable**, which is the on-demand mode: the table then asks `Data(row, column)` for each cell it draws |
+| `CurrentCell` → object\|null | the cell the reader is on, as `{ Row, Column }` — the row is a key in a tree and an index in a flat table, the column is an index — or `null` for none |
 | `Deselect(index)` | unselects it |
 | `DeselectAll()` | selects nothing |
 | `EditCell(row, column)` | the click, from code: opens that cell's editor, turns a `Check`, or raises a `Custom` cell's `CellEditor` |
@@ -1551,26 +1551,26 @@ Inherits `Control`. Own members:
 | `ExpandNode(key)` | opens or closes it |
 | `Expanded(key)` | whether it is open |
 | `HeaderHeight` | how tall the row of column headings is |
-| `HeaderMenu` | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes |
-| `HeaderMinHeight` | a floor for the row of column headings, in pixels |
-| `Headers` | whether the row of column headings is shown |
-| `HoverRow` | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row |
-| `Index` | the selected row, `-1` for none |
-| `Key` | the selected node's key; assigning selects it alone, opening the way to it |
+| `HeaderMenu` → object[]\|undefined | the menu a column heading offers on a secondary click, as the same array of items `Menu` takes |
+| `HeaderMinHeight` → number | a floor for the row of column headings, in pixels |
+| `Headers` → boolean | whether the row of column headings is shown |
+| `HoverRow` → number | the row drawn as if the pointer were over it, by position as shown, `-1` for none: what a table beside this one assigns from its own `Hover`, so two tables that are one grid light the same row |
+| `Index` → number | the selected row, `-1` for none |
+| `Key` → string | the selected node's key; assigning selects it alone, opening the way to it |
 | `MoveColumn(column, position)` | puts the declared column at that place of the view, `0` the first: what a drag does, from code, and raising nothing |
-| `MultiSelect` | more than one row at a time, in a flat table or a tree, set before the rows or after them |
+| `MultiSelect` → boolean | more than one row at a time, in a flat table or a tree, set before the rows or after them |
 | `Refilter()` | says the answer to `Filter` may have changed, and asks it again of every row |
 | `RemoveNode(key)` | takes that node out, **and the subtree with it** |
 | `RemoveRow(index)` | takes that row out |
-| `Reorderable` | lets the person drag a heading to another place |
+| `Reorderable` → boolean | lets the person drag a heading to another place |
 | `Reveal(index)` | brings that visible row into view with the least scrolling it takes, and answers whether there was one |
 | `Row(index)` → object | that row's values, as the array it was given — including any it was given beyond the columns declared |
 | `RowHeight` | how tall one row is, as GTK measured it |
-| `RowLines` | rules between the rows |
+| `RowLines` → boolean | rules between the rows |
 | `ScrollMaxX` | the largest `ScrollX`: the columns' width less one view |
 | `ScrollMaxY` | the largest `ScrollY` that still shows a row: the rows' height less one view |
-| `ScrollX` | how far across the columns are scrolled, in pixels |
-| `ScrollY` | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment |
+| `ScrollX` → number | how far across the columns are scrolled, in pixels |
+| `ScrollY` → number | how far down the rows are scrolled, in pixels -- the wheel, a scrollbar, the keyboard or an assignment |
 | `Select(index)` | move the selection from code |
 | `SelectAll()` | with `MultiSelect` |
 | `SelectedKeys` → string[] | every selected node's key, in the order shown -- `[]` for none, and one key without `MultiSelect` |
@@ -1583,7 +1583,7 @@ Inherits `Control`. Own members:
 | `SetUri(row, column, uri)` | where a `Link` cell goes when that is not its text |
 | `SortBy(column, [ascending], [compare])` | actually reorders the rows it holds, **by the text the cells show**: natural order by default (`9` before `10`, the locale's collation otherwise), or `compare(a, b)` — the two cells' text, answering a number as `Array.sort`'s does — for what natural order reads wrongly: a minus sign, grouped thousands, a `d/m/Y` date |
 | `SortColumn(column, [ascending])` | the same as clicking that heading from code: the arrow moves and `Sort` is raised |
-| `Sortable` | makes the headers clickable |
+| `Sortable` → boolean | makes the headers clickable |
 | **event** `Select()` | the selection moved — by the user or by an assignment to `Index` or `Key` (not `SelectedKeys` or `MultiSelect`) |
 | **event** `Activate()` | a double click on a row, or Enter on it |
 | **event** `Data(row, column)` | the table needs a cell |
@@ -1632,12 +1632,12 @@ Inherits `Control`. Own members:
 | `Available` | whether this build can run a child |
 | `Clear()` | resets it |
 | `Feed(text)` | writes to the display **without a child**: a banner, a note about what is about to run, the reason something was refused |
-| `FontScale` | a multiplier on the terminal's own font |
+| `FontScale` → number | a multiplier on the terminal's own font |
 | `Kill()` | makes it end, for the one that did not answer |
-| `LinkPattern` | a regex; clicking text that matches raises `Link(text)` |
+| `LinkPattern` → string | a regex; clicking text that matches raises `Link(text)` |
 | `Run(argv, [workdir])` | starts a child on a real pty, so colours, prompts and input all work |
 | `Running` | whether a child is alive |
-| `ScrollbackLines` | how much history it keeps |
+| `ScrollbackLines` → number | how much history it keeps |
 | `Stop()` | asks the child to end |
 | `Text` | everything on screen and in the scrollback — what a *copy all* or a bug report wants |
 | **event** `Exit(code)` | the child ended, with the status a shell would report |
@@ -1672,23 +1672,23 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `ActivatesDefault` | Enter presses the form's **default button** *instead of* raising `Activate` |
-| `Alignment` | `Left` `Center` `Right`, default `"Left"` |
+| `ActivatesDefault` → boolean | Enter presses the form's **default button** *instead of* raising `Activate` |
+| `Alignment` → string | `Left` `Center` `Right`, default `"Left"` |
 | `Caption` | an alias of `Text` on `Form`, `Label`, `Button`, `TextBox` and `CheckButton` |
-| `Completion` | the words it offers while somebody types, an array of strings |
-| `Icon` | an icon **inside** the field, at the end |
+| `Completion` → string[] | the words it offers while somebody types, an array of strings |
+| `Icon` → string | an icon **inside** the field, at the end |
 | `Insert(text)` | writes it at the caret and leaves the caret after it |
-| `Mask` | the shape of what may be typed |
-| `MaxLength` | how many characters may be typed |
+| `Mask` → string | the shape of what may be typed |
+| `MaxLength` → number | how many characters may be typed |
 | `Offset` | the caret's position in characters, counting from `0` — `SelStart` |
-| `Password` | the characters are drawn as dots |
-| `Placeholder` | the grey words shown while it is empty |
-| `Purpose` | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect |
-| `ReadOnly` | shown but not editable |
+| `Password` → boolean | the characters are drawn as dots |
+| `Placeholder` → string | the grey words shown while it is empty |
+| `Purpose` → string | `Text` `Digits` `Number` `Phone` `Url` `Email` `Name` — what the keyboard and the input method should expect |
+| `ReadOnly` → boolean | shown but not editable |
 | `Select(start, length)` | selects that run, counting from `0` |
 | `SelectAll()` | selects everything, so **the next keystroke replaces it** |
 | `Selection` | what is selected, `""` when nothing is |
-| `Text` | what is in the field |
+| `Text` → string | what is in the field |
 | **event** `Change()` | the value changed — typed, pasted, cleared, **or assigned from code**: the round trip goes out to GTK and back, so a form that fills a field in raises its own handler |
 | **event** `Activate()` | Enter in the field, when `ActivatesDefault` is off |
 | **event** `IconClick()` | the icon inside the field was clicked |
@@ -1722,7 +1722,7 @@ Inherits `Editor`. Own members:
 
 | Member | |
 |---|---|
-| `Alignment` | `Left` `Center` `Right`, default `"Left"` -- how every line of the text is aligned inside the editor, wrapped lines included |
+| `Alignment` → string | `Left` `Center` `Right`, default `"Left"` -- how every line of the text is aligned inside the editor, wrapped lines included |
 | **event** `Change()` | the value changed, including from an assignment in code — the round trip goes out to GTK and back |
 | **event** `Cursor()` | the cursor moved |
 | **event** `Scroll(x, y)` | it was scrolled — by the wheel, a scrollbar, the keyboard or an assignment |
@@ -1757,11 +1757,11 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `Active` | whether it is in |
+| `Active` → boolean | whether it is in |
 | `Click()` | presses it from code: toggles `Active` and runs the handler |
-| `Ellipsize` | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
-| `Icon` | an icon from the theme |
-| `Text` | the caption |
+| `Ellipsize` → boolean | one line, and a caption longer than the button ends in "…" instead of widening it -- give the button a `Width`, since its words are what it is otherwise as wide as |
+| `Icon` → string | an icon from the theme |
+| `Text` → string | the caption |
 | **event** `Click()` | it was pressed — or assigned |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
@@ -1794,9 +1794,9 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Activate([index])` | raises `Activate` for that visible position, as a double click would; the selected row with no argument |
-| `ActivateOnSingleClick` | raise `Activate` on one click instead of two |
+| `ActivateOnSingleClick` → boolean | raise `Activate` on one click instead of two |
 | `Add(key, text, [parentKey], [icon])` | a node |
-| `AutoExpand` | open a node as it arrives, and again when it gains a child after being closed by hand |
+| `AutoExpand` → boolean | open a node as it arrives, and again when it gains a child after being closed by hand |
 | `Clear()` | empties the whole tree |
 | `CollapseAll()` | closes every node |
 | `CollapseNode(key)` | closes it |
@@ -1805,7 +1805,7 @@ Inherits `Control`. Own members:
 | `ExpandAll()` | opens every node |
 | `ExpandNode(key)` | opens it, **and the way to it**: a node only exists on screen once its ancestors are open |
 | `Expanded(key)` | whether it is open |
-| `Key` | the selected node's key, `""` for none |
+| `Key` → string | the selected node's key, `""` for none |
 | `RemoveNode(key)` | takes that node out **and the subtree with it** — a node whose parent is gone is not something this control can show |
 | `Reveal(index)` | brings that visible row into view with the least scrolling it takes, and answers whether there was one |
 | `SetIcon(key, name)` | its icon, or `""` for none |
@@ -1848,11 +1848,11 @@ Inherits `Control`. Own members:
 | `Available` | whether **this machine** could play a clip |
 | `Buffering` | how full the buffer is, `0`…`100` |
 | `Duration` | seconds long, `-1` while unknown — which is always, on a live stream |
-| `Fit` | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](docs/reference/widgets/Picture.md)'s |
-| `Latency` | ms the RTSP jitterbuffer may hold |
-| `Loop` | reseek instead of ending |
-| `Muted` | silence without touching `Volume`, so unmuting comes back to where it was |
-| `Password` | the secret beside it |
+| `Fit` → string | `Fill` `Contain` `Cover` `ScaleDown`, as a [`Picture`](docs/reference/widgets/Picture.md)'s |
+| `Latency` → number | ms the RTSP jitterbuffer may hold |
+| `Loop` → boolean | reseek instead of ending |
+| `Muted` → boolean | silence without touching `Volume`, so unmuting comes back to where it was |
+| `Password` → string | the secret beside it |
 | `Pause()` | holds the frame and the position |
 | `Play()` | plays, and replays from the top after `Ended` |
 | `Playing` | whether it is going — what `Play` asked for, until `Pause`, `Stop`, the end or an error |
@@ -1863,9 +1863,9 @@ Inherits `Control`. Own members:
 | `SourceHeight` | the clip's own height |
 | `SourceWidth` | the clip's own width, `0` until a frame has been decoded — `Picture`'s spelling |
 | `Stop()` | parks it: back to no state, the position forgotten |
-| `Uri` | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one |
-| `User` | RTSP digest identity, applied to the source the playbin builds |
-| `Volume` | `0`…`1` |
+| `Uri` → string | what to play: a URI (`file://`, `http(s)://`, `rtsp://`) **or a plain local path**, which is turned into one |
+| `User` → string | RTSP digest identity, applied to the source the playbin builds |
+| `Volume` → number | `0`…`1` |
 | **event** `Ended()` | the clip ran out |
 | **event** `Error(message, kind)` | it failed |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
@@ -1896,75 +1896,75 @@ Inherits `Control`. Own members:
 
 | Member | |
 |---|---|
-| `AcceptDrop` | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
-| `AcceptFiles` | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)` |
-| `AccessibleDescription` | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name |
-| `AccessibleHidden` | decorative |
+| `AcceptDrop` → boolean | receives a drop from **this application**, which arrives as `Drop(data, x, y)` |
+| `AcceptFiles` → boolean | receives files dragged in from **the desktop**, which arrive as `FileDrop(paths, x, y)` |
+| `AccessibleDescription` → string | what a screen reader adds after the name -- the sentence of advice that would be too long to be a name |
+| `AccessibleHidden` → boolean | decorative |
 | `AccessibleInfo()` | what the assistive technologies are told, **read back from GTK** |
-| `AccessibleName` | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it |
-| `Action` | the **command** this control points at, or `""` |
+| `AccessibleName` → string | what a screen reader calls it, when the words on it are not enough or there are none: a button that is only an icon, a picture, a field with no caption beside it |
+| `Action` → string | the **command** this control points at, or `""` |
 | `Apply(properties)` | the widget: the inverse of `Serialize` |
 | `Available(type)` | whether **this machine** can run one |
-| `Background` | any CSS colour — a value, not a reference |
-| `Border` | width, style and colour in one string |
+| `Background` → string | any CSS colour — a value, not a reference |
+| `Border` → string | width, style and colour in one string |
 | `Bounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: what GTK really allocated -- the face the control draws, border and padding included -- in window coordinates or in the coordinates of the container you pass |
 | `Capture()` → Bytes | the control's content as a PNG, at the pixels GTK gave its content box (inside border and padding, the room `ClientBounds` reports -- not the desktop around it or a window's decorations) |
 | `ClientBounds([container])` → { X, Y, Width, Height } | `{ X, Y, Width, Height }`: the room inside -- where a container's children go, inside its border and padding (and below a form's menu bar), which is the space their `X`/`Y` are measured in |
 | `CssNode()` | the GTK node name it is styled as (`"button"`, `"entry"`) |
-| `Cursor` | what the pointer looks like over it |
+| `Cursor` → string | what the pointer looks like over it |
 | `Dark` | whether it is drawn on a dark ground, derived from the ink its text uses |
-| `DataField` | the field this control shows, or `""` |
+| `DataField` → string | the field this control shows, or `""` |
 | `Declared(name)` | what the `.form` said, whatever has been assigned since — which is what makes `Fill` possible on a control that has already been filled once |
 | `DeferredProperties(type)` → string[] | the properties a `.form` applies **after the class's children are built**, in the order it declares them |
 | `Delete()` | removes it **and destroys it** |
 | `DesignValue(name)` | the value `SetDesign` gave that property, or `undefined` |
-| `Direction` | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's |
-| `DragData` | the string that travels when this control is dragged |
+| `Direction` → string | `LeftToRight` `RightToLeft`, or `""` to inherit the parent's |
+| `DragData` → string | the string that travels when this control is dragged |
 | `Dump()` | the whole subtree with the geometry GTK really allocated, as text -- one control per line, indented by depth |
 | `Emit(event, ...args)` | raises an event that arrives by name on the host form |
-| `Enabled` | answers the mouse and the keyboard |
+| `Enabled` → boolean | answers the mouse and the keyboard |
 | `Error` | the sentence of the last refusal on this control, or `""` |
 | `EventDoc(type, name, [options])` → string | what an event is for, or `null`: the description written above the class row that declares it, walked up the chain like `EventSignature`, since an event is emitted and not defined |
 | `EventNames()` | the events it raises, **most derived first** |
 | `EventSignature(type, name, [options])` | the same for an **event** |
-| `Expand` | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column |
+| `Expand` → boolean | absorbs the slack on both axes — the one word that makes a control fill the room left over in a row or a column |
 | `Fill(...values)` | fills the **declared** text as a template: a `Label` declared `"{0} files"` and filled with `12` reads *12 files*, and the number stays out of the catalogue |
-| `Focusable` | can take the keyboard focus |
+| `Focusable` → boolean | can take the keyboard focus |
 | `Focused` | whether the focus is **within** it, which is why a `TextBox` answers `true` while the focus really sits on the entry inside it |
-| `Font` | a Pango description — `"Cantarell Bold 12"` — or a partial one |
-| `FontScale` | a multiplier on whatever size is in force |
-| `Foreground` | likewise, for the text |
-| `Gestures` | listens for two-finger gestures and flicks |
-| `GridColumn` | which column of a `Grid` it sits in |
-| `GridColumnSpan` | how many columns of a `Grid` it runs under |
-| `GridRow` | which row of a `Grid` it sits in |
-| `GridRowSpan` | how many rows of a `Grid` it runs down |
-| `HAlign` | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
-| `HExpand` | the horizontal half of it, when the two answers differ |
-| `Height` | the height, likewise |
+| `Font` → string | a Pango description — `"Cantarell Bold 12"` — or a partial one |
+| `FontScale` → number | a multiplier on whatever size is in force |
+| `Foreground` → string | likewise, for the text |
+| `Gestures` → boolean | listens for two-finger gestures and flicks |
+| `GridColumn` → number | which column of a `Grid` it sits in |
+| `GridColumnSpan` → number | how many columns of a `Grid` it runs under |
+| `GridRow` → number | which row of a `Grid` it sits in |
+| `GridRowSpan` → number | how many rows of a `Grid` it runs down |
+| `HAlign` → string | `Auto` `Start` `End` `Center` `Fill` — what becomes of it when the container is not the size the coordinates were drawn for |
+| `HExpand` → boolean | the horizontal half of it, when the two answers differ |
+| `Height` → number | the height, likewise |
 | `Hide()` | makes it invisible |
 | `Item` | `{ of, count }`, or `null` |
 | `Lower()` | and to the bottom |
-| `Margin` | room **around** it: one number for all four sides, never a list |
+| `Margin` → number | room **around** it: one number for all four sides, never a list |
 | `Member(type, name)` | what the name is on that class |
 | `Members(type, [options])` → { Name, Kind, Params, Signature, Returns, Doc, Native }[] | **every** public member of anything the name resolves to -- or of the class itself, given instead of a name: one no global holds, such as a part's (`FormPart.New("Model").constructor`) -- each `{ Name, Kind, Params, Signature, Returns, Doc, Native, Options }`, **`Doc` what the member is for** — the description written beside it in the C, or the JSDoc comment above it in JavaScript (rad.js, forms.js, a library read through `Sources`), the text these rows are written from — **`Options` the keys a member that takes options names with `@options`** (left out when it takes none), what the IDE offers inside its `{ }` — and **`Native` whether it is written in C**, `Kind` one of `Property`, `ReadOnly`, `Method`, `Static`, **`Returns` what a method or property declares it answers** — the text after the arrow in its signature comment, or in a JSDoc comment's `@returns {T}` (`Bytes`, `string[]`, `{ X, Y, Width, Height }`), `""` when nothing is declared —, and **`Params` the number of arguments it takes, plus `Signature` — the parameter list with the real names: the comment beside a native member's C entry (a control's method, a class static, a global's verb), a class's `static Signatures`, or the parser — over a library's source for a class this process never ran, and over the member's own source for a function written in JavaScript (`Timer.After` is `(delay, tick)`)** — — read off the function value, so a library is checked without anybody writing its arity down |
-| `Menu` | a context menu, as the same array of items a form's `menus` uses |
+| `Menu` → object[]\|undefined | a context menu, as the same array of items a form's `menus` uses |
 | `Methods(type)` | its methods, **most derived first**, and not its `constructor` |
-| `MinHeight` | the same for `VAlign` |
-| `MinWidth` | the floor a stretched control may not be squeezed below |
+| `MinHeight` → number | the same for `VAlign` |
+| `MinWidth` → number | the floor a stretched control may not be squeezed below |
 | `Move(x, y)` | `X` and `Y` together, because that reads better in a loop |
 | `MoveBackward()` | one place toward the back, where `Lower` goes all the way |
 | `MoveForward()` | **one place** toward the front, among its siblings -- `Raise` takes it all the way |
-| `Name` | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry |
+| `Name` → string | how the form reaches it — `BtnSave` in the form's instance methods, `this.BtnSave` anywhere — and the prefix its handlers carry |
 | `New(type)` → Widget | makes one |
 | `On(event, fn)` | installs **this control's own** handler for an event, for a control built in code: no name, and nothing left on the form to delete |
-| `Opacity` | `0`…`1`, where `1` is *nothing said* |
+| `Opacity` → number | `0`…`1`, where `1` is *nothing said* |
 | `OriginIn(container)` | `[x, y]`: where this widget's corner is in that container's space |
-| `Padding` | room **inside** it, one to four sizes |
+| `Padding` → string\|number | room **inside** it, one to four sizes |
 | `PopupMenu(x, y)` | opens that menu at a point in this control's own coordinates — how a button that drops a menu is built |
 | `PropertyNames()` | every settable property, found along the prototype chain — including the ones a component of your own declares |
 | `PropertyOptions(name)` → string[] | the exact strings that property accepts, or an empty list |
-| `Radius` | rounded corners, one to four sizes in CSS order |
+| `Radius` → string | rounded corners, one to four sizes in CSS order |
 | `Raise()` | to the top of the painting order, among its siblings on a surface |
 | `Remove()` | detaches it from its parent **without destroying it**, so it can be put somewhere else |
 | `Resize(width, height)` | sets `Width` and `Height` together; on a shown `Form` it is the window's size, asked again for a few frames so that a configure for an earlier size cannot undo it |
@@ -1972,25 +1972,25 @@ Inherits `Control`. Own members:
 | `SetDesign(name, value)` | what the *designer* shows instead |
 | `SetFocus()` | gives it the keyboard focus |
 | `SetItem(of, count)` | a container: the component the **designer** draws in it while a form is being laid out, and how many |
-| `Shadow` | `"x y blur [spread] [colour]"` |
-| `Shortcut` | the key that activates it |
+| `Shadow` → string | `"x y blur [spread] [colour]"` |
+| `Shortcut` → string\|string[] | the key that activates it |
 | `Show()` | makes it visible |
 | `Signature(type, name)` | the parameters a **method** declares |
 | `SizeRequest()` | `[width, height]` as requested, with `-1` on an axis nobody declared |
-| `Style` | the CSS classes it wears, space separated |
+| `Style` → string | the CSS classes it wears, space separated |
 | `StyleRule()` | the CSS rule this widget's own class currently carries |
-| `TabIndex` | where Tab reaches it on a surface laid out by coordinate |
+| `TabIndex` → number | where Tab reaches it on a surface laid out by coordinate |
 | `TextProperties()` | which of this control's properties hold prose, which is what the catalogue collects and what a designer offers to translate |
-| `Tooltip` | plain text, and `""` is none rather than an empty balloon |
+| `Tooltip` → string | plain text, and `""` is none rather than an empty balloon |
 | `TypeName(ctor)` | the name a class is written under in a `.form` — qualified by its namespace, which a constructor does not know by itself |
 | `Types()` → string[] | every class the runtime has, in registration order |
-| `VAlign` | the same, vertically |
-| `VExpand` | absorbs vertical slack |
+| `VAlign` → string | the same, vertically |
+| `VExpand` → boolean | absorbs vertical slack |
 | `ValueInfo(type)` → { Member, Done } | the member that holds this class's **value** -- `Text` for a `TextBox`, `Value` for a `SpinBox`, `Active` for a `CheckButton` -- and the **event that says the value is done being edited**, which is not the same for every class: a `TextBox` is done on `Activate`, a `ComboBox` on `Select`, a `CheckButton` on `Click`, a `DatePicker` when the day is picked |
-| `Visible` | shown or not |
-| `Width` | width **requested**: a minimum, not an exact size |
-| `X` | the left edge, in the parent's coordinates |
-| `Y` | the top edge, likewise |
+| `Visible` → boolean | shown or not |
+| `Width` → number | width **requested**: a minimum, not an exact size |
+| `X` → number | the left edge, in the parent's coordinates |
+| `Y` → number | the top edge, likewise |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
@@ -2019,11 +2019,11 @@ Inherits `Control`. Own members:
 
 ### Application
 
-| `ActiveForm()` → Form|null | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind) |
+| `ActiveForm()` → Form\|null | the form of the application's active window, or `null` when that window is not one of the program's forms (a `Message`, a dialog of another kind) |
 | `Arguments` | whatever followed the project directory on the command line, as an array |
 | `CacheDirectory` | `~/.cache/<id>`, **created at startup**: what the application can throw away and make again -- thumbnails, a downloaded copy, an index |
 | `ConfigDirectory` | `~/.config/<id>`, **created at startup**: the application's configuration -- what a person chose, kept apart from what the application made. [`Settings`](docs/reference/globals/Settings.md) writes there |
-| `CurrentForm()` → Form|null | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later) |
+| `CurrentForm()` → Form\|null | the form whose event handler is running, or `null` outside one (a timer callback, an action, a library function called later) |
 | `DataDirectory` | `~/.local/share/<id>`, **created at startup**: what the application makes and keeps -- a database, a saved document, a download -- as against what a person configured |
 | `DecorationLayout` | how this desktop arranges a title bar — which buttons, and on which side |
 | `Directory` | the project directory, absolute |
@@ -2741,7 +2741,7 @@ Inherits `Control`. Own members:
 | `Languages()` → object[] | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take |
 | `Scan(text, [language])` → object[] | the misspelt words of a text as `{ Word, Start, End }`, in order |
 | `Supports(language)` → boolean | whether that exact dictionary code is installed |
-| `WordAt(text, at, [language])` → object|null | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one |
+| `WordAt(text, at, [language])` → object\|null | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one |
 
 ### Stopwatch
 

@@ -18,7 +18,8 @@ bintana check --json myapp       # for a tool: one finding per line, then Done
 window. It finds the things a run accepts in silence: two controls of one name,
 a property the class does not have, a value an enumerated property does not
 take (`HAlign: "Middle"`, or `"center"` for `"Center"` -- an error, since the form
-would not load, or would load otherwise), a source that does not compile, a `.js` the
+would not load, or would load otherwise), a value of the wrong type
+(`"Visible": "false"` is `true` when it runs), a source that does not compile, a `.js` the
 manifest forgot, a handler for an event that does not exist, a key an options
 object's verb does not take (`Exec.Wait(argv, { Timout: 1 })` says
 `did you mean Timeout?`), a name two modules export, a method declared twice in

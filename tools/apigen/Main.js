@@ -36,7 +36,9 @@ function memberRow(m) {
     const sig = (m.Kind === "Method" || m.Kind === "Static")
         ? (m.Signature || "(...)") : "";
     const doc = firstSentence(m.Doc);
-    return `| \`${m.Name}${sig}\`` + (m.Returns ? ` → ${m.Returns}` : "") +
+    /* A union (`string|number`) would end the cell at its bar. */
+    const ret = (m.Returns || "").replaceAll("|", "\\|");
+    return `| \`${m.Name}${sig}\`` + (ret ? ` → ${ret}` : "") +
            ` | ${doc} |`;
 }
 
