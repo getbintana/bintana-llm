@@ -3508,6 +3508,7 @@ Inherits `Container`. Own members:
 | `Grows` → string | `Both` (the default), `Start`, `End` or `Neither` — which half takes the room when the split itself grows or shrinks |
 | `Position` → number | where it sits, in pixels from the start of the axis |
 | `WideHandle` → boolean | a fat divider |
+| **event** `Moved(position)` | the divider moved, by dragging it or assigning `Position` |
 | **event** `MouseDown(x, y, button, ctrl, shift)` | coordinates are relative to the widget |
 | **event** `MouseUp(x, y, button, ctrl, shift)` | and came up |
 | **event** `MouseCancel(x, y)` | the press that began with a `MouseDown` is not going to end in a `MouseUp`: something took it -- a second finger, a drag and drop that began from this control, a scroller that claimed a touch drag |
