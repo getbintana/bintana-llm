@@ -2547,6 +2547,7 @@ Inherits `Control`. Own members:
 | `CursorBounds()` → { X, Y, Width, Height } | where the insertion cursor is drawn, in the control's own coordinates — what `Popover.Show(content, editor, { Rect })` points at for a hint beside the cursor |
 | `Format([indent])` | re-indents the selected lines, or every line when nothing is selected, to the file's nesting depth — **leading whitespace only**: strings, comments, template literals and regular expressions are not braces, a line it cannot attribute keeps its indentation, and so does one that continues a statement (a body with no braces, an operator left at the end of the line above, arguments aligned under their parenthesis) when it is deeper than the depth |
 | `GotoLine(line)` | puts the cursor there and scrolls to it |
+| `GrammarCheck` → boolean | underline in blue what `Spell.Grammar` finds in the sentences, with the reason and the corrections on a right-click |
 | `Insert(text)` | at the cursor |
 | `Line` | the line the cursor is on, **counting from 1** |
 | `LineOf(index)` | the line a **search's index** falls on, 1-based and clamped — `index` is the number `Regex.Index` gives, and it counts UTF-16 units |
@@ -2562,8 +2563,8 @@ Inherits `Control`. Own members:
 | `ScrollY` → number | the same downwards, which is the one a diff view keeps in step |
 | `Select(line, [column], [length])` | selects from there |
 | `Selection` | the selected text, `""` for none |
-| `SpellCheck` → boolean | underline the words `Spell` says are misspelt, as you type |
-| `SpellLanguage` → string | the dictionary code this editor checks with, such as `es_AR` |
+| `SpellCheck` → boolean | underline in red the words `Spell` says are misspelt, as you type, with their corrections on a right-click |
+| `SpellLanguage` → string | the language this editor checks with, such as `es_AR`, for both underlines |
 | `Text` → string | everything in the buffer |
 | `Undo()` | one step back |
 | `Wrap` → boolean | wrap long lines |
@@ -3326,7 +3327,7 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `ClearMarks()` | takes them all off |
-| `Decimals` → number | how many places the number it draws has — it does not change what `Value` holds |
+| `Decimals` → number | how many places the number it draws has, and the ones `Value` is rounded to, unless `Step` needs more |
 | `Inverted` → boolean | put the high end where the low one was |
 | `Mark(value, [text])` | a tick at that value, with an optional label under it |
 | `Max` → number | the ceiling |
@@ -3434,7 +3435,7 @@ Inherits `Control`. Own members:
 | Member | |
 |---|---|
 | `Decimals` → number | places shown and accepted: a whole number from `0` to `20`, refused otherwise |
-| `Max` → number | the ceiling, likewise |
+| `Max` → number | the ceiling, likewise: below `Min` it takes `Min` along |
 | `Min` → number | the floor |
 | `Numeric` → boolean | refuse anything that is not a number |
 | `Step` → number | what one press of an arrow, or one notch of the wheel, moves |
@@ -4755,6 +4756,7 @@ Inherits `Control`. Own members:
 | `Path` | a Unix domain socket path, instead of Host/Port |
 | `Port` | the TCP port to listen on, 0 to 65535 |
 | `Stop()` | stop accepting and close every connection the server still holds |
+| `Timeout` | how long a client has to finish its TLS handshake, in milliseconds: 30 000 unless told, and `0` waits forever |
 | `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener |
 
 ### Settings
@@ -4813,16 +4815,17 @@ Inherits `Control`. Own members:
 
 ### Spell
 
-| `Add(word, [language])` | adds the word to the user's **personal dictionary**, where it stays across runs |
-| `Available` | `true` when this build has libspelling and the current language has a dictionary |
-| `Check(word, [language])` → boolean | whether the dictionary has the word |
-| `Corrections(word, [language])` → string[] | the dictionary's suggestions, best first, at most ten |
-| `Ignore(word, [language])` | stops marking the word until the program ends |
-| `Language` | the dictionary code in use, such as `es_AR` or `en_US` |
-| `Languages()` → object[] | every installed dictionary as `{ Code, Name, Group }`, where `Code` is what `Language` and the optional `language` arguments take |
-| `Scan(text, [language])` → object[] | the misspelt words of a text as `{ Word, Start, End }`, in order |
-| `Supports(language)` → boolean | whether that exact dictionary code is installed |
-| `WordAt(text, at, [language])` → object\|null | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one |
+| `Add(word, [language])` | adds the word to the person's **own dictionary**, where it stays across runs and counts in every language and every program that uses it |
+| `Available` | `true` when this build has liblanguage and the language in use is on the machine |
+| `Check(word, [language])` → boolean | whether the word is right |
+| `Corrections(word, [language])` → string[] | the suggestions for a word, best first, at most ten |
+| `Grammar(text, [options])` → { Start, End, Message, Corrections, Rule, Category }[] | what is wrong with the sentences of a text rather than its words: agreement, tense, punctuation |
+| `Ignore(word, [language])` | stops marking the word, in that language, until the program ends |
+| `Language` | the language in use, such as `es_AR` or `en`: the desktop's own until one is assigned, and `""` goes back to it |
+| `Languages()` → object[] | the languages on this machine as `{ Code, Name, Group, Grammar }`, sorted by `Name`, which is what the language calls itself |
+| `Scan(text, [options])` → object[] | the misspelt words of a text as `{ Word, Start, End }`, in order |
+| `Supports([language])` → boolean | whether that language can be used here, also when `Languages` lists it under another region; with none or `""`, the one in use |
+| `WordAt(text, at, [options])` → object\|null | the misspelt word the JavaScript index `at` falls in, with the same `{ Word, Start, End }` shape, or `null` when that place is not one |
 
 ### Stopwatch
 
@@ -5290,6 +5293,7 @@ Inherits `Control`. Own members:
 | `Path` | a Unix domain socket path, instead of Host/Port |
 | `Port` | the TCP port to listen on, 0 to 65535 |
 | `Stop()` | stop accepting and close every connection the server still holds |
+| `Timeout` | how long a client has to finish its TLS handshake, in milliseconds: 30 000 unless told, and `0` waits forever |
 | `Tls` | `{ Cert, Key }`: the PEM files every accepted connection is wrapped with, or nothing for a plain listener |
 
 ## Session
